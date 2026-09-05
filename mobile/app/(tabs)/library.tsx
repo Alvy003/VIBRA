@@ -217,7 +217,7 @@ export default function LibraryScreen() {
                 layout jump that happens when insets resolve after the first paint */}
             <View style={{ paddingTop: insets.top + 14, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <View className="flex-row items-center gap-3">
-                    <Text className="text-white text-2xl font-extrabold tracking-wide">Your Library</Text>
+                    <Text className="text-white text-xl font-bold">Your Library</Text>
                 </View>
                 <View className="flex-row items-center gap-6">
                     <TouchableOpacity onPress={() => router.push('/(tabs)/library-search?from=library' as any)}>
@@ -537,10 +537,10 @@ const LibraryGridItem = React.memo(({ item, onPress, onLongPress }: any) => {
 
 const styles = StyleSheet.create({
     filterChip: {
-        paddingHorizontal: 12,
+        paddingHorizontal: 16,
         paddingVertical: 8,
-        borderRadius: 20,
-        backgroundColor: Colors.surface,
+        borderRadius: 9999,
+        backgroundColor: Colors.surfaceLighter,
         marginHorizontal: 4,
     },
     filterChipActive: {
@@ -548,18 +548,18 @@ const styles = StyleSheet.create({
     },
     filterChipText: {
         color: Colors.textPrimary,
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: '600',
     },
     filterChipTextActive: {
-        color: '#000000ff',
-        fontWeight: '600',
+        color: '#ffffff',
+        fontWeight: '700',
     },
     closeButton: {
         width: 32,
         height: 32,
-        borderRadius: 16,
-        backgroundColor: Colors.surface,
+        borderRadius: 9999,
+        backgroundColor: Colors.surfaceLighter,
         justifyContent: 'center',
         alignItems: 'center',
     }

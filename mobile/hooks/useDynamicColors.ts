@@ -9,7 +9,7 @@ export interface DynamicColors {
 
 const DEFAULT_COLORS: DynamicColors = {
   primary: '#310a5b', // Dark Purple brand fallback
-  darkened: '#09090b',
+  darkened: '#121212',
   isDark: true,
 };
 
@@ -31,21 +31,21 @@ export function useDynamicColors(imageUrl?: string): DynamicColors {
           case 'android':
             setColors({
               primary: result.vibrant || result.dominant || DEFAULT_COLORS.primary,
-              darkened: '#09090b',
+              darkened: '#121212',
               isDark: true,
             });
             break;
           case 'ios':
             setColors({
               primary: result.background || DEFAULT_COLORS.primary,
-              darkened: '#09090b',
+              darkened: '#121212',
               isDark: true,
             });
             break;
           case 'web':
             setColors({
               primary: result.vibrant || result.dominant || DEFAULT_COLORS.primary,
-              darkened: '#09090b',
+              darkened: '#121212',
               isDark: true,
             });
             break;

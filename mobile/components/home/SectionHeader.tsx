@@ -84,11 +84,11 @@ const styles = StyleSheet.create({
   title: {
     color: COLORS.textPrimary,
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '700',
     letterSpacing: -0.3,
   },
   subtitle: {
-    color: COLORS.textMuted,
+    color: COLORS.textSecondary,
     fontSize: 12,
     fontWeight: '500',
     marginTop: 2,

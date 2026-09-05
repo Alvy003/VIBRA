@@ -21,26 +21,26 @@ export const COLORS = {
   border: 'rgba(255,255,255,0.08)',
 };
 
-// Time-based gradient palettes (blends into black)
+// Time-based gradient palettes (blends into Spotify charcoal #121212)
 export const TIME_GRADIENTS = {
   morning: {
     // 6am - 12pm: Warm oranges, soft yellows
-    colors: ['#d97706', '#78350f', '#241207', '#09090b'] as const,
+    colors: ['#d97706', '#78350f', '#241207', '#121212'] as const,
     accent: '#d97706',
   },
   afternoon: {
     // 12pm - 6pm: Bright blues, teals
-    colors: ['#0891b2', '#164e63', '#0b1b24', '#09090b'] as const,
+    colors: ['#0891b2', '#164e63', '#0b1b24', '#121212'] as const,
     accent: '#06b6d4',
   },
   evening: {
     // 6pm - 10pm: Purples, magentas
-    colors: ['#7c3aed', '#3b0764', '#190a2a', '#09090b'] as const,
+    colors: ['#7c3aed', '#3b0764', '#190a2a', '#121212'] as const,
     accent: '#a855f7',
   },
   night: {
     // 10pm - 6am: Deep purples
-    colors: ['#4c1d95', '#2a1454', '#140d2b', '#09090b'] as const,
+    colors: ['#4c1d95', '#2a1454', '#140d2b', '#121212'] as const,
     accent: '#7B2CF5',
   },
 };
@@ -56,17 +56,17 @@ export const getTimeOfDay = (): keyof typeof TIME_GRADIENTS => {
 
 // Search Colors
 export const SEARCH_COLORS = {
-  background: '#09090b',
-  surface: '#121212',
-  surfaceLight: '#27272a',
-  input: '#1a1a1a',
-  inputBorder: 'rgba(255,255,255,0.07)',
+  background: '#121212',
+  surface: '#181818',
+  surfaceLight: '#242424',
+  input: '#242424',
+  inputBorder: 'rgba(255,255,255,0.08)',
   textPrimary: '#ffffff',
-  textSecondary: '#a1a1aa',
-  textMuted: '#71717a',
+  textSecondary: '#b3b3b3',
+  textMuted: '#727272',
   accent: '#7B2CF5',
   accentLight: 'rgba(147, 51, 234, 0.1)',
-  divider: 'rgba(255,255,255,0.05)',
+  divider: 'rgba(255,255,255,0.06)',
   trendingGlow: '#f97316',
 };
 

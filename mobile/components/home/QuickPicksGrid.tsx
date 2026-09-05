@@ -8,12 +8,12 @@ import Animated, {
   withSpring,
   FadeIn,
 } from 'react-native-reanimated';
-import { Play, Music2 } from 'lucide-react-native';
+import { Play } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useMusicStore } from '@/stores/useMusicStore';
 import { usePlayerStore } from '@/stores/usePlayerStore';
 import Colors from '@/constants/Colors';
-import { RADIUS, COLORS, TIME_GRADIENTS, getTimeOfDay } from '@/constants/design';
+import { RADIUS, COLORS } from '@/constants/design';
 import { resolveAssetUrl } from '@/lib/url';
 import SongOptions, { SongOptionsRef } from '@/components/SongOptions';
 
@@ -24,8 +24,8 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const GRID_GAP = 10;
 const HORIZONTAL_PADDING = 16;
 const CARD_WIDTH = (SCREEN_WIDTH - HORIZONTAL_PADDING * 2 - GRID_GAP) / 2;
-const CARD_HEIGHT = 55;
-const ARTWORK_SIZE = 50;
+const CARD_HEIGHT = 52;
+const ARTWORK_SIZE = 52;
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -48,7 +48,7 @@ const QuickPickCard = React.memo(({
     return (
       <View style={styles.card}>
         <View style={styles.artworkContainerPlaceholder}>
-          <Play size={20} color={Colors.placeholderGlyph} />
+          <Play size={18} color={Colors.placeholderGlyph} />
         </View>
         <View style={styles.textContainer}>
           <View style={styles.titlePlaceholder} />
@@ -58,10 +58,7 @@ const QuickPickCard = React.memo(({
     );
   }
 
-  if (__DEV__ && item) {
-  }
   const scale = useSharedValue(1);
-  const playOpacity = useSharedValue(0);
 
   const resolvedUri = useMemo(() => resolveAssetUrl(item.imageUrl), [item.imageUrl]);
 
@@ -69,19 +66,12 @@ const QuickPickCard = React.memo(({
     transform: [{ scale: scale.value }],
   }));
 
-  const playButtonStyle = useAnimatedStyle(() => ({
-    opacity: playOpacity.value,
-    transform: [{ scale: 0.99 + playOpacity.value * 0.1 }],
-  }));
-
   const handlePressIn = () => {
-    scale.value = withSpring(0.99, { damping: 15, stiffness: 400 });
-    playOpacity.value = withSpring(1, { damping: 15, stiffness: 300 });
+    scale.value = withSpring(0.98, { damping: 15, stiffness: 400 });
   };
 
   const handlePressOut = () => {
     scale.value = withSpring(1, { damping: 15, stiffness: 400 });
-    playOpacity.value = withSpring(0, { damping: 15, stiffness: 300 });
   };
 
   const handlePress = () => {
@@ -90,7 +80,7 @@ const QuickPickCard = React.memo(({
 
   return (
     <AnimatedPressable
-      entering={FadeIn.delay(index * 50).duration(300)}
+      entering={FadeIn.delay(index * 40).duration(250)}
       onPress={handlePress}
       onLongPress={() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -102,23 +92,19 @@ const QuickPickCard = React.memo(({
     >
       {/* Artwork */}
       <View style={styles.artworkContainer}>
-          {resolvedUri ? (
-            <>
-              <Image
-                source={{ uri: resolvedUri, width: 100, height: 100 }}
-                style={styles.artwork}
-                contentFit="cover"
-                transition={300}
-                cachePolicy="memory-disk"
-              />
-              {/* Subtle Overlay */}
-              <View style={styles.imageOverlay} />
-            </>
-          ) : (
-            <View style={styles.artworkContainerPlaceholder}>
-              <Play size={20} color={Colors.placeholderGlyph} />
-            </View>
-          )}
+        {resolvedUri ? (
+          <Image
+            source={{ uri: resolvedUri, width: 104, height: 104 }}
+            style={styles.artwork}
+            contentFit="cover"
+            transition={200}
+            cachePolicy="memory-disk"
+          />
+        ) : (
+          <View style={styles.artworkContainerPlaceholder}>
+            <Play size={18} color={Colors.placeholderGlyph} />
+          </View>
+        )}
       </View>
 
       {/* Text content */}
@@ -136,16 +122,14 @@ const QuickPickCard = React.memo(({
 
 export const QuickPicksGrid = React.memo(() => {
   const quickPicks = useMusicStore(s => s.quickPicks);
-  const isLoading = useMusicStore(s => s.isLoading);
   const fetchQuickPicks = useMusicStore(s => s.fetchQuickPicks);
   const refreshVersion = useMusicStore(s => s.refreshVersion);
-
   const isAuthReady = useMusicStore(s => s.isAuthReady);
 
   React.useEffect(() => {
-      if (isAuthReady) {
-          fetchQuickPicks(refreshVersion > 0);
-      }
+    if (isAuthReady) {
+      fetchQuickPicks(refreshVersion > 0);
+    }
   }, [fetchQuickPicks, refreshVersion, isAuthReady]);
 
   const featuredSongs = useMusicStore(s => s.featuredSongs);
@@ -158,23 +142,19 @@ export const QuickPicksGrid = React.memo(() => {
     return Array(6).fill({ isPlaceholder: true });
   }, [quickPicks, featuredSongs]);
 
-  const timeOfDay = useMemo(() => getTimeOfDay(), []);
-  const accentColor = TIME_GRADIENTS[timeOfDay].accent;
-
   const handlePlay = useCallback((song: any) => {
     const source = song.source || (song.videoId ? 'youtube' : 'jiosaavn');
     const rawId = song.externalId || song._id || song.videoId || song.id;
-    // Ensure JioSaavn IDs are prefixed so getPlayableUrl cleanId logic works correctly
     const trackId = rawId
-        ? (source === 'jiosaavn' && !String(rawId).startsWith('jiosaavn_')
-            ? `jiosaavn_${rawId}`
-            : String(rawId))
-        : `${song.title}-${song.artist}`;
+      ? (source === 'jiosaavn' && !String(rawId).startsWith('jiosaavn_')
+          ? `jiosaavn_${rawId}`
+          : String(rawId))
+      : `${song.title}-${song.artist}`;
 
     playTrack({
       id: trackId,
       externalId: trackId,
-      url: DUMMY_URL,  // Never pass a raw CDN URL — let resolveAudioUrl build the redirector
+      url: DUMMY_URL,
       title: song.title,
       artist: song.artist,
       artwork: song.imageUrl,
@@ -198,7 +178,6 @@ export const QuickPicksGrid = React.memo(() => {
     <View style={styles.container}>
       {/* Section header */}
       <View style={styles.header}>
-        {/* <View style={[styles.headerAccent, { backgroundColor: accentColor }]} /> */}
         <Text style={styles.headerTitle}>Quick Picks</Text>
       </View>
 
@@ -236,18 +215,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: HORIZONTAL_PADDING,
-    marginBottom: 14,
-    gap: 10,
-  },
-  headerAccent: {
-    width: 3,
-    height: 18,
-    borderRadius: RADIUS.xs,
+    marginBottom: 12,
   },
   headerTitle: {
     color: COLORS.textPrimary,
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '700',
     letterSpacing: -0.3,
   },
   grid: {
@@ -261,15 +234,11 @@ const styles = StyleSheet.create({
   card: {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
-    backgroundColor: '#121214',
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    borderRadius: RADIUS.sm,
+    backgroundColor: '#181818',
+    borderRadius: RADIUS.xs,
     flexDirection: 'row',
     alignItems: 'center',
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.04)',
   },
   cardPlaceholder: {
     width: CARD_WIDTH,
@@ -278,30 +247,16 @@ const styles = StyleSheet.create({
   artworkContainer: {
     width: ARTWORK_SIZE,
     height: ARTWORK_SIZE,
-    borderTopLeftRadius: RADIUS.xs,
-    borderBottomLeftRadius: RADIUS.xs,
     overflow: 'hidden',
-    position: 'relative',
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
     backgroundColor: Colors.placeholderBg,
   },
   artwork: {
     width: '100%',
     height: '100%',
   },
-  // Neutral fallback when artwork is missing — consistent placeholder philosophy
-  artworkFallback: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: Colors.placeholderBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   textContainer: {
     flex: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     justifyContent: 'center',
   },
   title: {
@@ -311,20 +266,13 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   artist: {
-    color: COLORS.textSecondary,
+    color: Colors.textSecondary,
     fontSize: 11,
     fontWeight: '500',
-  },
-  imageOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.12)',
-    zIndex: 1,
   },
   artworkContainerPlaceholder: {
     width: ARTWORK_SIZE,
     height: ARTWORK_SIZE,
-    borderTopLeftRadius: RADIUS.xs,
-    borderBottomLeftRadius: RADIUS.xs,
     backgroundColor: Colors.placeholderBg,
     justifyContent: 'center',
     alignItems: 'center',

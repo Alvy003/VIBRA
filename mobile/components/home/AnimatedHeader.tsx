@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   },
   background: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(9, 9, 11, 0.85)', // We keep the explicit RGBA for the backdrop transparency
+    backgroundColor: 'rgba(18, 18, 18, 0.85)', // We keep the explicit RGBA for the backdrop transparency
   },
   contentWrapper: {
     flex: 1,

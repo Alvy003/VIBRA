@@ -95,7 +95,7 @@ export const HeroPattern = React.memo(({
 
       {/* Secondary gradient for smoother blend */}
       <LinearGradient
-        colors={['transparent', 'rgba(9,9,11,0.4)', 'rgba(9,9,11,0.8)', '#09090b']}
+        colors={['transparent', 'rgba(18,18,18,0.4)', 'rgba(18,18,18,0.8)', '#121212']}
         locations={[0.5, 0.7, 0.9, 1]}
         style={styles.gradient}
       />

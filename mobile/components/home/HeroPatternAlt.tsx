@@ -53,7 +53,7 @@ export const HeroPatternAlt = React.memo(({ height = 260 }: HeroPatternProps) =>
 
       {/* Fade to black */}
       <LinearGradient
-        colors={['transparent', 'rgba(9,9,11,0.6)', '#09090b']}
+        colors={['transparent', 'rgba(18,18,18,0.6)', '#121212']}
         locations={[0.6, 0.8, 1]}
         style={styles.gradient}
       />
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     width: '100%',
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: '#09090b',
+    backgroundColor: '#121212',
   },
   svgLayer: {
     position: 'absolute',

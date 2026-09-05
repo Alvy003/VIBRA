@@ -246,17 +246,17 @@ export default function HomeScreen() {
         {/* Sections */}
         <View style={styles.sectionsContainer}>
           {mountLevel >= 1 ? <OnboardingModal /> : null}
-          {mountLevel >= 1 ? <AIPlaylistCard index={0} noAnim={mountLevel >= 3} /> : null}
+          {/* {mountLevel >= 1 ? <AIPlaylistCard index={0} noAnim={mountLevel >= 3} /> : null} */}
           {!isOnline && <OfflineDownloadsCard />}
-          {mountLevel >= 1 ? <MixSection /> : null}
+          {mountLevel >= 2 ? <MixSection /> : null}
           {mountLevel >= 2 ? <BecauseYouPlayedSection onOptions={handleOpenOptions} /> : null}
-          {mountLevel >= 2 ? <RediscoverFavoritesSection onOptions={handleOpenOptions} /> : null}
-          {mountLevel >= 3 ? <ContinueListeningSection onOptions={handleOpenOptions} /> : null}
-          {mountLevel >= 3 ? <FollowedArtistsSection onOptions={handleOpenOptions} /> : null}
           {mountLevel >= 3 ? <NewReleasesSection onOptions={handleOpenOptions} /> : null}
-          {mountLevel >= 4 ? <TopChartsSection onOptions={handleOpenOptions} /> : null}
+          {mountLevel >= 2 ? <TopChartsSection onOptions={handleOpenOptions} /> : null}
+          {mountLevel >= 4 ? <ContinueListeningSection onOptions={handleOpenOptions} /> : null}
+          {mountLevel >= 3 ? <FeaturedPlaylistsSection onOptions={handleOpenOptions} /> : null}
+          {mountLevel >= 3 ? <FollowedArtistsSection onOptions={handleOpenOptions} /> : null}
           {mountLevel >= 4 ? <FrequentGridSection onOptions={handleOpenOptions} /> : null}
-          {mountLevel >= 5 ? <FeaturedPlaylistsSection onOptions={handleOpenOptions} /> : null}
+          {mountLevel >= 5 ? <RediscoverFavoritesSection onOptions={handleOpenOptions} /> : null}
         </View>
 
         {/* Footer */}
@@ -279,6 +279,6 @@ const styles = StyleSheet.create({
     paddingBottom: 140,
   },
   sectionsContainer: {
-    marginTop: 24,
+    marginTop: 12,
   },
 });

@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: Colors.accent,
+    backgroundColor: Colors.textSecondary,
   },
   cardTitlePlaceholder: {
     width: '75%',

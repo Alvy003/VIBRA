@@ -25,7 +25,7 @@ export const HomeHeroSection = React.memo(({
       </Animated.View>
 
       {/* Content overlaid on pattern */}
-      <View style={[styles.contentWrapper, { paddingTop: insets.top + 50 }]}>
+      <View style={[styles.contentWrapper, { paddingTop: insets.top + 48 }]}>
         <QuickPicksGrid />
       </View>
     </View>

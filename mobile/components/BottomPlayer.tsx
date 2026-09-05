@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   artist: {
-    color: Colors.whiteAlpha60,
+    color: Colors.textSecondary,
     fontSize: 12,
     fontWeight: '500',
   },
@@ -580,13 +580,12 @@ const styles = StyleSheet.create({
   },
   progressContainer: {
     position: 'absolute',
-    bottom: 0,
-    left: 5,
-    right: 5,
-    height: 2,
+    bottom: 1,
+    left: 6,
+    right: 6,
+    height: 2.5,
     backgroundColor: Colors.whiteAlpha15,
-    borderBottomLeftRadius: 14,
-    borderBottomRightRadius: 14,
+    borderRadius: 2,
     overflow: 'hidden',
   },
   progressFill: {
