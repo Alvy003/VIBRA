@@ -25,6 +25,7 @@ export default function SearchScreen() {
   const fetchSuggestions = useSearchStore((s) => s.fetchSuggestions);
   const fetchResults = useSearchStore((s) => s.fetchResults);
   const results = useSearchStore((s) => s.results);
+  const clearSearch = useSearchStore((s) => s.clearSearch);
   const addRecentSearch = useSearchStore((s) => s.addRecentSearch);
   const playTrack = usePlayerStore((s) => s.playTrack);
 
@@ -72,8 +73,6 @@ export default function SearchScreen() {
   }, [setQuery, fetchResults]);
 
   const handleRecentSelect = useCallback((item: RecentSearchItem) => {
-    // Song is already played in RecentSearches component
-    // Just dismiss keyboard
     Keyboard.dismiss();
   }, []);
 
@@ -98,6 +97,14 @@ export default function SearchScreen() {
   const handleBlur = useCallback(() => {
     setIsFocused(false);
   }, []);
+
+  const handleCancelSearch = useCallback(() => {
+    clearSearch();
+    setFilter('all');
+    Keyboard.dismiss();
+    searchHeaderRef.current?.blur();
+    setIsFocused(false);
+  }, [clearSearch]);
 
   const FILTERS = [
     { id: 'all', label: 'All' },
@@ -178,10 +185,11 @@ export default function SearchScreen() {
 
   // Handle system back gesture
   React.useEffect(() => {
-    if (isFocused) {
+    const hasActiveSearchState = isFocused || query.length > 0 || results !== null;
+    if (hasActiveSearchState) {
       const backAction = () => {
-        handleBlur();
-        return true; // Prevent default behavior
+        handleCancelSearch();
+        return true; // Intercept and return to initial search page
       };
 
       const backHandler = BackHandler.addEventListener(
@@ -191,13 +199,13 @@ export default function SearchScreen() {
 
       return () => backHandler.remove();
     }
-  }, [isFocused, handleBlur]);
+  }, [isFocused, query, results, handleCancelSearch]);
 
   return (
-    <View style={[styles.root, { backgroundColor: isFocused ? Colors.surface : Colors.background }]} pointerEvents="box-none">
+    <View style={styles.root} pointerEvents="box-none">
       <StatusBar
         style="light"
-        backgroundColor={isFocused ? Colors.surface : Colors.background}
+        backgroundColor={Colors.background}
         animated={true}
       />
       <SearchHeader
@@ -277,7 +285,7 @@ export default function SearchScreen() {
         onClose={() => setMicModalVisible(false)}
         onResult={handleAudioResult}
       />
-      </View>
+    </View>
   );
 }
 
@@ -300,22 +308,22 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   filterChip: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceLighter,
     marginRight: 6,
   },
   filterChipActive: {
     backgroundColor: Colors.accent,
   },
   filterText: {
-    color: '#e4e4e7',
+    color: Colors.textPrimary,
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   filterTextActive: {
-    color: '#000',
+    color: Colors.black,
   },
   closeButton: {
     width: 32,
@@ -341,6 +349,6 @@ const styles_extra = StyleSheet.create({
   filterChipText: {
     color: '#e4e4e7',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   }
 });

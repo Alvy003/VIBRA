@@ -1,4 +1,4 @@
-// app/(tabs)/chat.tsx
+import Colors from '@/constants/Colors';
 import { PlaylistResult } from '@/components/ai-playlist/PlaylistResult';
 import BottomSheet, { BottomSheetRef } from '@/components/BottomSheet';
 import { UserProfileIcon } from '@/components/UserProfileIcon';
@@ -65,15 +65,6 @@ interface Message {
   text: string;
   playlist?: AIPlaylist;
 }
-
-const SUGGESTIONS = [
-  "Soulful Malayalam Melodies",
-  "Latest Punjabi Bangers",
-  "Romantic 90s Bollywood",
-  "Focus Beats for Study",
-  "Long Drive Hindi Hits",
-  "Rainy Day Vibes",
-];
 
 // Playlist Card Component for Chat
 const PlaylistCard = React.memo(({ playlist, onOpen }: { playlist: AIPlaylist, onOpen: (p: AIPlaylist) => void }) => {
@@ -277,7 +268,7 @@ export default function ChatScreen() {
       <View style={styles.safeArea}>
         {/* Header — paddingTop from insets applied directly to prevent SafeAreaView's
             async layout jump when switching to this tab for the first time */}
-        <View style={[styles.header, { paddingTop: insets.top + 14 }]} className="border-b-2 border-black">
+        <View style={[styles.header, { paddingTop: insets.top + 14 }]}>
           <View style={styles.headerTitleContainer}>
             <Text className="text-white text-2xl font-extrabold tracking-wide">Vibra AI</Text>
           </View>
@@ -356,9 +347,10 @@ export default function ChatScreen() {
                     <TouchableOpacity 
                       key={item.id} 
                       style={styles.suggestionCard}
+                      activeOpacity={0.75}
                       onPress={() => handleSend(item.text)}
                     >
-                      <Sparkles size={16} color="rgba(255,255,255,0.4)" style={styles.discoveryCardIcon} />
+                      <Sparkles size={16} color="rgba(255,255,255,0.4)" fill="rgba(255,255,255,0.8)" style={styles.discoveryCardIcon} />
                       <Text style={styles.discoveryCardText}>{item.text}</Text>
                     </TouchableOpacity>
                   ))}
@@ -542,7 +534,7 @@ const EmptyDiscoveryState = () => (
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#09090b',
+    backgroundColor: Colors.background,
   },
   safeArea: {
     flex: 1,
@@ -607,15 +599,15 @@ const styles = StyleSheet.create({
     borderRadius: 18,
   },
   aiBubble: {
-    backgroundColor: '#121212',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 4,
     borderWidth: 1,
-    borderColor: '#121212',
+    borderColor: Colors.surface,
   },
   userBubble: {
-    backgroundColor: '#09090b',
+    backgroundColor: Colors.surfaceLighter,
     borderWidth: 1,
-    borderColor: '#27272a',
+    borderColor: 'rgba(255,255,255,0.08)',
     borderTopRightRadius: 4,
   },
   messageText: {
@@ -636,9 +628,9 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   interactionWrapper: {
-    backgroundColor: '#09090b',
+    backgroundColor: Colors.background,
     borderTopWidth: 1,
-    borderTopColor: '#09090b',
+    borderTopColor: Colors.background,
     marginBottom: 0,
   },
   modeSwitcherContent: {
@@ -674,7 +666,7 @@ const styles = StyleSheet.create({
     borderColor: '#a78bfa',
   },
   directModeInactive: {
-    backgroundColor: '#09090b',
+    backgroundColor: Colors.background,
     borderColor: '#27272a',
   },
   playlistModeText: {
@@ -690,7 +682,7 @@ const styles = StyleSheet.create({
     color: '#71717a',
   },
   platformChip: {
-    backgroundColor: '#09090b',
+    backgroundColor: Colors.background,
     borderColor: '#27272a',
   },
   platformChipText: {
@@ -741,13 +733,11 @@ const styles = StyleSheet.create({
   },
   suggestionCard: {
     width: 200,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: Colors.surfaceLighter,
     height: 120,
     borderRadius: 16,
     padding: 16,
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.03)',
   },
   discoveryCardIcon: {
     marginBottom: 8,

@@ -80,7 +80,7 @@ export const DiscoveryMixCard = React.memo(({ type, number, width }: DiscoveryMi
           />
         ) : (
           <View style={styles.fallbackContainer}>
-            <Sparkles size={36} color={Colors.accent} />
+            <Sparkles size={36} color={Colors.textSecondary} />
           </View>
         )}
 
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    backgroundColor: 'rgba(255, 255, 255, 0.0)',
     borderRadius: 1.5,
     overflow: 'hidden',
     position: 'absolute',

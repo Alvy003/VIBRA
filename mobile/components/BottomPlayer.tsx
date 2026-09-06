@@ -580,10 +580,10 @@ const styles = StyleSheet.create({
   },
   progressContainer: {
     position: 'absolute',
-    bottom: 1,
+    bottom: 0,
     left: 6,
     right: 6,
-    height: 2.5,
+    height: 2,
     backgroundColor: Colors.whiteAlpha15,
     borderRadius: 2,
     overflow: 'hidden',

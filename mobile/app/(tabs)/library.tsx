@@ -14,7 +14,7 @@ import { useUser } from '@clerk/clerk-expo';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { ArrowDown, ArrowUpDown, Heart, LayoutGrid, List as ListIcon, Music, Plus, Search, User as UserIcon, X } from 'lucide-react-native';
+import { ArrowUpDown, Heart, LayoutGrid, List as ListIcon, Music, Plus, Search, User as UserIcon, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { FadeIn, Layout } from 'react-native-reanimated';
@@ -217,7 +217,7 @@ export default function LibraryScreen() {
                 layout jump that happens when insets resolve after the first paint */}
             <View style={{ paddingTop: insets.top + 14, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <View className="flex-row items-center gap-3">
-                    <Text className="text-white text-xl font-bold">Your Library</Text>
+                    <Text className="text-white text-2xl font-extrabold tracking-wide">Your Library</Text>
                 </View>
                 <View className="flex-row items-center gap-6">
                     <TouchableOpacity onPress={() => router.push('/(tabs)/library-search?from=library' as any)}>
@@ -309,7 +309,7 @@ export default function LibraryScreen() {
                 </View>
             </View>
 
-            <View className="px-5 py-3 mt-0 flex-row items-center justify-between border-b-2">
+            <View style={{ borderTopWidth: 2}} className="px-5 py-3 mt-0 flex-row items-center justify-between">
                 <TouchableOpacity
                     className="flex-row items-center"
                     onPress={() => {
@@ -450,7 +450,7 @@ const LibraryListItem = React.memo(({ item, onPress, onLongPress }: any) => {
                 )}
             </View>
             <View className="flex-1">
-                <Text className="text-white font-medium text-lg" numberOfLines={1}>
+                <Text className="text-white font-normal text-lg" numberOfLines={1}>
                     {item.title || item.name}
                 </Text>
                 <View className="flex-row items-center mt-0.5">
@@ -537,9 +537,9 @@ const LibraryGridItem = React.memo(({ item, onPress, onLongPress }: any) => {
 
 const styles = StyleSheet.create({
     filterChip: {
-        paddingHorizontal: 16,
+        paddingHorizontal: 12,
         paddingVertical: 8,
-        borderRadius: 9999,
+        borderRadius: 20,
         backgroundColor: Colors.surfaceLighter,
         marginHorizontal: 4,
     },
@@ -548,17 +548,17 @@ const styles = StyleSheet.create({
     },
     filterChipText: {
         color: Colors.textPrimary,
-        fontSize: 13,
-        fontWeight: '600',
+        fontSize: 12,
+        fontWeight: '500',
     },
     filterChipTextActive: {
-        color: '#ffffff',
-        fontWeight: '700',
+        color: Colors.black,
+        fontWeight: '600',
     },
     closeButton: {
         width: 32,
         height: 32,
-        borderRadius: 9999,
+        borderRadius: 16,
         backgroundColor: Colors.surfaceLighter,
         justifyContent: 'center',
         alignItems: 'center',

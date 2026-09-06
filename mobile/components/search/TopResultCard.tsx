@@ -7,6 +7,7 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { usePlayerStore } from '@/stores/usePlayerStore';
 import { useSearchStore } from '@/stores/useSearchStore';
+import Colors from '@/constants/Colors';
 
 // Placeholder URL - resolveAudioUrl will replace this with a fresh redirector URL at play time
 const DUMMY_URL = 'https://raw.githubusercontent.com/anars/blank-audio/master/1-second-of-silence.mp3';
@@ -155,7 +156,7 @@ TopResultCard.displayName = 'TopResultCard';
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: Colors.surfaceLighter,
     borderRadius: 8,
     padding: 12,
     marginBottom: 12,

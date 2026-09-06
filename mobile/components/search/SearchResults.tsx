@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSearchStore } from '@/stores/useSearchStore';
+import Colors from '@/constants/Colors';
 import { TopResultCard } from './TopResultCard';
 import { SongResultRow } from './SongResultRow';
 import { ArtistResultRow } from './ArtistResultRow';
@@ -171,14 +172,6 @@ export const SearchResults = React.memo(({ visible, activeFilter }: SearchResult
     );
   }
 
-  // if (isLoading && !displayData) {
-  //   return (
-  //     <View style={styles.loadingContainer}>
-  //       <Text style={styles.loadingText}>Searching...</Text>
-  //     </View>
-  //   );
-  // }
-
   if (!hasResults && query.length > 0) {
     return (
       <View style={styles.emptyContainer}>
@@ -272,14 +265,14 @@ SearchResults.displayName = 'SearchResults';
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#09090b',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
   },
   content: {
     paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingTop: 12,
   },
   section: {
     marginBottom: 24,
@@ -294,7 +287,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 40,
     alignItems: 'center',
-    backgroundColor: '#09090b',
+    backgroundColor: Colors.background,
   },
   loadingText: {
     color: '#b3b3b3',
@@ -306,6 +299,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 40, 
     paddingBottom: 50, 
+    backgroundColor: Colors.background,
   },
   emptyTitle: {
     color: '#fff',
@@ -326,7 +320,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 40,
     paddingBottom: 50,
-    backgroundColor: '#09090b',
+    backgroundColor: Colors.background,
   },
   errorTitle: {
     color: '#fff',

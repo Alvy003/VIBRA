@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     width: '100%',
     position: 'absolute',
     top: 0,
-    borderTopWidth: 2,
+    // borderTopWidth: 2,
   },
   mainContent: {
     alignItems: 'center',

@@ -6,6 +6,7 @@ import { Image } from 'expo-image';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { X } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
+import Colors from '@/constants/Colors';
 import { useSearchStore, RecentSearchItem } from '@/stores/useSearchStore';
 import { usePlayerStore } from '@/stores/usePlayerStore';
 
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#09090b',
+    backgroundColor: Colors.background,
     zIndex: 10,
   },
   header: {

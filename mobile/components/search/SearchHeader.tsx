@@ -50,7 +50,9 @@ export const SearchHeader = React.memo(
 
       React.useImperativeHandle(ref, () => ({
         focus: () => {
-          inputRef.current?.focus();
+          setTimeout(() => {
+            inputRef.current?.focus();
+          }, 80);
         },
         blur: () => {
           inputRef.current?.blur();
@@ -131,7 +133,7 @@ export const SearchHeader = React.memo(
   // Search bar color animation
   const searchBarStyle = useAnimatedStyle(() => {
     return {
-      backgroundColor: withTiming(isFocused ? Colors.surface : Colors.textPrimary, { duration: 200 }),
+      backgroundColor: withTiming(isFocused ? Colors.surfaceLighter : Colors.textPrimary, { duration: 200 }),
     };
   });
 
@@ -140,7 +142,7 @@ export const SearchHeader = React.memo(
   const placeholderColor = isFocused ? Colors.textMuted : '#535353';
 
   const containerStyle = useAnimatedStyle(() => ({
-    backgroundColor: withTiming(isFocused ? Colors.surface : Colors.background, { duration: 200 }),
+    backgroundColor: Colors.background,
     paddingBottom: withTiming(isFocused ? 12 : 16, { duration: 200 }),
   }));
 
@@ -156,9 +158,7 @@ export const SearchHeader = React.memo(
       <View style={styles.inputRow}>
         {/* Back Button - Appears when focused */}
         {isFocused && (
-          <Animated.View 
-            entering={SlideInLeft.duration(200)} 
-            exiting={SlideOutLeft.duration(200)}
+          <View
             style={styles.backButtonContainer}
           >
             <TouchableOpacity
@@ -168,7 +168,7 @@ export const SearchHeader = React.memo(
             >
               <ArrowLeft size={24} color={Colors.textPrimary} />
             </TouchableOpacity>
-          </Animated.View>
+          </View>
         )}
 
         {/* Search Input Container */}

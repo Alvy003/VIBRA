@@ -15,7 +15,7 @@ interface AnimatedHeaderProps {
   userImageUrl?: string;
 }
 
-export const AnimatedHeader = React.memo(({ scrollY, userImageUrl }: AnimatedHeaderProps) => {
+export const AnimatedHeader = React.memo(({ scrollY }: AnimatedHeaderProps) => {
   const insets = useSafeAreaInsets();
 
   // Fade content (avatar) as user scrolls
@@ -47,11 +47,8 @@ export const AnimatedHeader = React.memo(({ scrollY, userImageUrl }: AnimatedHea
   }));
 
   return (
-    <View
-      style={styles.wrapper}
-      pointerEvents="box-none"
-    >
-      {/* Translucent Background */}
+    <View style={styles.wrapper} pointerEvents="box-none">
+      {/* Translucent Background on scroll */}
       <Animated.View
         style={[
           styles.background,
@@ -69,10 +66,10 @@ export const AnimatedHeader = React.memo(({ scrollY, userImageUrl }: AnimatedHea
         pointerEvents="box-none"
       >
         <View style={styles.content} pointerEvents="box-none">
-          {/* Left side - empty or logo */}
+          {/* Left side */}
           <View style={styles.left} />
 
-          {/* Right side - avatar */}
+          {/* Right side - User Avatar */}
           <View style={styles.right}>
             <UserProfileIcon size={34} />
           </View>
@@ -94,7 +91,7 @@ const styles = StyleSheet.create({
   },
   background: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(18, 18, 18, 0.85)', // We keep the explicit RGBA for the backdrop transparency
+    backgroundColor: 'rgba(18, 18, 18, 0.85)',
   },
   contentWrapper: {
     flex: 1,

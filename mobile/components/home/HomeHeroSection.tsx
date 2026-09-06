@@ -21,11 +21,11 @@ export const HomeHeroSection = React.memo(({
     <View style={styles.container}>
       {/* Pattern Background */}
       <Animated.View style={[styles.patternWrapper, heroParallaxStyle]}>
-        <HeroPattern height={220 + insets.top} />
+        <HeroPattern height={320 + insets.top} />
       </Animated.View>
 
       {/* Content overlaid on pattern */}
-      <View style={[styles.contentWrapper, { paddingTop: insets.top + 48 }]}>
+      <View style={[styles.contentWrapper, { paddingTop: insets.top + 38 }]}>
         <QuickPicksGrid />
       </View>
     </View>

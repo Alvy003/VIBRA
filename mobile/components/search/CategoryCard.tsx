@@ -1,4 +1,4 @@
-// components/search/CategoryCard.tsx
+import Colors from '@/constants/Colors';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     padding: 14,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: '#1c1c1c',
+    backgroundColor: Colors.surfaceLighter,
   },
   grain: {
     ...StyleSheet.absoluteFillObject,
