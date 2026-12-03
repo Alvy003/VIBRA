@@ -291,7 +291,7 @@ export default function PlaylistScreen() {
     const isLoadingDailyMix = useStreamStore(s => s.isLoadingDailyMix);
     const isLoadingWeeklyMix = useStreamStore(s => s.isLoadingWeeklyMix);
     const { isItemSaved, toggleSaveItem } = useSavedItemsStore();
-    const { downloadPlaylist, downloadedPlaylists } = useDownloadStore();
+    const { downloadPlaylist, downloadedPlaylists, downloadedSongs } = useDownloadStore();
 
     const handleBack = useCallback(() => {
         // If we have a clear context of where we came from, use it to switch back to that tab
@@ -334,7 +334,21 @@ export default function PlaylistScreen() {
             imageUrl: allSongs.length > 0 ? allSongs[0].imageUrl : undefined,
         } as any;
     } else {
-        allSongs = (playlist?.songs || (playlist as any)?.tracks || []) as any[];
+        const cachedPlaylist = downloadedPlaylists[id as string];
+        if (!playlist && cachedPlaylist) {
+            playlist = {
+                _id: cachedPlaylist.id,
+                name: cachedPlaylist.title,
+                imageUrl: cachedPlaylist.artwork,
+                songs: cachedPlaylist.songIds.map((sid: string) => downloadedSongs[sid]).filter(Boolean),
+            } as any;
+        }
+        const storeSongs = (playlist?.songs || (playlist as any)?.tracks || []) as any[];
+        if (storeSongs.length > 0) {
+            allSongs = storeSongs;
+        } else if (cachedPlaylist) {
+            allSongs = cachedPlaylist.songIds.map((sid: string) => downloadedSongs[sid]).filter(Boolean);
+        }
     }
 
     const netInfo = useNetInfo();
@@ -464,41 +478,55 @@ export default function PlaylistScreen() {
             const tracks = songsToPlay.map(s => {
                 const trackId = getTrackId(s);
                 const source = s.source || 'jiosaavn';
-                const initialUrl = s.url || s.streamUrl || s.audioUrl || '';
+                const downloadedMatch =
+                    (s._id && downloadedSongs[String(s._id)]) ||
+                    (s.id && downloadedSongs[String(s.id)]) ||
+                    (s.externalId && downloadedSongs[String(s.externalId)]) ||
+                    downloadedSongs[trackId];
+                const initialUrl = downloadedMatch?.localUri || s.localUri || s.url || s.streamUrl || s.audioUrl || '';
                 const isLocal = initialUrl.startsWith('file://');
 
                 return {
-                    id: trackId,
+                    id: downloadedMatch ? downloadedMatch.id : trackId,
+                    _id: s._id,
+                    externalId: s.externalId,
                     url: isLocal ? initialUrl : DUMMY_URL,
                     title: s.title,
                     artist: s.artist,
-                    artwork: s.imageUrl || playlist?.imageUrl,
-                    source
+                    artwork: downloadedMatch?.artwork || s.imageUrl || s.artwork || playlist?.imageUrl,
+                    source: isLocal ? 'local' : source
                 };
             });
             initializeQueue(tracks, 0, { type: 'playlist', id: id as string, title: playlist?.name });
         }
-    }, [filteredSongs, allSongs, playlist, id, initializeQueue]);
+    }, [filteredSongs, allSongs, playlist, id, initializeQueue, downloadedSongs]);
 
     const handlePlayTrack = useCallback((song: any, index: number) => {
         const songsToPlay = filteredSongs.length > 0 ? filteredSongs : allSongs;
         const tracks = songsToPlay.map(s => {
             const trackId = getTrackId(s);
             const source = s.source || 'jiosaavn';
-            const initialUrl = s.url || s.streamUrl || s.audioUrl || '';
+            const downloadedMatch =
+                (s._id && downloadedSongs[String(s._id)]) ||
+                (s.id && downloadedSongs[String(s.id)]) ||
+                (s.externalId && downloadedSongs[String(s.externalId)]) ||
+                downloadedSongs[trackId];
+            const initialUrl = downloadedMatch?.localUri || s.localUri || s.url || s.streamUrl || s.audioUrl || '';
             const isLocal = initialUrl.startsWith('file://');
 
             return {
-                id: trackId,
+                id: downloadedMatch ? downloadedMatch.id : trackId,
+                _id: s._id,
+                externalId: s.externalId,
                 url: isLocal ? initialUrl : DUMMY_URL,
                 title: s.title,
                 artist: s.artist,
-                artwork: s.imageUrl || playlist?.imageUrl,
-                source
+                artwork: downloadedMatch?.artwork || s.imageUrl || s.artwork || playlist?.imageUrl,
+                source: isLocal ? 'local' : source
             };
         });
         initializeQueue(tracks, index, { type: 'playlist', id: id as string, title: playlist?.name });
-    }, [filteredSongs, allSongs, playlist, id, initializeQueue]);
+    }, [filteredSongs, allSongs, playlist, id, initializeQueue, downloadedSongs]);
 
     const handleDownloadPlaylist = useCallback(() => {
         if (!allSongs.length) return;

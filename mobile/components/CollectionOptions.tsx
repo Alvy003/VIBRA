@@ -3,6 +3,7 @@ import ConfirmationModal from '@/components/modals/ConfirmationModal';
 import * as Sentry from '@sentry/react-native';
 import EditPlaylistModal from '@/components/modals/EditPlaylistModal';
 import Colors from '@/constants/Colors';
+import { resolveAssetUrl } from '@/lib/url';
 import { useDownloadStore } from '@/stores/useDownloadStore';
 import { usePlayerUIStore } from '@/stores/usePlayerUIStore';
 import { usePlaylistStore } from '@/stores/usePlaylistStore';
@@ -165,15 +166,18 @@ const CollectionOptions = React.forwardRef<CollectionOptionsRef, CollectionOptio
         },
     ].filter(item => item.show);
 
+    const rawArtwork = currentItem.imageUrl || currentItem.artwork || (currentType === 'playlist' ? currentItem.songs?.[0]?.imageUrl : undefined);
+    const resolvedArtwork = resolveAssetUrl(rawArtwork);
+
     const Header = (
         <View style={styles.header}>
             <View style={[
                 styles.artworkContainer,
                 currentType === 'artist' && { borderRadius: 24 }
             ]}>
-                {currentItem.imageUrl || currentItem.artwork ? (
+                {resolvedArtwork ? (
                     <Image
-                        source={{ uri: currentItem.imageUrl || currentItem.artwork }}
+                        source={{ uri: resolvedArtwork }}
                         style={styles.artwork}
                         contentFit="cover"
                         transition={200}
@@ -274,7 +278,7 @@ const CollectionOptions = React.forwardRef<CollectionOptionsRef, CollectionOptio
                 }}
                 initialName={currentItem.name || currentItem.title || ""}
                 initialDescription={currentItem.description || ""}
-                initialImageUrl={currentItem.imageUrl || (currentItem.songs?.[0]?.imageUrl)}
+                initialImageUrl={currentItem.imageUrl || currentItem.artwork || currentItem.songs?.[0]?.imageUrl}
                 onDelete={handleDeletePlaylist}
             />
 

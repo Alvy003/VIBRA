@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     marginBottom: 16,
     borderRadius: 16,
-    backgroundColor: '#121214',
+    backgroundColor: Colors.surface,
     paddingVertical: 16,
     paddingHorizontal: 0,
     overflow: 'hidden',

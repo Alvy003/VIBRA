@@ -190,7 +190,7 @@ function InitialLayout({ onReady }: { onReady: () => void }) {
   const netInfo = useNetInfo();
   const isOffline = netInfo.isConnected === false;
 
-  const isEffectivelySignedIn = (isLoaded && !isOffline) ? isSignedIn : (isSignedIn || bootAuthenticated);
+  const isEffectivelySignedIn = isSignedIn || bootAuthenticated;
 
   useEffect(() => {
     // Fail-safe: if Clerk doesn't load in 2.5 seconds (likely offline/stuck), 

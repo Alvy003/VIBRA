@@ -203,7 +203,7 @@ export default function AlbumScreen() {
 
     const { currentAlbum, fetchAlbumById, isLoading, musicError } = useMusicStore();
     const { currentTrack, isPlaying, initializeQueue, pauseTrack, shuffleMode, toggleShuffle } = usePlayerStore();
-    const { downloadAlbum, downloadedAlbums } = useDownloadStore();
+    const { downloadAlbum, downloadedAlbums, downloadedSongs } = useDownloadStore();
     const { isItemSaved, toggleSaveItem } = useSavedItemsStore();
     const optionsRef = useRef<CollectionOptionsRef>(null);
 
@@ -223,11 +223,11 @@ export default function AlbumScreen() {
     }, [id, isOffline]);
 
     useEffect(() => {
-        if (!isLoading && currentAlbum) {
+        if ((!isLoading && currentAlbum) || (isOffline && !!downloadedAlbums[id as string])) {
             const timer = setTimeout(() => setIsInitialLoading(false), 50);
             return () => clearTimeout(timer);
         }
-    }, [isLoading, currentAlbum]);
+    }, [isLoading, currentAlbum, isOffline, downloadedAlbums, id]);
 
     const scrollY = useSharedValue(0);
     const scrollHandler = useAnimatedScrollHandler({
@@ -304,35 +304,59 @@ export default function AlbumScreen() {
 
     const headerBaseColor = (colors.primary && colors.primary !== '#310a5b') ? colors.primary : Colors.surface;
 
-    const songs = (currentAlbum?.songs || []) as any[];
-    const isCurrentAlbumPlaying = songs.some((s: any) => s._id === currentTrack?.id) && isPlaying;
+    const cachedAlbum = downloadedAlbums[id as string];
+    const displayAlbum = (currentAlbum && currentAlbum._id === id) ? currentAlbum : (cachedAlbum || currentAlbum);
+    const songs = ((displayAlbum as any)?.songs && (displayAlbum as any).songs.length > 0
+        ? (displayAlbum as any).songs
+        : (cachedAlbum?.songIds || []).map((sid: string) => downloadedSongs[sid]).filter(Boolean)) as any[];
+    const isCurrentAlbumPlaying = songs.some((s: any) => (s._id || s.id) === currentTrack?.id) && isPlaying;
     const isAlbumDownloaded = !!downloadedAlbums[id as string];
 
     const handlePlayAlbum = useCallback(() => {
         if (songs.length > 0) {
-            const tracks = songs.map(s => ({
-                id: s._id,
-                url: s.audioUrl,
-                title: s.title,
-                artist: s.artist,
-                artwork: s.imageUrl || currentAlbum?.imageUrl,
-                source: 'local'
-            }));
-            initializeQueue(tracks, 0, { type: 'album', id: currentAlbum?._id || (id as string), title: currentAlbum?.title });
+            const albumArtwork = (displayAlbum as any)?.imageUrl || (displayAlbum as any)?.artwork;
+            const tracks = songs.map(s => {
+                const trackId = s._id || s.id || s.externalId;
+                const downloadedMatch =
+                    (s._id && downloadedSongs[String(s._id)]) ||
+                    (s.id && downloadedSongs[String(s.id)]) ||
+                    (s.externalId && downloadedSongs[String(s.externalId)]);
+                return {
+                    id: trackId,
+                    _id: s._id,
+                    externalId: s.externalId,
+                    url: downloadedMatch?.localUri || s.localUri || s.audioUrl || s.url,
+                    title: s.title,
+                    artist: s.artist,
+                    artwork: s.imageUrl || s.artwork || albumArtwork,
+                    source: 'local'
+                };
+            });
+            initializeQueue(tracks, 0, { type: 'album', id: (displayAlbum as any)?._id || (id as string), title: (displayAlbum as any)?.title });
         }
-    }, [songs, currentAlbum, id, initializeQueue]);
+    }, [songs, displayAlbum, id, initializeQueue, downloadedSongs]);
 
     const handlePlayTrack = useCallback((song: any, index: number) => {
-        const tracks = songs.map(s => ({
-            id: s._id,
-            url: s.audioUrl,
-            title: s.title,
-            artist: s.artist,
-            artwork: s.imageUrl || currentAlbum?.imageUrl,
-            source: 'local'
-        }));
-        initializeQueue(tracks, index, { type: 'album', id: currentAlbum?._id || (id as string), title: currentAlbum?.title });
-    }, [songs, currentAlbum, id, initializeQueue]);
+        const albumArtwork = (displayAlbum as any)?.imageUrl || (displayAlbum as any)?.artwork;
+        const tracks = songs.map(s => {
+            const trackId = s._id || s.id || s.externalId;
+            const downloadedMatch =
+                (s._id && downloadedSongs[String(s._id)]) ||
+                (s.id && downloadedSongs[String(s.id)]) ||
+                (s.externalId && downloadedSongs[String(s.externalId)]);
+            return {
+                id: trackId,
+                _id: s._id,
+                externalId: s.externalId,
+                url: downloadedMatch?.localUri || s.localUri || s.audioUrl || s.url,
+                title: s.title,
+                artist: s.artist,
+                artwork: s.imageUrl || s.artwork || albumArtwork,
+                source: 'local'
+            };
+        });
+        initializeQueue(tracks, index, { type: 'album', id: (displayAlbum as any)?._id || (id as string), title: (displayAlbum as any)?.title });
+    }, [songs, displayAlbum, id, initializeQueue, downloadedSongs]);
 
     const handleDownloadAlbum = useCallback(() => {
         if (!songs.length || !currentAlbum) return;
@@ -364,46 +388,47 @@ export default function AlbumScreen() {
 
     const renderHeader = useCallback(() => (
         <AlbumHeader
-            currentAlbum={currentAlbum}
+            currentAlbum={displayAlbum}
             artworkUrl={artworkUrl}
             colors={colors}
             isSaved={isSaved}
             isAlbumDownloaded={isAlbumDownloaded}
             isCurrentAlbumPlaying={isCurrentAlbumPlaying}
             shuffleMode={shuffleMode}
-            onToggleSave={() => toggleSaveItem({ ...currentAlbum, id, type: 'album' })}
+            onToggleSave={() => toggleSaveItem({ ...displayAlbum, id, type: 'album' })}
             onDownload={handleDownloadAlbum}
             onToggleShuffle={toggleShuffle}
             onPlay={handlePlayAlbum}
             onPause={pauseTrack}
-            onOptions={() => optionsRef.current?.open(currentAlbum, 'album')}
+            onOptions={() => optionsRef.current?.open(displayAlbum, 'album')}
             onShare={handleShare}
             width={width}
         />
-    ), [currentAlbum, artworkUrl, colors, isSaved, isAlbumDownloaded, isCurrentAlbumPlaying, shuffleMode, handleDownloadAlbum, toggleShuffle, handlePlayAlbum, pauseTrack, handleShare]);
+    ), [displayAlbum, artworkUrl, colors, isSaved, isAlbumDownloaded, isCurrentAlbumPlaying, shuffleMode, handleDownloadAlbum, toggleShuffle, handlePlayAlbum, pauseTrack, handleShare]);
 
     const displaySongs = useMemo(() => {
-        return (currentAlbum?.songs || []).map((s: any) => ({
+        const albumArtwork = (displayAlbum as any)?.imageUrl || (displayAlbum as any)?.artwork;
+        return songs.map((s: any) => ({
             ...s,
-            imageUrl: s.imageUrl || currentAlbum?.imageUrl
+            imageUrl: s.imageUrl || s.artwork || albumArtwork
         }));
-    }, [currentAlbum?.songs, currentAlbum?.imageUrl]);
+    }, [songs, displayAlbum]);
 
     const renderTrackItem = useCallback(({ item: song, index }: { item: any, index: number }) => (
         <TrackListItem
             track={song}
             index={index}
-            isCurrent={currentTrack?.id === song._id}
+            isCurrent={currentTrack?.id === (song._id || song.id)}
             onPress={() => handlePlayTrack(song, index)}
-            playlistImageUrl={currentAlbum?.imageUrl}
+            playlistImageUrl={(displayAlbum as any)?.imageUrl || (displayAlbum as any)?.artwork}
         />
-    ), [currentTrack?.id, currentAlbum?.imageUrl, handlePlayTrack]);
+    ), [currentTrack?.id, displayAlbum, handlePlayTrack]);
 
-    if (isLoading && !currentAlbum) {
+    if (isLoading && !displayAlbum) {
         return <MediaListSkeleton />;
     }
 
-    if (musicError || !currentAlbum) {
+    if ((musicError || !currentAlbum) && !displayAlbum) {
         return (
             <View className="flex-1 bg-black items-center justify-center px-6">
                 <Text className="text-red-500 text-center mb-4">{musicError || "Album not found"}</Text>

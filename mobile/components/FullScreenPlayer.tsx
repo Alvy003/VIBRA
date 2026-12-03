@@ -193,9 +193,9 @@ const ArtistCard = React.memo(
             locations={[0, 0.6, 1]}
             style={StyleSheet.absoluteFillObject}
           />
-          {/* Bottom fade into the card background (#121214) */}
+          {/* Bottom fade into the card background (Colors.surface) */}
           <LinearGradient
-            colors={['transparent', 'rgba(18, 18, 20, 0.6)', '#121214']}
+            colors={['transparent', 'rgba(24, 24, 24, 0.6)', Colors.surface]}
             locations={[0, 0.7, 1]}
             style={StyleSheet.absoluteFillObject}
           />
@@ -835,7 +835,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     borderRadius: 16,
     overflow: 'hidden',
-    backgroundColor: '#121214',
+    backgroundColor: Colors.surface,
   },
   artistImageContainer: {
     width: '100%',

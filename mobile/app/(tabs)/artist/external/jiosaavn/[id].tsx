@@ -45,7 +45,7 @@ const ArtistHeader = React.memo<ArtistHeaderProps>(({
             cachePolicy="memory-disk"
         />
         <LinearGradient
-            colors={['transparent', 'rgba(9,9,11,0.2)', 'rgba(9,9,11,0.8)', Colors.background]}
+            colors={['transparent', 'rgba(18, 18, 18, 0.2)', 'rgba(18, 18, 18, 0.8)', Colors.background]}
             style={{ position: 'absolute', width: '100%', height: '100%' }}
         />
         
@@ -233,7 +233,7 @@ export default function ExternalArtistScreen() {
     const headerBaseColor = (colors.primary && colors.primary !== '#310a5b') ? colors.primary : Colors.surface;
 
     return (
-        <View className="flex-1" style={{ backgroundColor: '#09090b' }}>
+        <View className="flex-1" style={{ backgroundColor: Colors.background }}>
             {/* 1. Floating Back Button - Fades Out Early */}
             <Animated.View 
                 style={[floatingHeaderStyle, { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40 }]}

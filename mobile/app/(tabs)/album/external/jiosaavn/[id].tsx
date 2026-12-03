@@ -14,6 +14,7 @@ import { useSavedItemsStore } from '@/stores/useSavedItemsStore';
 import { useStreamStore } from '@/stores/useStreamStore';
 import { FlashList as OriginalFlashList } from '@shopify/flash-list';
 import { Image } from 'expo-image';
+import { useNetInfo } from '@react-native-community/netinfo';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useGlobalSearchParams, useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -232,16 +233,21 @@ export default function ExternalAlbumScreen() {
     const colors = useDynamicColors(artworkUrl);
 
 
+    const netInfo = useNetInfo();
+    const isOffline = netInfo.isConnected === false;
+
     useEffect(() => {
         if (id) {
             // Reset scroll position on ID change
             listRef.current?.scrollToOffset({ offset: 0, animated: false });
             
             setIsInitialLoading(true);
-            fetchExternalAlbum('jiosaavn', id as string);
+            if (!isOffline) {
+                fetchExternalAlbum('jiosaavn', id as string);
+            }
         }
         return () => clearDetail();
-    }, [id]);
+    }, [id, isOffline]);
 
     // Handle system back gesture
     useEffect(() => {
@@ -259,11 +265,13 @@ export default function ExternalAlbumScreen() {
     }, [handleBack]); // Depend on handleBack to avoid stale closures
 
     useEffect(() => {
-        if (!isLoadingDetail && album) {
+        const cleanId = String(id || '').replace(/^jiosaavn_album_/, '');
+        const hasCached = !!(downloadedAlbums[id as string] || downloadedAlbums[`jiosaavn_album_${cleanId}`] || downloadedAlbums[cleanId]);
+        if ((!isLoadingDetail && album) || (isOffline && hasCached)) {
             const timer = setTimeout(() => setIsInitialLoading(false), 50);
             return () => clearTimeout(timer);
         }
-    }, [isLoadingDetail, album]);
+    }, [isLoadingDetail, album, isOffline, downloadedAlbums, id]);
 
     const scrollY = useSharedValue(0);
     const scrollHandler = useAnimatedScrollHandler({
@@ -334,7 +342,8 @@ export default function ExternalAlbumScreen() {
     const headerBaseColor = (colors.primary && colors.primary !== '#310a5b') ? colors.primary : Colors.surface;
 
     // Offline/Cached Data Fallback
-    const cachedAlbum = downloadedAlbums[id as string];
+    const cleanAlbumId = String(id || '').replace(/^jiosaavn_album_/, '');
+    const cachedAlbum = downloadedAlbums[id as string] || downloadedAlbums[`jiosaavn_album_${cleanAlbumId}`] || downloadedAlbums[cleanAlbumId];
     const displayAlbum = album || (cachedAlbum ? {
         ...cachedAlbum,
         songs: cachedAlbum.songIds.map((sid: string) => downloadedSongs[sid]).filter(Boolean).map((s: any) => ({
@@ -350,17 +359,17 @@ export default function ExternalAlbumScreen() {
     const isSaved = isItemSaved(displayAlbum?.externalId || (displayAlbum as any)?._id || id);
 
     const handlePlayAll = useCallback(() => {
-        if (!album?.songs?.length) return;
-        const tracks = album.songs.map((s: any) => ({
+        if (!displayAlbum?.songs?.length) return;
+        const tracks = displayAlbum.songs.map((s: any) => ({
             id: s.externalId,
             url: s.streamUrl,
             title: s.title,
             artist: s.artist,
-            artwork: s.imageUrl || album.imageUrl,
+            artwork: s.imageUrl || displayAlbum.imageUrl,
             source: 'jiosaavn'
         }));
-        initializeQueue(tracks, 0, { type: 'album', id: album.externalId, title: album.title });
-    }, [album, initializeQueue]);
+        initializeQueue(tracks, 0, { type: 'album', id: displayAlbum.externalId, title: displayAlbum.title });
+    }, [displayAlbum, initializeQueue]);
 
     const handlePlayTrack = useCallback((track: any, index: number) => {
         if (!displayAlbum) return;
@@ -419,11 +428,11 @@ export default function ExternalAlbumScreen() {
     ), [displayAlbum, artworkUrl, colors, isSaved, isAlbumDownloaded, isCurrentAlbumPlaying, shuffleMode, handleToggleSave, handleDownloadAlbum, toggleShuffle, handlePlayAll, pauseTrack]);
 
     const displaySongs = useMemo(() => {
-        return (album?.songs || []).map((s: any) => ({
+        return (displayAlbum?.songs || []).map((s: any) => ({
             ...s,
-            imageUrl: s.imageUrl || album?.imageUrl
+            imageUrl: s.imageUrl || displayAlbum?.imageUrl
         }));
-    }, [album?.songs, album?.imageUrl]);
+    }, [displayAlbum?.songs, displayAlbum?.imageUrl]);
 
     const renderTrackItem = useCallback(({ item: song, index }: { item: any, index: number }) => (
         <TrackListItem
@@ -431,11 +440,11 @@ export default function ExternalAlbumScreen() {
             index={index}
             isCurrent={currentTrack?.id === song.externalId}
             onPress={() => handlePlayTrack(song, index)}
-            playlistImageUrl={album?.imageUrl}
+            playlistImageUrl={displayAlbum?.imageUrl}
         />
-    ), [currentTrack?.id, album?.imageUrl, handlePlayTrack]);
+    ), [currentTrack?.id, displayAlbum?.imageUrl, handlePlayTrack]);
 
-    if ((isLoadingDetail || !album) && !downloadedAlbums[id as string]) {
+    if ((isLoadingDetail || !album) && !cachedAlbum) {
         return <MediaListSkeleton />;
     }
 

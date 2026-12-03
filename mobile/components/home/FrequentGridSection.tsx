@@ -3,6 +3,7 @@ import React, { useCallback } from 'react';
 import { View, StyleSheet, FlatList, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { PremiumCard } from '@/components/PremiumCard';
+import { usePlaylistStore } from '@/stores/usePlaylistStore';
 import { useStreamStore } from '@/stores/useStreamStore';
 import { SectionHeader } from './SectionHeader';
 import { ListMusic, User } from 'lucide-react-native';
@@ -26,6 +27,7 @@ export const FrequentGridSection = React.memo(({ onOptions }: { onOptions?: (ite
     const isLoading = useStreamStore(s => s.isLoadingFrequentCollections);
     const fetchFrequentCollections = useStreamStore(s => s.fetchFrequentCollections);
     const refreshVersion = useStreamStore(state => state.refreshVersion);
+    const playlists = usePlaylistStore(s => s.playlists);
 
     React.useEffect(() => {
         fetchFrequentCollections(refreshVersion > 0);
@@ -54,19 +56,27 @@ export const FrequentGridSection = React.memo(({ onOptions }: { onOptions?: (ite
         }
     }, [router]);
 
-    const renderItem = useCallback(({ item, index }: { item: any; index: number }) => (
-        <PremiumCard
-            title={item.title}
-            subtitle={item.isPlaceholder ? undefined : item.subtitle}
-            imageUrl={item.artwork || item.imageUrl}
-            fallbackIcon={getFallbackIcon(item.type || 'album')}
-            onPress={item.isPlaceholder ? undefined : () => handlePress(item)}
-            onLongPress={item.isPlaceholder ? undefined : () => onOptions?.(item, item.type || 'album')}
-            index={index}
-            width={CARD_WIDTH}
-            isPlaceholder={item.isPlaceholder}
-        />
-    ), [handlePress, onOptions]);
+    const renderItem = useCallback(({ item, index }: { item: any; index: number }) => {
+        let artworkUrl = item.artwork || item.imageUrl;
+        if (!artworkUrl && item.type === 'playlist' && !item.isExternal && item.id) {
+            const matchedPlaylist = playlists.find(p => p._id === item.id);
+            artworkUrl = matchedPlaylist?.imageUrl || matchedPlaylist?.songs?.[0]?.imageUrl;
+        }
+
+        return (
+            <PremiumCard
+                title={item.title}
+                subtitle={item.isPlaceholder ? undefined : item.subtitle}
+                imageUrl={artworkUrl}
+                fallbackIcon={getFallbackIcon(item.type || 'album')}
+                onPress={item.isPlaceholder ? undefined : () => handlePress(item)}
+                onLongPress={item.isPlaceholder ? undefined : () => onOptions?.(item, item.type || 'album')}
+                index={index}
+                width={CARD_WIDTH}
+                isPlaceholder={item.isPlaceholder}
+            />
+        );
+    }, [handlePress, onOptions, playlists]);
 
     const displayCollections = frequentCollections && frequentCollections.length > 0 ? frequentCollections : (isLoading ? Array(4).fill({ isPlaceholder: true }) : []);
 

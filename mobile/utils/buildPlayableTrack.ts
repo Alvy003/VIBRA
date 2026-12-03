@@ -136,12 +136,31 @@ export async function buildPlayableTrack(
     const logContext = `[Track] id=${stableId} title="${title}" source=${source ?? 'unknown'} index=${index ?? '?'}`;
 
     // ─── 2. Local file takes highest priority ───────────────────────────────
-    if (localUri && localUri.startsWith('file://')) {
+    let resolvedLocalUri = localUri;
+    if (!resolvedLocalUri) {
+        try {
+            const { useDownloadStore } = require('../stores/useDownloadStore');
+            const downloadedSongs = useDownloadStore.getState().downloadedSongs;
+            const match =
+                (raw.id && downloadedSongs[String(raw.id)]) ||
+                (raw.externalId && downloadedSongs[String(raw.externalId)]) ||
+                (raw._id && downloadedSongs[String(raw._id)]) ||
+                (cleanId && downloadedSongs[cleanId]) ||
+                downloadedSongs[stableId];
+            if (match?.localUri) {
+                resolvedLocalUri = match.localUri;
+            }
+        } catch {
+            // Ignore if store is unavailable
+        }
+    }
+
+    if (resolvedLocalUri && resolvedLocalUri.startsWith('file://')) {
         return {
             ok: true,
             track: {
                 id: stableId,
-                url: localUri,
+                url: resolvedLocalUri,
                 title,
                 artist,
                 artwork,
