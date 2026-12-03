@@ -23,6 +23,7 @@ interface ConfirmationModalProps {
     onCancel: () => void;
     isDestructive?: boolean;
     variant?: 'default' | 'danger';
+    confirmColor?: string;
 }
 
 export default function ConfirmationModal({
@@ -34,7 +35,8 @@ export default function ConfirmationModal({
     onConfirm,
     onCancel,
     isDestructive = false,
-    variant = 'default'
+    variant = 'default',
+    confirmColor,
 }: ConfirmationModalProps) {
     if (!visible) return null;
 
@@ -76,7 +78,7 @@ export default function ConfirmationModal({
                             ]}
                             activeOpacity={0.8}
                         >
-                            <Text style={[styles.confirmText, (variant === 'danger' || isDestructive) && { color: Colors.error }]}>{confirmLabel}</Text>
+                            <Text style={[styles.confirmText, (variant === 'danger' || isDestructive) && { color: Colors.error }, confirmColor ? { color: confirmColor } : null]}>{confirmLabel}</Text>
                         </TouchableOpacity>
                     </View>
                 </Animated.View>

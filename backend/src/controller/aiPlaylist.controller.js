@@ -1,5 +1,6 @@
 // backend/controller/aiPlaylist.controller.js
 
+import crypto from 'crypto';
 import AIPlaylist from '../models/AIPlaylist.model.js';
 import { Playlist } from '../models/playlist.model.js';
 import { SavedItem } from '../models/savedItem.model.js';
@@ -31,7 +32,7 @@ import {
   matchTrackOnJioSaavn,
   discoverPlaylistId,
 } from '../services/spotifyImport.service.js';
-import { getYoutubePlaylistTracks } from '../services/youtubeImport.service.js';
+import { getYoutubePlaylistTracks, extractPlaylistId, normalizeYoutubeUrl } from '../services/youtubeImport.service.js';
 import { cleanMusicTitle } from '../utils/cleaners.js';
 import { cleanTitle } from '../utils/cleanTitle.js';
 import pLimit from 'p-limit';
@@ -599,9 +600,59 @@ export const toggleSavePlaylist = async (req, res) => {
   }
 };
 
+async function handleExistingImportConfirmation({
+  existing,
+  source,
+  userId,
+  confirmUpdate,
+  res,
+}) {
+  if (!confirmUpdate) {
+    const playlistObj = {
+      ...existing.toObject(),
+      tracks: existing.songs || [],
+      coverArt: existing.imageUrl,
+      metadata: { ...existing.metadata, aiGenerated: true, source },
+    };
+    res.json({
+      success: true,
+      requiresUpdateConfirmation: true,
+      status: 'update_available',
+      message: 'This creates a fresh copy from the source and removes the old playlist, including any edits you made in Vibra.',
+      playlist: playlistObj,
+    });
+    return true;
+  }
+
+  const inProgress = await Playlist.findOne({
+    userId,
+    'metadata.replacingPlaylistId': existing._id,
+    'metadata.importStatus': 'pending',
+    updatedAt: { $gte: new Date(Date.now() - 3 * 60 * 1000) },
+  });
+
+  if (inProgress) {
+    const playlistObj = {
+      ...inProgress.toObject(),
+      tracks: inProgress.songs || [],
+      coverArt: inProgress.imageUrl,
+      metadata: { ...inProgress.metadata, aiGenerated: true, source },
+    };
+    res.json({
+      success: true,
+      message: 'Playlist replacement already in progress!',
+      playlist: playlistObj,
+      status: 'importing',
+    });
+    return true;
+  }
+
+  return false;
+}
+
 export const importSpotifyPlaylist = async (req, res) => {
   try {
-    const { url } = req.body;
+    const { url, confirmUpdate = false } = req.body;
     const userId = req.auth.userId;
 
     if (!url) {
@@ -615,37 +666,39 @@ export const importSpotifyPlaylist = async (req, res) => {
 
     const spotifyId = match[1];
 
-    // 1. Deduplication Check
+    // 1. Deduplication Check (before fetching provider tracks)
     const existing = await Playlist.findOne({ 
       userId, 
       'metadata.spotifyId': spotifyId 
     }).populate('songs');
 
+    let replacingPlaylistId = null;
     if (existing) {
-        const playlistObj = {
-            ...existing.toObject(),
-            tracks: existing.songs || [],
-            coverArt: existing.imageUrl,
-            metadata: { ...existing.metadata, aiGenerated: true, source: 'spotify_import' }
-        };
-        return res.json({ 
-            success: true, 
-            message: 'Playlist already imported!', 
-            playlist: playlistObj,
-            status: 'ready'
-        });
+      const handled = await handleExistingImportConfirmation({
+        existing,
+        source: 'spotify_import',
+        userId,
+        confirmUpdate,
+        res,
+      });
+      if (handled) return;
+      replacingPlaylistId = existing._id;
     }
 
     const { title, description, tracks: spotifyTracks, artworkUrl } = await getSpotifyPlaylistTracks(spotifyId);
 
-    // 2. Name check
+    // 2. Name check / staging for replacement
     let finalTitle = title;
-    const nameCollision = await Playlist.findOne({ 
-      name: { $regex: new RegExp(`^${title.trim()}$`, 'i') }, 
-      userId 
-    });
-    if (nameCollision) {
-      finalTitle = `${title} (Spotify)`;
+    if (replacingPlaylistId) {
+      finalTitle = `${title} (Replacing ${Date.now().toString().slice(-4)})`;
+    } else {
+      const nameCollision = await Playlist.findOne({ 
+        name: { $regex: new RegExp(`^${title.trim()}$`, 'i') }, 
+        userId 
+      });
+      if (nameCollision) {
+        finalTitle = `${title} (Spotify)`;
+      }
     }
 
     // 3. ImageKit Upload - With Mosaic Fallback for Spotify
@@ -674,7 +727,8 @@ export const importSpotifyPlaylist = async (req, res) => {
       metadata: {
         spotifyId,
         source: 'spotify_import',
-        importStatus: 'pending'
+        importStatus: 'pending',
+        ...(replacingPlaylistId ? { replacingPlaylistId } : {}),
       }
     });
 
@@ -727,9 +781,27 @@ export const importSpotifyPlaylist = async (req, res) => {
         await new Promise(r => setTimeout(r, 2000));
       }
 
-      await Playlist.findByIdAndUpdate(playlist._id, { $set: { 'metadata.importStatus': 'completed' } });
+      if (replacingPlaylistId) {
+        if (matchedSongsIds.length > 0) {
+          await Playlist.findOneAndDelete({ _id: replacingPlaylistId, userId });
+          await Playlist.findByIdAndUpdate(playlist._id, {
+            $set: { name: title, 'metadata.importStatus': 'completed' },
+            $unset: { 'metadata.replacingPlaylistId': '' },
+          });
+        } else {
+          await Playlist.findByIdAndDelete(playlist._id);
+          return;
+        }
+      } else {
+        await Playlist.findByIdAndUpdate(playlist._id, { $set: { 'metadata.importStatus': 'completed' } });
+      }
       console.log(`[SpotifyImport] Background matching complete for ${playlist._id}.`);
-    })().catch(err => console.error(`[SpotifyImport] Background error:`, err));
+    })().catch(async (err) => {
+      console.error(`[SpotifyImport] Background error:`, err);
+      if (replacingPlaylistId) {
+        await Playlist.findByIdAndDelete(playlist._id).catch(() => {});
+      }
+    });
 
   } catch (error) {
     console.error('[SpotifyImport] Controller error:', error.message);
@@ -739,35 +811,37 @@ export const importSpotifyPlaylist = async (req, res) => {
 
 export const importYouTubePlaylist = async (req, res) => {
   try {
-    const { url } = req.body;
+    const { url, confirmUpdate = false } = req.body;
     const userId = req.auth.userId;
 
     if (!url) {
       return res.status(400).json({ message: 'URL is required' });
     }
 
-    const { title, description, tracks: ytTracks, artworkUrl } = await getYoutubePlaylistTracks(url);
+    const youtubeId = extractPlaylistId(normalizeYoutubeUrl(url));
 
-    const existing = await Playlist.findOne({ 
-      userId, 
-      name: title,
-      'metadata.source': 'youtube_import'
-    }).populate('songs');
+    let replacingPlaylistId = null;
+    if (youtubeId) {
+      const existing = await Playlist.findOne({ 
+        userId, 
+        'metadata.source': 'youtube_import',
+        'metadata.youtubeId': youtubeId
+      }).populate('songs');
 
-    if (existing) {
-        const playlistObj = {
-            ...existing.toObject(),
-            tracks: existing.songs || [],
-            coverArt: existing.imageUrl,
-            metadata: { ...existing.metadata, aiGenerated: true, source: 'youtube_import' }
-        };
-        return res.json({ 
-            success: true, 
-            message: 'Playlist already imported!', 
-            playlist: playlistObj,
-            status: 'ready'
+      if (existing) {
+        const handled = await handleExistingImportConfirmation({
+          existing,
+          source: 'youtube_import',
+          userId,
+          confirmUpdate,
+          res,
         });
+        if (handled) return;
+        replacingPlaylistId = existing._id;
+      }
     }
+
+    const { title, description, tracks: ytTracks, artworkUrl } = await getYoutubePlaylistTracks(url);
 
     let finalImageUrl = null;
     if (artworkUrl) {
@@ -784,14 +858,32 @@ export const importYouTubePlaylist = async (req, res) => {
       }
     }
 
+    let finalTitle = title;
+    if (replacingPlaylistId) {
+      finalTitle = `${title} (Replacing ${Date.now().toString().slice(-4)})`;
+    } else {
+      const nameCollision = await Playlist.findOne({
+        name: { $regex: new RegExp(`^${title.trim()}$`, 'i') },
+        userId,
+      });
+      if (nameCollision) {
+        finalTitle = `${title} (YouTube)`;
+      }
+    }
+
     const playlist = await Playlist.create({
-      name: title,
+      name: finalTitle,
       description: description || 'Importing from YouTube...',
       userId,
       imageUrl: finalImageUrl,
       songs: [],
       isPublic: false,
-      metadata: { source: 'youtube_import', importStatus: 'pending' }
+      metadata: {
+        youtubeId,
+        source: 'youtube_import',
+        importStatus: 'pending',
+        ...(replacingPlaylistId ? { replacingPlaylistId } : {}),
+      }
     });
 
     const responsePlaylist = {
@@ -843,9 +935,27 @@ export const importYouTubePlaylist = async (req, res) => {
         await new Promise(r => setTimeout(r, 2000));
       }
 
-      await Playlist.findByIdAndUpdate(playlist._id, { $set: { 'metadata.importStatus': 'completed' } });
+      if (replacingPlaylistId) {
+        if (matchedSongsIds.length > 0) {
+          await Playlist.findOneAndDelete({ _id: replacingPlaylistId, userId });
+          await Playlist.findByIdAndUpdate(playlist._id, {
+            $set: { name: title, 'metadata.importStatus': 'completed' },
+            $unset: { 'metadata.replacingPlaylistId': '' },
+          });
+        } else {
+          await Playlist.findByIdAndDelete(playlist._id);
+          return;
+        }
+      } else {
+        await Playlist.findByIdAndUpdate(playlist._id, { $set: { 'metadata.importStatus': 'completed' } });
+      }
       console.log(`[YoutubeImport] Background matching complete for ${playlist._id}.`);
-    })().catch(err => console.error(`[YoutubeImport] Background error:`, err));
+    })().catch(async (err) => {
+      console.error(`[YoutubeImport] Background error:`, err);
+      if (replacingPlaylistId) {
+        await Playlist.findByIdAndDelete(playlist._id).catch(() => {});
+      }
+    });
 
   } catch (error) {
     console.error('[YoutubeImport] Controller error:', error.message);

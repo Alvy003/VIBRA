@@ -56,9 +56,9 @@ export default function LibraryScreen() {
     const optionsRef = useRef<CollectionOptionsRef>(null);
 
     useEffect(() => {
-        fetchUserPlaylists();
-        fetchLikedSongs();
-        fetchSavedItems();
+        fetchUserPlaylists(false);
+        fetchLikedSongs(undefined, false);
+        fetchSavedItems(false);
     }, []);
 
     const { downloadedSongs, downloadedPlaylists, downloadedAlbums } = useDownloadStore();
@@ -166,9 +166,9 @@ export default function LibraryScreen() {
     const onRefresh = useCallback(async () => {
         setIsRefreshing(true);
         await Promise.all([
-            fetchUserPlaylists(),
-            fetchLikedSongs(),
-            fetchSavedItems()
+            fetchUserPlaylists(true),
+            fetchLikedSongs(undefined, true),
+            fetchSavedItems(true)
         ]);
         setIsRefreshing(false);
     }, [fetchUserPlaylists, fetchLikedSongs, fetchSavedItems]);
@@ -216,8 +216,13 @@ export default function LibraryScreen() {
             {/* Header — explicit paddingTop from insets prevents the async SafeAreaView
                 layout jump that happens when insets resolve after the first paint */}
             <View style={{ paddingTop: insets.top + 14, paddingBottom: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <View className="flex-row items-center gap-3">
-                    <Text className="text-white text-2xl font-extrabold tracking-wide">Your Library</Text>
+                <View className="flex-row items-center gap-3 flex-1 mr-3">
+                    <Text
+                        numberOfLines={1}
+                        className="text-white text-2xl font-extrabold"
+                    >
+                        Your Library
+                    </Text>
                 </View>
                 <View className="flex-row items-center gap-6">
                     <TouchableOpacity onPress={() => router.push('/(tabs)/library-search?from=library' as any)}>

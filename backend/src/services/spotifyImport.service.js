@@ -92,6 +92,7 @@ export async function getSpotifyPlaylistTracks(playlistIdOrUrl) {
                 const artistName = artistsList.map(a => a.name).join(', ').trim();
 
                 return {
+                    sourceTrackId: innerTrack.id || innerTrack.uri || `${innerTrack.name}::${artistName}`,
                     displayTitle: innerTrack.name, // Original Spotify title (preserved)
                     title: cleanMusicTitle(innerTrack.name, 'spotify'),
                     artist: cleanArtistName(artistName || 'Unknown Artist'),

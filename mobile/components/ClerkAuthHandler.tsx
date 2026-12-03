@@ -37,8 +37,17 @@ export const ClerkAuthHandler: React.FC = () => {
                 // Wait for the user object to load before attempting to sync
                 if (!user) return;
 
-                // Keep our persistent flag true
-                useAuthBootstrapStore.getState().setHasValidSession(true);
+                // Keep our persistent flag true and sync activeAccountId
+                const bootstrapState = useAuthBootstrapStore.getState();
+                if (bootstrapState.activeAccountId && bootstrapState.activeAccountId !== user.id) {
+                    const { usePlaylistStore } = await import('@/stores/usePlaylistStore');
+                    const { useSavedItemsStore } = await import('@/stores/useSavedItemsStore');
+                    usePlaylistStore.getState().reset();
+                    useSavedItemsStore.getState().reset();
+                    useMusicStore.getState().reset();
+                }
+                bootstrapState.setHasValidSession(true);
+                bootstrapState.setActiveAccountId(user.id);
 
                 try {
                     // Get token gracefully first
@@ -156,6 +165,9 @@ export const ClerkAuthHandler: React.FC = () => {
                     useMusicStore.getState().setAuthReady(false);
                     hasSyncedRef.current = false; // Reset sync on sign out
                     useAuthBootstrapStore.getState().setHasValidSession(false);
+                    useAuthBootstrapStore.getState().setActiveAccountId(null);
+                    import('@/stores/usePlaylistStore').then(({ usePlaylistStore }) => usePlaylistStore.getState().reset());
+                    import('@/stores/useSavedItemsStore').then(({ useSavedItemsStore }) => useSavedItemsStore.getState().reset());
                     posthog?.reset(); // Clear analytics session
                 } else {
                     // Clerk dropped session due to offline. Ignore and keep our offline state.

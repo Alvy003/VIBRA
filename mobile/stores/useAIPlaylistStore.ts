@@ -99,8 +99,17 @@ interface AIPlaylistStore {
   getPlaylistById: (id: string) => Promise<void>;
   incrementPlay: (id: string) => Promise<void>;
   toggleSave: (id: string, save: boolean, token?: string) => Promise<void>;
-  importSpotifyPlaylist: (url: string, token?: string) => Promise<void>;
-  importYouTubePlaylist: (url: string, token?: string) => Promise<void>;
+  importSpotifyPlaylist: (url: string, token?: string, confirmUpdate?: boolean) => Promise<void>;
+  importYouTubePlaylist: (url: string, token?: string, confirmUpdate?: boolean) => Promise<void>;
+  pendingImportUpdate: {
+    provider: 'spotify' | 'youtube';
+    url: string;
+    token?: string;
+    playlist: any;
+    message: string;
+  } | null;
+  confirmPendingImportUpdate: () => Promise<void>;
+  keepExistingImportUpdate: () => void;
 
   // Utilities
   reset: () => void;
@@ -126,10 +135,41 @@ const INITIAL_STATE = {
   progressMessage: '',
   playlistMode: true, // Default to true (playlist focused)
   directMode: false,
+  pendingImportUpdate: null,
 };
 
 export const useAIPlaylistStore = create<AIPlaylistStore>((set, get) => ({
   ...INITIAL_STATE,
+
+  confirmPendingImportUpdate: async () => {
+    const pending = get().pendingImportUpdate;
+    if (!pending) return;
+    set({ pendingImportUpdate: null });
+    if (pending.provider === 'spotify') {
+      await get().importSpotifyPlaylist(pending.url, pending.token, true);
+    } else {
+      await get().importYouTubePlaylist(pending.url, pending.token, true);
+    }
+  },
+
+  keepExistingImportUpdate: () => {
+    const pending = get().pendingImportUpdate;
+    if (!pending) return;
+    const cardMsg: Message = {
+      id: Date.now().toString(),
+      type: 'playlist_card',
+      text: `Kept existing "${pending.playlist.name}".`,
+      playlist: pending.playlist,
+    };
+    set((s) => ({
+      pendingImportUpdate: null,
+      generatedPlaylist: pending.playlist,
+      messages: [...s.messages, cardMsg],
+      generationStage: 'complete',
+      isGenerating: false,
+      progressMessage: 'Ready!',
+    }));
+  },
 
   setInputMode: (mode) => set({ inputMode: mode }),
   setStep: (step) => set({ currentStep: step }),
@@ -465,7 +505,7 @@ export const useAIPlaylistStore = create<AIPlaylistStore>((set, get) => ({
   // ─────────────────────────────────────────────────────────
   // IMPORT SPOTIFY PLAYLIST
   // ─────────────────────────────────────────────────────────
-  importSpotifyPlaylist: async (url, token) => {
+  importSpotifyPlaylist: async (url, token, confirmUpdate = false) => {
     if (token) setAuthToken(token);
 
     set({
@@ -492,10 +532,28 @@ export const useAIPlaylistStore = create<AIPlaylistStore>((set, get) => ({
 
     try {
       const response = await axiosInstance.post('/ai-playlists/import/spotify', {
-        url: url.trim()
+        url: url.trim(),
+        confirmUpdate,
       });
 
-      const { playlist, status } = response.data;
+      const { playlist, status, requiresUpdateConfirmation, message: serverMessage } = response.data;
+
+      if (requiresUpdateConfirmation || status === 'update_available') {
+        clearInterval(progressInterval);
+        set({
+          isGenerating: false,
+          generationStage: 'idle',
+          progressMessage: '',
+          pendingImportUpdate: {
+            provider: 'spotify',
+            url,
+            token,
+            playlist,
+            message: serverMessage || 'Update from source? This replaces the track list, including edits you made in Vibra.',
+          },
+        });
+        return;
+      }
 
       // If already ready (duplicate), finish immediately
       if (status === 'ready') {
@@ -520,9 +578,14 @@ export const useAIPlaylistStore = create<AIPlaylistStore>((set, get) => ({
       let currentPlaylist = playlist;
       let attempts = 0;
       const maxAttempts = 30; // Poll for ~2 minutes (4s intervals)
+      let pollTimedOut = false;
+      let pollError: string | null = null;
 
       const poll = async () => {
-        if (attempts >= maxAttempts) return true;
+        if (attempts >= maxAttempts) {
+          pollTimedOut = true;
+          return true;
+        }
         attempts++;
 
         try {
@@ -541,12 +604,6 @@ export const useAIPlaylistStore = create<AIPlaylistStore>((set, get) => ({
             });
             return { ...s, messages: newMessages, generatedPlaylist: currentPlaylist };
           });
-
-          // Sync library periodically
-          if (attempts % 3 === 0) {
-            const { usePlaylistStore } = await import('./usePlaylistStore');
-            usePlaylistStore.getState().fetchUserPlaylists();
-          }
 
           if (currentPlaylist.metadata?.importStatus === 'completed') {
             return true;
@@ -567,6 +624,17 @@ export const useAIPlaylistStore = create<AIPlaylistStore>((set, get) => ({
       }
 
       clearInterval(progressInterval);
+
+      if (pollTimedOut || pollError) {
+        set({
+          error: pollError || 'Playlist import timed out. Please try again.',
+          isGenerating: false,
+          generationStage: 'error',
+          progressMessage: '',
+        });
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        return;
+      }
 
       const userMsg: Message = {
         id: Date.now().toString(),
@@ -606,7 +674,7 @@ export const useAIPlaylistStore = create<AIPlaylistStore>((set, get) => ({
     }
   },
 
-  importYouTubePlaylist: async (url: string, token?: string) => {
+  importYouTubePlaylist: async (url: string, token?: string, confirmUpdate = false) => {
     if (token) setAuthToken(token);
     let progressInterval: any;
 
@@ -634,10 +702,28 @@ export const useAIPlaylistStore = create<AIPlaylistStore>((set, get) => ({
 
     try {
       const response = await axiosInstance.post('/ai-playlists/import/youtube', {
-        url: url.trim()
+        url: url.trim(),
+        confirmUpdate,
       });
 
-      const { playlist, status } = response.data;
+      const { playlist, status, requiresUpdateConfirmation, message: serverMessage } = response.data;
+
+      if (requiresUpdateConfirmation || status === 'update_available') {
+        clearInterval(progressInterval);
+        set({
+          isGenerating: false,
+          generationStage: 'idle',
+          progressMessage: '',
+          pendingImportUpdate: {
+            provider: 'youtube',
+            url,
+            token,
+            playlist,
+            message: serverMessage || 'Update from source? This replaces the track list, including edits you made in Vibra.',
+          },
+        });
+        return;
+      }
 
       if (status === 'ready') {
         clearInterval(progressInterval);
@@ -660,9 +746,14 @@ export const useAIPlaylistStore = create<AIPlaylistStore>((set, get) => ({
       let currentPlaylist = playlist;
       let attempts = 0;
       const maxAttempts = 30;
+      let pollTimedOut = false;
+      let pollError: string | null = null;
 
       const poll = async () => {
-        if (attempts >= maxAttempts) return true;
+        if (attempts >= maxAttempts) {
+          pollTimedOut = true;
+          return true;
+        }
         attempts++;
 
         try {
@@ -679,11 +770,6 @@ export const useAIPlaylistStore = create<AIPlaylistStore>((set, get) => ({
             });
             return { ...s, messages: newMessages, generatedPlaylist: currentPlaylist };
           });
-
-          if (attempts % 3 === 0) {
-            const { usePlaylistStore } = await import('./usePlaylistStore');
-            usePlaylistStore.getState().fetchUserPlaylists();
-          }
 
           if (currentPlaylist.metadata?.importStatus === 'completed') {
             return true;
@@ -703,6 +789,17 @@ export const useAIPlaylistStore = create<AIPlaylistStore>((set, get) => ({
       }
 
       clearInterval(progressInterval);
+
+      if (pollTimedOut || pollError) {
+        set({
+          error: pollError || 'Playlist import timed out. Please try again.',
+          isGenerating: false,
+          generationStage: 'error',
+          progressMessage: '',
+        });
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        return;
+      }
 
       const userMsg: Message = {
         id: Date.now().toString(),

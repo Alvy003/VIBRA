@@ -9,6 +9,13 @@ interface AuthBootstrapStore {
     hasValidSession: boolean;
     setHasValidSession: (value: boolean) => void;
 
+    // Persisted: Active Clerk user ID for account-scoped store caches
+    activeAccountId: string | null;
+    setActiveAccountId: (id: string | null) => void;
+
+    // Runtime only: Monotonic session counter incremented on sign-out or account change
+    sessionEpoch: number;
+
     // Runtime only: Has the async initial boot check completed?
     isBootstrapped: boolean;
     setBootstrapped: (value: boolean) => void;
@@ -24,6 +31,15 @@ export const useAuthBootstrapStore = create<AuthBootstrapStore>()(
             hasValidSession: false,
             setHasValidSession: (value) => set({ hasValidSession: value }),
 
+            activeAccountId: null,
+            setActiveAccountId: (id) =>
+                set((state) => ({
+                    activeAccountId: id,
+                    sessionEpoch: id !== state.activeAccountId ? state.sessionEpoch + 1 : state.sessionEpoch,
+                })),
+
+            sessionEpoch: 0,
+
             isBootstrapped: false,
             setBootstrapped: (value) => set({ isBootstrapped: value }),
 
@@ -33,7 +49,10 @@ export const useAuthBootstrapStore = create<AuthBootstrapStore>()(
         {
             name: 'vibra-auth-bootstrap',
             storage: createJSONStorage(() => mmkvStorage),
-            partialize: (state) => ({ hasValidSession: state.hasValidSession }), // Only persist hasValidSession
+            partialize: (state) => ({
+                hasValidSession: state.hasValidSession,
+                activeAccountId: state.activeAccountId,
+            }),
         }
     )
 );

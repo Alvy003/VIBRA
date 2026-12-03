@@ -60,7 +60,7 @@ const AddTrackBottomSheet = forwardRef<AddTrackBottomSheetRef, AddTrackBottomShe
                     setTargetTrack(track);
                     setSearchQuery('');
                     setIsCreateModalVisible(false);
-                    fetchUserPlaylists();
+                    fetchUserPlaylists(false);
                     setIsSheetOpen(true);
                 },
                 close: () => {

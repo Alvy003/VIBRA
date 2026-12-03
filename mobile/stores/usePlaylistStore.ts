@@ -6,6 +6,14 @@ import { migrateStoreToMMKV } from "@/lib/mmkvMigration";
 import { useToastStore } from './useToastStore';
 import * as Sentry from '@sentry/react-native';
 
+import { useAuthBootstrapStore } from "./useAuthBootstrapStore";
+
+const LIBRARY_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+let inFlightPlaylistsPromise: Promise<void> | null = null;
+let inFlightPlaylistsSessionEpoch: number | null = null;
+let inFlightPlaylistsVersion: number | null = null;
+let playlistsMutationVersion = 0;
+
 interface Playlist {
     _id: string;
     userId?: string;
@@ -18,33 +26,91 @@ interface Playlist {
 
 interface PlaylistStore {
     playlists: Playlist[];
+    playlistsFetchedAt: number;
+    playlistsAccountId: string | null;
     isLoading: boolean;
     error: string | null;
 
-    fetchUserPlaylists: () => Promise<void>;
+    fetchUserPlaylists: (forceRefresh?: boolean) => Promise<void>;
     fetchPlaylistById: (id: string) => Promise<void>;
     addTrackToPlaylist: (playlistId: string, track: any) => Promise<void>;
     removeTrackFromPlaylist: (playlistId: string, songId: string) => Promise<void>;
     createPlaylist: (name: string, description?: string) => Promise<any>;
     updatePlaylist: (id: string, name: string, description?: string) => Promise<void>;
     deletePlaylist: (id: string) => Promise<void>;
+    reset: () => void;
 }
 
 export const usePlaylistStore = create<PlaylistStore>()(
     persist(
         (set, get) => ({
             playlists: [],
+            playlistsFetchedAt: 0,
+            playlistsAccountId: null,
             isLoading: false,
             error: null,
 
-            fetchUserPlaylists: async () => {
-                set({ isLoading: true, error: null });
-                try {
-                    const response = await axiosInstance.get("/playlists/my-playlists");
-                    set({ playlists: response.data, isLoading: false });
-                } catch (error: any) {
-                    set({ isLoading: false, error: error.response?.data?.message || "Error fetching playlists" });
+            fetchUserPlaylists: async (forceRefresh = true) => {
+                const { activeAccountId: accountId, sessionEpoch } = useAuthBootstrapStore.getState();
+                const { playlistsFetchedAt, playlistsAccountId } = get();
+                const now = Date.now();
+
+                if (
+                    !forceRefresh &&
+                    playlistsFetchedAt > 0 &&
+                    playlistsAccountId === accountId &&
+                    now - playlistsFetchedAt < LIBRARY_CACHE_TTL_MS
+                ) {
+                    return;
                 }
+
+                if (
+                    inFlightPlaylistsPromise &&
+                    inFlightPlaylistsSessionEpoch === sessionEpoch &&
+                    (!forceRefresh || inFlightPlaylistsVersion === playlistsMutationVersion)
+                ) {
+                    return inFlightPlaylistsPromise;
+                }
+
+                const startVersion = playlistsMutationVersion;
+                const startAccountId = accountId;
+                const startSessionEpoch = sessionEpoch;
+
+                set({ isLoading: true, error: null });
+
+                let requestPromise: Promise<void> | null = null;
+                requestPromise = (async () => {
+                    try {
+                        const response = await axiosInstance.get("/playlists/my-playlists");
+                        if (useAuthBootstrapStore.getState().sessionEpoch === startSessionEpoch) {
+                            if (startVersion === playlistsMutationVersion) {
+                                set({
+                                    playlists: Array.isArray(response.data) ? response.data : [],
+                                    playlistsFetchedAt: Date.now(),
+                                    playlistsAccountId: startAccountId,
+                                    isLoading: false,
+                                });
+                            } else {
+                                set({ isLoading: false });
+                            }
+                        }
+                    } catch (error: any) {
+                        if (useAuthBootstrapStore.getState().sessionEpoch === startSessionEpoch) {
+                            set({ isLoading: false, error: error.response?.data?.message || "Error fetching playlists" });
+                        }
+                    } finally {
+                        if (inFlightPlaylistsPromise === requestPromise) {
+                            inFlightPlaylistsPromise = null;
+                            inFlightPlaylistsSessionEpoch = null;
+                            inFlightPlaylistsVersion = null;
+                        }
+                    }
+                })();
+
+                inFlightPlaylistsPromise = requestPromise;
+                inFlightPlaylistsSessionEpoch = startSessionEpoch;
+                inFlightPlaylistsVersion = startVersion;
+                return requestPromise;
             },
 
             fetchPlaylistById: async (id) => {
@@ -158,13 +224,18 @@ export const usePlaylistStore = create<PlaylistStore>()(
             },
 
             createPlaylist: async (name: string, description: string = "") => {
+                playlistsMutationVersion++;
+                const startSessionEpoch = useAuthBootstrapStore.getState().sessionEpoch;
                 try {
                     const response = await axiosInstance.post("/playlists", {
                         name,
                         description
                     });
                     const newPlaylist = response.data;
-                    set(state => ({ playlists: [newPlaylist, ...state.playlists] }));
+                    if (useAuthBootstrapStore.getState().sessionEpoch === startSessionEpoch) {
+                        playlistsMutationVersion++;
+                        set(state => ({ playlists: [newPlaylist, ...state.playlists] }));
+                    }
                     return newPlaylist;
                 } catch (error: any) {
                     Sentry.captureException(error);
@@ -173,15 +244,20 @@ export const usePlaylistStore = create<PlaylistStore>()(
             },
 
             updatePlaylist: async (id, name, description) => {
+                playlistsMutationVersion++;
+                const startSessionEpoch = useAuthBootstrapStore.getState().sessionEpoch;
                 try {
                     const response = await axiosInstance.put(`/playlists/${id}`, {
                         name,
                         description
                     });
                     const updatedPlaylist = response.data;
-                    set(state => ({
-                        playlists: state.playlists.map(p => p._id === id ? updatedPlaylist : p)
-                    }));
+                    if (useAuthBootstrapStore.getState().sessionEpoch === startSessionEpoch) {
+                        playlistsMutationVersion++;
+                        set(state => ({
+                            playlists: state.playlists.map(p => p._id === id ? updatedPlaylist : p)
+                        }));
+                    }
                 } catch (error: any) {
                     Sentry.captureException(error);
                     throw error;
@@ -189,21 +265,44 @@ export const usePlaylistStore = create<PlaylistStore>()(
             },
 
             deletePlaylist: async (id: string) => {
+                playlistsMutationVersion++;
+                const startSessionEpoch = useAuthBootstrapStore.getState().sessionEpoch;
                 try {
                     await axiosInstance.delete(`/playlists/${id}`);
-                    set(state => ({
-                        playlists: state.playlists.filter(p => p._id !== id)
-                    }));
+                    if (useAuthBootstrapStore.getState().sessionEpoch === startSessionEpoch) {
+                        playlistsMutationVersion++;
+                        set(state => ({
+                            playlists: state.playlists.filter(p => p._id !== id)
+                        }));
+                    }
                 } catch (error: any) {
                     Sentry.captureException(error);
                     throw error;
                 }
             },
+
+            reset: () => {
+                playlistsMutationVersion++;
+                inFlightPlaylistsPromise = null;
+                inFlightPlaylistsSessionEpoch = null;
+                inFlightPlaylistsVersion = null;
+                set({
+                    playlists: [],
+                    playlistsFetchedAt: 0,
+                    playlistsAccountId: null,
+                    isLoading: false,
+                    error: null,
+                });
+            },
         }),
         {
             name: 'vibra-playlist-storage',
             storage: createJSONStorage(() => mmkvStorage),
-            partialize: (state) => ({ playlists: state.playlists }),
+            partialize: (state) => ({
+                playlists: state.playlists,
+                playlistsFetchedAt: state.playlistsFetchedAt,
+                playlistsAccountId: state.playlistsAccountId,
+            }),
         }
     )
 );

@@ -18,6 +18,11 @@ async function ensureInitialized() {
   }
 }
 
+export async function getYTMusicClient() {
+  await ensureInitialized();
+  return yt;
+}
+
 /**
  * Searches YouTube Music for songs using ytmusic-api
  * @param {string} query 

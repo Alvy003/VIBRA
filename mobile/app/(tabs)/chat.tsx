@@ -1,5 +1,6 @@
 import Colors from '@/constants/Colors';
 import { PlaylistResult } from '@/components/ai-playlist/PlaylistResult';
+import ConfirmationModal from '@/components/modals/ConfirmationModal';
 import BottomSheet, { BottomSheetRef } from '@/components/BottomSheet';
 import { UserProfileIcon } from '@/components/UserProfileIcon';
 import { useAIPlaylistStore } from '@/stores/useAIPlaylistStore';
@@ -18,6 +19,7 @@ import {
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  Modal,
   Image,
   Keyboard,
   KeyboardAvoidingView,
@@ -153,6 +155,9 @@ export default function ChatScreen() {
     toggleDirectMode,
     importSpotifyPlaylist,
     importYouTubePlaylist,
+    pendingImportUpdate,
+    confirmPendingImportUpdate,
+    keepExistingImportUpdate,
   } = useAIPlaylistStore();
 
   const [input, setInput] = useState('');
@@ -519,6 +524,19 @@ export default function ChatScreen() {
             useAIPlaylistStore.getState().updateGeneratedPlaylistTracks(selectedPlaylist._id, updatedTracks);
           }
         }}
+      />
+      <ConfirmationModal
+        visible={!!pendingImportUpdate}
+        title="Replace imported playlist?"
+        message={
+          pendingImportUpdate?.message ||
+          'This creates a fresh copy from the source and removes the old playlist, including any edits you made in Vibra.'
+        }
+        confirmLabel="Replace playlist"
+        cancelLabel="Keep existing"
+        confirmColor={Colors.primary}
+        onConfirm={confirmPendingImportUpdate}
+        onCancel={keepExistingImportUpdate}
       />
     </View>
   );

@@ -8,6 +8,13 @@ import * as Sentry from '@sentry/react-native';
 import { useToastStore } from './useToastStore';
 import { usePlayerUIStore } from './usePlayerUIStore';
 import { useNetworkStore } from './useNetworkStore';
+import { useAuthBootstrapStore } from './useAuthBootstrapStore';
+
+const LIBRARY_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+let inFlightLikedSongsPromise: Promise<void> | null = null;
+let inFlightLikedSongsSessionEpoch: number | null = null;
+let inFlightLikedSongsVersion: number | null = null;
+let likedSongsMutationVersion = 0;
 
 interface Song {
     _id: string;
@@ -53,6 +60,8 @@ interface MusicStore {
     isLoading: boolean;
     musicError: string | null;
     likedSongs: Song[];
+    likedSongsFetchedAt: number;
+    likedSongsAccountId: string | null;
     recentlyPlayed: Song[];
     quickPicks: Song[];
     quickPicksFetchedAt?: number;
@@ -67,7 +76,7 @@ interface MusicStore {
     fetchFeaturedSongs: (forceRefresh?: boolean) => Promise<void>;
     fetchTrendingSongs: () => Promise<void>;
     fetchAlbumById: (id: string) => Promise<void>;
-    fetchLikedSongs: (token?: string) => Promise<void>;
+    fetchLikedSongs: (token?: string, forceRefresh?: boolean) => Promise<void>;
     fetchRecentlyPlayed: () => Promise<void>;
     fetchQuickPicks: (forceRefresh?: boolean) => Promise<void>;
     fetchRecentCollections: () => Promise<void>;
@@ -91,6 +100,8 @@ export const useMusicStore = create<MusicStore>()(
             isLoading: false,
             musicError: null,
             likedSongs: [],
+            likedSongsFetchedAt: 0,
+            likedSongsAccountId: null,
             recentlyPlayed: [],
             quickPicks: [],
             quickPicksFetchedAt: 0,
@@ -215,14 +226,62 @@ export const useMusicStore = create<MusicStore>()(
                 }
             },
 
-            fetchLikedSongs: async (token) => {
+            fetchLikedSongs: async (token, forceRefresh = true) => {
                 if (token) setAuthToken(token);
-                try {
-                    const res = await axiosInstance.get("/users/me/liked-songs");
-                    set({ likedSongs: Array.isArray(res.data) ? res.data : [] });
-                } catch (err: any) {
-                    Sentry.captureException(err);
+                const { activeAccountId: accountId, sessionEpoch } = useAuthBootstrapStore.getState();
+                const { likedSongsFetchedAt, likedSongsAccountId } = get();
+                const now = Date.now();
+
+                if (
+                    !forceRefresh &&
+                    likedSongsFetchedAt > 0 &&
+                    likedSongsAccountId === accountId &&
+                    now - likedSongsFetchedAt < LIBRARY_CACHE_TTL_MS
+                ) {
+                    return;
                 }
+
+                if (
+                    inFlightLikedSongsPromise &&
+                    inFlightLikedSongsSessionEpoch === sessionEpoch &&
+                    (!forceRefresh || inFlightLikedSongsVersion === likedSongsMutationVersion)
+                ) {
+                    return inFlightLikedSongsPromise;
+                }
+
+                const startVersion = likedSongsMutationVersion;
+                const startAccountId = accountId;
+                const startSessionEpoch = sessionEpoch;
+
+                let requestPromise: Promise<void> | null = null;
+                requestPromise = (async () => {
+                    try {
+                        const res = await axiosInstance.get("/users/me/liked-songs");
+                        if (
+                            useAuthBootstrapStore.getState().sessionEpoch === startSessionEpoch &&
+                            startVersion === likedSongsMutationVersion
+                        ) {
+                            set({
+                                likedSongs: Array.isArray(res.data) ? res.data : [],
+                                likedSongsFetchedAt: Date.now(),
+                                likedSongsAccountId: startAccountId,
+                            });
+                        }
+                    } catch (err: any) {
+                        Sentry.captureException(err);
+                    } finally {
+                        if (inFlightLikedSongsPromise === requestPromise) {
+                            inFlightLikedSongsPromise = null;
+                            inFlightLikedSongsSessionEpoch = null;
+                            inFlightLikedSongsVersion = null;
+                        }
+                    }
+                })();
+
+                inFlightLikedSongsPromise = requestPromise;
+                inFlightLikedSongsSessionEpoch = startSessionEpoch;
+                inFlightLikedSongsVersion = startVersion;
+                return requestPromise;
             },
 
             fetchRecentlyPlayed: async () => {
@@ -287,6 +346,8 @@ export const useMusicStore = create<MusicStore>()(
                 }
             },
             toggleLikeSong: async (track: any) => {
+                likedSongsMutationVersion++;
+                const startSessionEpoch = useAuthBootstrapStore.getState().sessionEpoch;
                 const prevState = get().likedSongs;
                 const isLiked = get().isSongLiked(track);
 
@@ -361,7 +422,7 @@ export const useMusicStore = create<MusicStore>()(
                     }
                     
                     // Sync full state from response (backend returns the merged array)
-                    if (res?.data && Array.isArray(res.data)) {
+                    if (res?.data && Array.isArray(res.data) && useAuthBootstrapStore.getState().sessionEpoch === startSessionEpoch) {
                         set({ likedSongs: res.data });
                         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                     }
@@ -394,7 +455,9 @@ export const useMusicStore = create<MusicStore>()(
                 } catch (err: any) {
                     Sentry.captureException(err);
                     // Revert on error
-                    set({ likedSongs: prevState });
+                    if (useAuthBootstrapStore.getState().sessionEpoch === startSessionEpoch) {
+                        set({ likedSongs: prevState });
+                    }
                     return isLiked;
                 }
             },
@@ -425,8 +488,14 @@ export const useMusicStore = create<MusicStore>()(
             },
 
             reset: () => {
+                likedSongsMutationVersion++;
+                inFlightLikedSongsPromise = null;
+                inFlightLikedSongsSessionEpoch = null;
+                inFlightLikedSongsVersion = null;
                 set({
                     likedSongs: [],
+                    likedSongsFetchedAt: 0,
+                    likedSongsAccountId: null,
                     recentlyPlayed: [],
                     quickPicks: [],
                     quickPicksFetchedAt: 0,
@@ -453,6 +522,8 @@ export const useMusicStore = create<MusicStore>()(
             },
             partialize: (state) => ({
                 likedSongs: state.likedSongs,
+                likedSongsFetchedAt: state.likedSongsFetchedAt,
+                likedSongsAccountId: state.likedSongsAccountId,
                 featuredSongs: state.featuredSongs,
                 featuredSongsFetchedAt: state.featuredSongsFetchedAt,
                 quickPicks: state.quickPicks,

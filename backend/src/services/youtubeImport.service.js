@@ -1,7 +1,8 @@
-import ytpl from 'ytpl';
-import { jiosaavn } from '../lib/streamProviders.js';
-import { matchTrackOnJioSaavn } from './spotifyImport.service.js';
+import { getYTMusicClient } from './youtube.service.js';
 import { cleanMusicTitle, cleanArtistName } from '../utils/cleaners.js';
+
+const PLAYLIST_ID_REGEX = /^[A-Za-z0-9_-]{10,}$/;
+const MAX_PLAYLIST_ITEMS = 100;
 
 /**
  * Normalizes YouTube Music URLs to standard YouTube Playlist URLs
@@ -14,43 +15,65 @@ export function normalizeYoutubeUrl(url) {
 }
 
 /**
- * Extracts playlist metadata and tracks from public YouTube playlist URL using ytpl
+ * Extracts a YouTube playlist ID from a URL or bare ID.
+ */
+export function extractPlaylistId(input) {
+    if (!input || typeof input !== 'string') return null;
+    const trimmed = input.trim();
+    if (PLAYLIST_ID_REGEX.test(trimmed)) return trimmed;
+    try {
+        const parsed = new URL(trimmed);
+        const listId = parsed.searchParams.get('list');
+        if (listId && PLAYLIST_ID_REGEX.test(listId)) return listId;
+    } catch {
+        // Not a valid URL
+    }
+    return null;
+}
+
+/**
+ * Extracts playlist metadata and tracks from a public YouTube/YouTube Music playlist URL or ID using ytmusic-api
  */
 export async function getYoutubePlaylistTracks(playlistUrl) {
     const url = normalizeYoutubeUrl(playlistUrl);
     console.log(`[YoutubeImport] Extracting from: ${url}...`);
 
+    const listId = extractPlaylistId(url);
     try {
-        // Validation: Try to get id first or catch early
-        if (!ytpl.validateID(url)) {
-           throw new Error('Invalid YouTube Playlist URL or ID');
+        if (!listId) {
+            throw new Error('Invalid YouTube Playlist URL or ID');
+        }
+        if (listId.startsWith('RD')) {
+            throw new Error('This YouTube URL appears to be a "Mix" or "Radio" list. Please use a standard Playlist (list=PL...) for best results.');
         }
 
-        const playlist = await ytpl(url, { 
-           limit: 100,
-           // Adding extra options to avoid parsing crashes on some items
-           pages: 1 
-        });
-        
-        const title = playlist.title || 'YouTube Playlist';
-        const description = playlist.description || `Imported from YouTube: ${url}`;
-        const artworkUrl = playlist.bestThumbnail?.url || playlist.thumbnails?.[0]?.url || null;
-        // Transform items to common format with metadata cleaning
-        const tracks = playlist.items
+        const yt = await getYTMusicClient();
+        const [playlist, videos] = await Promise.all([
+            yt.getPlaylist(listId),
+            yt.getPlaylistVideos(listId),
+        ]);
+
+        const title = playlist?.name || 'YouTube Playlist';
+        const description = `Imported from YouTube: ${url}`;
+        const thumbs = playlist?.thumbnails;
+        const artworkUrl = thumbs?.length ? thumbs[thumbs.length - 1]?.url || thumbs[0]?.url || null : null;
+
+        const tracks = (Array.isArray(videos) ? videos : [])
+            .slice(0, MAX_PLAYLIST_ITEMS)
             .filter(item => {
-                // Extreme defensive filtering to prevent ytpl internal parsing errors from bubbling up
-                if (!item || !item.title) return false;
-                // Check if it's a private or deleted video (often has no author or short duration)
-                if (item.title === '[Private video]' || item.title === '[Deleted video]') return false;
+                if (!item || !item.name) return false;
+                if (item.name === '[Private video]' || item.name === '[Deleted video]') return false;
                 return true;
             })
             .map(item => {
                 try {
+                    const itemThumbs = item.thumbnails;
                     return {
-                        title: cleanMusicTitle(item.title),
-                        artist: cleanArtistName(item.author?.name || 'Unknown Artist'),
-                        duration: item.durationSec || 0,
-                        originalThumb: item.bestThumbnail?.url || (item.thumbnails && item.thumbnails.length > 0 ? item.thumbnails[0].url : null)
+                        sourceTrackId: item.videoId || `${item.name}::${item.artist?.name || ''}`,
+                        title: cleanMusicTitle(item.name),
+                        artist: cleanArtistName(item.artist?.name || 'Unknown Artist'),
+                        duration: item.duration || 0,
+                        originalThumb: itemThumbs?.length ? itemThumbs[itemThumbs.length - 1]?.url || itemThumbs[0]?.url || null : null
                     };
                 } catch (e) {
                     console.error('[YoutubeImport] Error parsing single item:', e.message);
@@ -59,11 +82,10 @@ export async function getYoutubePlaylistTracks(playlistUrl) {
             })
             .filter(Boolean);
 
-        return { title, description, tracks, artworkUrl };
+        return { youtubeId: listId, title, description, tracks, artworkUrl };
     } catch (error) {
         console.error('[YoutubeImport] Extraction error:', error.message);
-        // Special case: Radio/Mix playlists (typically start with RD)
-        if (url.includes('list=RD')) {
+        if (url.includes('list=RD') || listId?.startsWith('RD')) {
             throw new Error('This YouTube URL appears to be a "Mix" or "Radio" list. Please use a standard Playlist (list=PL...) for best results.');
         }
         throw new Error(`Unable to import YouTube playlist: ${error.message}`);

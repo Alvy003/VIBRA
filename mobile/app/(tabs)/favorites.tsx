@@ -148,7 +148,7 @@ export default function FavoritesScreen() {
     );
 
     useEffect(() => {
-        fetchLikedSongs();
+        fetchLikedSongs(undefined, false);
     }, []);
 
     // Scroll handling for sticky header

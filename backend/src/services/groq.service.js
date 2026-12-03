@@ -6,8 +6,8 @@ const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
 });
 
-// Default model - fastest and most cost-effective (Updated to supported 3.3 version)
-const MODEL = "llama-3.3-70b-versatile";
+// Default model - configurable via GROQ_MODEL env var
+const MODEL = process.env.GROQ_MODEL;
 
 // ─────────────────────────────────────────────────────────────────
 // REGIONAL ARTIST MAP (JioSaavn-specific, for fallback if Groq fails)
