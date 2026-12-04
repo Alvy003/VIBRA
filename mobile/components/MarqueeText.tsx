@@ -47,7 +47,7 @@ const MarqueeText = React.memo(({
   const ticker = (
     <Marquee
       spacing={50}
-      speed={isReady ? 0.5 : 0}
+      speed={isReady ? 0.3 : 0}
       style={style}
     >
       <Text style={style}>{text}</Text>
@@ -56,6 +56,7 @@ const MarqueeText = React.memo(({
 
   return (
     <View
+      pointerEvents="none"
       style={[styles.container, { height: lineHeight }]}
       onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
     >
@@ -71,21 +72,21 @@ const MarqueeText = React.memo(({
         {text}
       </Text>
 
-      {/* Static text visible instantly, stays visible during delay */}
-      {(!isOverflowing || disableFade || !isReady) && (
-        <View style={[styles.tickerWrapper, { height: lineHeight, position: (isOverflowing && !disableFade) ? 'absolute' : 'relative', top: 0, left: 0 }]}>
-          <Text style={style} numberOfLines={1}>{text}</Text>
+      {/* Static text only when not overflowing or fade disabled */}
+      {(!isOverflowing || disableFade) && (
+        <View style={[styles.tickerWrapper, { height: lineHeight }]}>
+          <Text style={style} numberOfLines={1} ellipsizeMode="clip">{text}</Text>
         </View>
       )}
 
-      {/* Marquee mounts invisibly to measure, then fades in and starts moving after delay */}
+      {/* Marquee stays visible from frame 1 (speed=0 during delay) so text clips cleanly at exact container edge */}
       {isOverflowing && !disableFade && (
-        <View style={{ flex: 1, opacity: isReady ? 1 : 0 }}>
+        <View style={{ flex: 1 }}>
           <MaskedView
             style={styles.maskedView}
             maskElement={
               <LinearGradient
-                colors={['transparent', '#000', '#000', 'transparent']}
+                colors={isReady ? ['transparent', '#000', '#000', 'transparent'] : ['#000', '#000', '#000', 'transparent']}
                 locations={[0, 0.05, 0.95, 1]}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
@@ -110,6 +111,7 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   maskedView: {
     flex: 1,

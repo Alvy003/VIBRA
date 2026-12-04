@@ -187,16 +187,10 @@ const ArtistCard = React.memo(
               )}
             </View>
           )}
-          {/* Top dark gradient overlay for "About the artist" readability */}
+          {/* Combined top + bottom gradient overlay for readability and card fade */}
           <LinearGradient
-            colors={['rgba(0, 0, 0, 0.6)', 'rgba(0, 0, 0, 0.2)', 'transparent']}
-            locations={[0, 0.6, 1]}
-            style={StyleSheet.absoluteFillObject}
-          />
-          {/* Bottom fade into the card background (Colors.surface) */}
-          <LinearGradient
-            colors={['transparent', 'rgba(24, 24, 24, 0.6)', Colors.surface]}
-            locations={[0, 0.7, 1]}
+            colors={['rgba(0, 0, 0, 0.6)', 'transparent', 'rgba(24, 24, 24, 0.6)', Colors.surface]}
+            locations={[0, 0.35, 0.7, 1]}
             style={StyleSheet.absoluteFillObject}
           />
           <Text style={styles.artistImageLabel}>About the artist</Text>
@@ -474,15 +468,6 @@ export default function FullScreenPlayer({
       const THRESHOLD = ARTWORK_SIZE + 160;
       stickyHeaderOpacity.value = scrollY.value > THRESHOLD ? 1 : 0;
       stickyHeaderTranslateY.value = scrollY.value > THRESHOLD ? 0 : -60;
-
-      // Lazy load similar songs when it is about to enter the viewport
-      if (similarSongsY.value > 0 && !similarSongsVisibleShared.value) {
-        const viewportBottom = event.contentOffset.y + event.layoutMeasurement.height;
-        if (viewportBottom > similarSongsY.value - 100) {
-          similarSongsVisibleShared.value = true;
-          runOnJS(setSimilarSongsVisible)(true);
-        }
-      }
     },
   });
 
@@ -716,6 +701,7 @@ export default function FullScreenPlayer({
           bounces={false}
           contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 32 }]}
           scrollEnabled={scrollEnabled}
+          removeClippedSubviews={true}
         >
           <PlayerBackground
             gradientStyle={gradientStyle}
@@ -798,7 +784,7 @@ export default function FullScreenPlayer({
                 <SimilarSongsSection
                   currentTrackId={currentTrackId}
                   source={currentTrackSource}
-                  isVisible={similarSongsVisible}
+                  isVisible={showDelayedContent}
                 />
               </View>
             </Animated.View>
