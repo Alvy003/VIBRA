@@ -27,6 +27,7 @@ import Animated, {
 import { GestureDetector, Gesture, ScrollView as RNGHScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePlayerStore } from '@/stores/usePlayerStore';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
 import { useLyricsStore } from '@/stores/useLyricsStore';
 import { useColorStore } from '@/stores/useColorStore';
 import { useArtistStore } from '@/stores/useArtistStore';
@@ -295,11 +296,30 @@ export default function FullScreenPlayer({
   const [similarSongsVisible, setSimilarSongsVisible] = useState(false);
 
   // Atomic Store Subscriptions
-  const currentTrackId = usePlayerStore(s => s.currentTrack?.id);
-  const currentTrackArtist = usePlayerStore(s => s.currentTrack?.artist);
-  const currentTrackArtwork = usePlayerStore(s => s.currentTrack?.artwork);
-  const currentTrackTitle = usePlayerStore(s => s.currentTrack?.title);
-  const currentTrackDuration = usePlayerStore(s => s.currentTrack?.duration);
+  const localTrackId = usePlayerStore(s => s.currentTrack?.id);
+  const localTrackArtist = usePlayerStore(s => s.currentTrack?.artist);
+  const localTrackArtwork = usePlayerStore(s => s.currentTrack?.artwork);
+  const localTrackTitle = usePlayerStore(s => s.currentTrack?.title);
+
+  const selectedDeviceId = useRemoteConnectStore(s => s.selectedDeviceId);
+  const remoteDevice = useRemoteConnectStore(s =>
+    s.devices.find(d => d.deviceId === s.selectedDeviceId)
+  );
+
+  const currentTrackId = selectedDeviceId && remoteDevice
+    ? (remoteDevice.track?.id || remoteDevice.deviceId)
+    : localTrackId;
+  const currentTrackArtist = selectedDeviceId && remoteDevice
+    ? (remoteDevice.track?.artist || `Controlling ${remoteDevice.name}`)
+    : localTrackArtist;
+  const currentTrackArtwork = selectedDeviceId && remoteDevice
+    ? (remoteDevice.track?.imageUrl || undefined)
+    : localTrackArtwork;
+  const currentTrackTitle = selectedDeviceId && remoteDevice
+    ? (remoteDevice.track?.title || remoteDevice.name)
+    : localTrackTitle;
+  const localDuration = usePlayerStore(s => s.currentTrack?.duration);
+  const currentTrackDuration = selectedDeviceId ? remoteDevice?.duration : localDuration;
   const currentTrackAlbum = usePlayerStore(s => s.currentTrack?.album);
   const currentTrackSource = usePlayerStore(s => s.currentTrack ? (s.currentTrack as any).source : 'jiosaavn');
   const currentTrackArtistId = usePlayerStore(s => s.currentTrack ? (s.currentTrack as any).artistId : undefined);
@@ -435,6 +455,17 @@ export default function FullScreenPlayer({
   }, [setActiveIndex]);
 
   const handleSeek = useCallback(async (value: number) => {
+    const remote = useRemoteConnectStore.getState();
+    if (remote.selectedDeviceId) {
+      const targetDevice = remote.devices.find(d => d.deviceId === remote.selectedDeviceId);
+      if (targetDevice && targetDevice.duration > 0) {
+        await remote.sendCommand('seek', {
+          position: value,
+          expectedTrackId: targetDevice.track?.id,
+        });
+      }
+      return;
+    }
     await TrackPlayer.seekTo(value);
   }, []);
 
@@ -449,7 +480,17 @@ export default function FullScreenPlayer({
   const handleShare = useCallback(async () => {
     handleCloseModal();
     try {
-      const track = usePlayerStore.getState().currentTrack;
+      const remote = useRemoteConnectStore.getState();
+      const remoteDevice = remote.selectedDeviceId
+        ? remote.devices.find((d) => d.deviceId === remote.selectedDeviceId)
+        : null;
+      const track = remoteDevice?.track
+        ? {
+            id: remoteDevice.track.id,
+            title: remoteDevice.track.title,
+            artist: remoteDevice.track.artist,
+          }
+        : usePlayerStore.getState().currentTrack;
       if (!track) return;
       const cleanId = track.id.replace(/^(jiosaavn_track_|jiosaavn_album_|jiosaavn_playlist_)/, '');
       const message = `Check out "${track.title}" by ${track.artist} on Vibra!\n\nListen here: https://vibra-969f.onrender.com/track/${cleanId}`;
@@ -598,7 +639,11 @@ export default function FullScreenPlayer({
     if (translationX < -SWIPE_THRESHOLD || velocityX < -500) {
       if (hasNext) {
         artworkTranslateX.value = withTiming(-SCREEN_WIDTH, { duration: 250 }, (f) => {
-          if (f) runOnJS(state.playNext)();
+          if (f) {
+            const remote = useRemoteConnectStore.getState();
+            if (remote.selectedDeviceId) runOnJS(remote.sendCommand)('next');
+            else runOnJS(state.playNext)();
+          }
         });
       } else {
         artworkTranslateX.value = withSpring(0);
@@ -606,7 +651,11 @@ export default function FullScreenPlayer({
     } else if (translationX > SWIPE_THRESHOLD || velocityX > 500) {
       if (hasPrev) {
         artworkTranslateX.value = withTiming(SCREEN_WIDTH, { duration: 250 }, (f) => {
-          if (f) runOnJS(state.playPrevious)();
+          if (f) {
+            const remote = useRemoteConnectStore.getState();
+            if (remote.selectedDeviceId) runOnJS(remote.sendCommand)('previous');
+            else runOnJS(state.playPrevious)();
+          }
         });
       } else {
         artworkTranslateX.value = withSpring(0);
@@ -780,13 +829,15 @@ export default function FullScreenPlayer({
                 }}
               />
 
-              <View onLayout={(e) => { similarSongsY.value = e.nativeEvent.layout.y; }}>
-                <SimilarSongsSection
-                  currentTrackId={currentTrackId}
-                  source={currentTrackSource}
-                  isVisible={showDelayedContent}
-                />
-              </View>
+              {!selectedDeviceId && (
+                <View onLayout={(e) => { similarSongsY.value = e.nativeEvent.layout.y; }}>
+                  <SimilarSongsSection
+                    currentTrackId={currentTrackId}
+                    source={currentTrackSource}
+                    isVisible={showDelayedContent}
+                  />
+                </View>
+              )}
             </Animated.View>
           )}
         </AnimatedRNGHScrollView>

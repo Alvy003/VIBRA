@@ -6,7 +6,8 @@ import { useColorStore } from '@/stores/useColorStore';
 import { usePlayerStore } from '@/stores/usePlayerStore';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Music } from 'lucide-react-native';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
+import { Monitor, Music } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef } from 'react';
 import {
   Dimensions,
@@ -233,8 +234,26 @@ export const BottomPlayer = React.memo(({ onExpand }: BottomPlayerProps) => {
   const currentTrack = usePlayerStore(s => s.currentTrack);
   const playNext = usePlayerStore(s => s.playNext);
   const playPrevious = usePlayerStore(s => s.playPrevious);
+  const selectedDeviceId = useRemoteConnectStore(s => s.selectedDeviceId);
+  const remoteDevice = useRemoteConnectStore(s =>
+    s.devices.find(d => d.deviceId === s.selectedDeviceId)
+  );
+  const sendCommand = useRemoteConnectStore(s => s.sendCommand);
 
-  const [displayTrack, setDisplayTrack] = React.useState(currentTrack);
+  const effectiveTrack = React.useMemo(() => {
+    if (selectedDeviceId && remoteDevice) {
+      return {
+        id: remoteDevice.track?.id || remoteDevice.deviceId,
+        title: remoteDevice.track?.title || remoteDevice.name,
+        artist: remoteDevice.track?.artist || `Controlling ${remoteDevice.name}`,
+        artwork: remoteDevice.track?.imageUrl || undefined,
+        url: '',
+      };
+    }
+    return currentTrack;
+  }, [selectedDeviceId, remoteDevice, currentTrack]);
+
+  const [displayTrack, setDisplayTrack] = React.useState(effectiveTrack);
   const { getTrackColors } = useColorStore();
   const trackColors = usePreloadColors();
 
@@ -248,12 +267,14 @@ export const BottomPlayer = React.memo(({ onExpand }: BottomPlayerProps) => {
   const [backgroundColor, setBackgroundColor] = React.useState<string>(Colors.background);
 
   useEffect(() => {
-    if (currentTrack) {
-      if (!displayTrack || currentTrack.id !== displayTrack.id) {
-        setDisplayTrack(currentTrack);
+    if (effectiveTrack) {
+      if (!displayTrack || effectiveTrack.id !== displayTrack.id || effectiveTrack.title !== displayTrack.title) {
+        setDisplayTrack(effectiveTrack);
       }
+    } else {
+      setDisplayTrack(null);
     }
-  }, [currentTrack?.id]);
+  }, [effectiveTrack?.id, effectiveTrack?.title]);
 
   // ✅ Animate background color Spotify-style
   useEffect(() => {
@@ -306,8 +327,22 @@ export const BottomPlayer = React.memo(({ onExpand }: BottomPlayerProps) => {
   }, [currentTrack?.id, currentTrack?.url]);
 
   // Callbacks
-  const onSwipeLeft = useCallback(() => playNext(), [playNext]);
-  const onSwipeRight = useCallback(() => playPrevious(), [playPrevious]);
+  const onSwipeLeft = useCallback(() => {
+    const remote = useRemoteConnectStore.getState();
+    if (remote.selectedDeviceId) {
+      remote.sendCommand('next');
+      return;
+    }
+    playNext();
+  }, [playNext]);
+  const onSwipeRight = useCallback(() => {
+    const remote = useRemoteConnectStore.getState();
+    if (remote.selectedDeviceId) {
+      remote.sendCommand('previous');
+      return;
+    }
+    playPrevious();
+  }, [playPrevious]);
   const onSwipeUp = useCallback(() => {
     const id = currentTrack?.id ?? currentTrack?.url ?? '';
     const colors = getTrackColors(id);
@@ -462,12 +497,19 @@ export const BottomPlayer = React.memo(({ onExpand }: BottomPlayerProps) => {
                     onPress={handleDevicePress}
                     style={styles.controlButton}
                     activeOpacity={0.7}
+                    accessibilityLabel={
+                      remoteDevice ? `Controlling ${remoteDevice.name}` : 'Connect to a device'
+                    }
                   >
-                    <DeviceIcon
-                      type={currentDevice?.type || 'local'}
-                      size={25}
-                      color={currentDevice?.type === 'local' || !currentDevice ? Colors.textPrimary : Colors.accent}
-                    />
+                    {remoteDevice ? (
+                      <Monitor size={23} color={Colors.accent} />
+                    ) : (
+                      <DeviceIcon
+                        type={currentDevice?.type || 'local'}
+                        size={25}
+                        color={currentDevice?.type === 'local' || !currentDevice ? Colors.textPrimary : Colors.accent}
+                      />
+                    )}
                   </TouchableOpacity>
 
                   {/* ✅ Pass background color to SaveToPlaylistButton */}
@@ -484,7 +526,9 @@ export const BottomPlayer = React.memo(({ onExpand }: BottomPlayerProps) => {
           </Animated.View>
         </GestureDetector>
 
-        <AnimatedProgressBarMemo progressSV={progressSV} durationSV={durationSV} />
+        {!selectedDeviceId && (
+          <AnimatedProgressBarMemo progressSV={progressSV} durationSV={durationSV} />
+        )}
       </Animated.View>
 
       <DeviceSelector ref={deviceSelectorRef} showPill={false} />

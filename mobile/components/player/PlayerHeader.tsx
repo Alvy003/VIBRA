@@ -8,6 +8,7 @@ import SongOptions from '../SongOptions';
 import Colors from '@/constants/Colors';
 import { State } from 'react-native-track-player';
 import { usePlayerStore } from '@/stores/usePlayerStore';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
 import { useColorStore } from '@/stores/useColorStore';
 
 interface PlayerHeaderProps {
@@ -46,15 +47,35 @@ const PlayerHeader = React.memo(({
   stickyHeaderOpacity,
 }: PlayerHeaderProps) => {
   // Atomic Store Subscriptions
-  const trackId = usePlayerStore(s => s.currentTrack?.id);
-  const title = usePlayerStore(s => s.currentTrack?.title);
-  const artist = usePlayerStore(s => s.currentTrack?.artist);
-  const artwork = usePlayerStore(s => s.currentTrack?.artwork);
-  const album = usePlayerStore(s => s.currentTrack?.album);
-  const currentContext = usePlayerStore(s => s.currentContext);
-  const isPlaying = usePlayerStore(s => s.isPlaying);
+  const localTrackId = usePlayerStore(s => s.currentTrack?.id);
+  const localTitle = usePlayerStore(s => s.currentTrack?.title);
+  const localArtist = usePlayerStore(s => s.currentTrack?.artist);
+  const localArtwork = usePlayerStore(s => s.currentTrack?.artwork);
+  const localAlbum = usePlayerStore(s => s.currentTrack?.album);
+  const localContext = usePlayerStore(s => s.currentContext);
+  const localIsPlaying = usePlayerStore(s => s.isPlaying);
   const playbackState = usePlayerStore(s => s.playbackState);
-  const togglePlay = usePlayerStore(s => s.togglePlay);
+  const localTogglePlay = usePlayerStore(s => s.togglePlay);
+
+  const selectedDeviceId = useRemoteConnectStore(s => s.selectedDeviceId);
+  const remoteDevice = useRemoteConnectStore(s =>
+    s.devices.find(d => d.deviceId === s.selectedDeviceId)
+  );
+  const sendCommand = useRemoteConnectStore(s => s.sendCommand);
+  const isRemote = Boolean(selectedDeviceId && remoteDevice);
+
+  const trackId = isRemote ? (remoteDevice!.track?.id || remoteDevice!.deviceId) : localTrackId;
+  const title = isRemote ? (remoteDevice!.track?.title || remoteDevice!.name) : localTitle;
+  const artist = isRemote ? (remoteDevice!.track?.artist || `Controlling ${remoteDevice!.name}`) : localArtist;
+  const artwork = isRemote ? (remoteDevice!.track?.imageUrl || undefined) : localArtwork;
+  const album = isRemote ? undefined : localAlbum;
+  const currentContext = isRemote
+    ? { type: 'discovery' as const, id: 'remote', title: `Controlling ${remoteDevice!.name}` }
+    : localContext;
+  const isPlaying = isRemote ? Boolean(remoteDevice!.isPlaying) : localIsPlaying;
+  const togglePlay = isRemote
+    ? () => sendCommand(remoteDevice!.isPlaying ? 'pause' : 'play')
+    : localTogglePlay;
 
   const trackColors = useColorStore(s => s.getTrackColors(trackId ?? 'none'));
 

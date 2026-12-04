@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import Colors from '@/constants/Colors';
 import { usePlayerStore } from '@/stores/usePlayerStore';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
 import { useColorStore } from '@/stores/useColorStore';
 
 interface PlayerBackgroundProps {
@@ -23,7 +24,14 @@ const PlayerBackground = React.memo(({
   initialColors,
 }: PlayerBackgroundProps) => {
   // Atomic Store Subscriptions
-  const trackId = usePlayerStore(s => s.currentTrack?.id);
+  const localTrackId = usePlayerStore(s => s.currentTrack?.id);
+  const selectedDeviceId = useRemoteConnectStore(s => s.selectedDeviceId);
+  const remoteDevice = useRemoteConnectStore(s =>
+    s.devices.find(d => d.deviceId === s.selectedDeviceId)
+  );
+  const trackId = selectedDeviceId && remoteDevice
+    ? (remoteDevice.track?.id || remoteDevice.deviceId)
+    : localTrackId;
   const trackColors = useColorStore(s => s.getTrackColors(trackId ?? 'none'));
 
   const lastValidGradientRef = useRef<readonly [string, string, string, string] | null>(null);

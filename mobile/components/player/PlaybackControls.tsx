@@ -6,6 +6,7 @@ import ControlButton from '../ControlButton';
 import Colors from '@/constants/Colors';
 import { State } from 'react-native-track-player';
 import { usePlayerStore } from '@/stores/usePlayerStore';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
 
 interface PlaybackControlsProps {
   isTinyScreen: boolean;
@@ -32,12 +33,43 @@ const PlaybackControls = React.memo(({
   const toggleShuffle = usePlayerStore(s => s.toggleShuffle);
   const toggleRepeat = usePlayerStore(s => s.toggleRepeat);
 
+  const selectedDeviceId = useRemoteConnectStore(s => s.selectedDeviceId);
+  const remoteDevice = useRemoteConnectStore(s =>
+    s.devices.find(d => d.deviceId === s.selectedDeviceId)
+  );
+  const sendCommand = useRemoteConnectStore(s => s.sendCommand);
+  const isRemote = Boolean(selectedDeviceId && remoteDevice);
+
+  const handleTogglePlay = () => {
+    if (selectedDeviceId) {
+      if (remoteDevice) sendCommand(remoteDevice.isPlaying ? 'pause' : 'play');
+      return;
+    }
+    togglePlay();
+  };
+
+  const handleNext = () => {
+    if (selectedDeviceId) {
+      if (remoteDevice) sendCommand('next');
+      return;
+    }
+    playNext();
+  };
+
+  const handlePrevious = () => {
+    if (selectedDeviceId) {
+      if (remoteDevice) sendCommand('previous');
+      return;
+    }
+    playPrevious();
+  };
+
 
 
   return (
     <Animated.View style={[styles.mainControls, isTinyScreen && { marginTop: 8, marginBottom: 16 }, { marginBottom: isTinyScreen ? 10 : (isSmallScreen ? 15 : 25) }, controlsStageStyle]}>
-      <ControlButton onPress={toggleShuffle} size="medium">
-        <View style={{ alignItems: 'center' }}>
+      <ControlButton onPress={isRemote ? () => {} : toggleShuffle} size="medium">
+        <View style={{ alignItems: 'center', opacity: isRemote ? 0.3 : 1 }}>
           <SharpShuffle
             size={22}
             color={shuffleMode ? ACCENT_COLOR : 'rgba(218, 214, 214, 1)'}
@@ -56,24 +88,24 @@ const PlaybackControls = React.memo(({
         </View>
       </ControlButton>
 
-      <ControlButton onPress={playPrevious} size="large">
+      <ControlButton onPress={handlePrevious} size="large">
         <SharpSkipBack size={23} color={Colors.textPrimary} />
       </ControlButton>
 
-      <ControlButton onPress={togglePlay} size="xl" variant="solid">
-        {isPlaying || playbackState === State.Buffering || playbackState === State.Loading ? (
+      <ControlButton onPress={handleTogglePlay} size="xl" variant="solid">
+        {(isRemote ? Boolean(remoteDevice?.isPlaying) : (isPlaying || playbackState === State.Buffering || playbackState === State.Loading)) ? (
           <SharpPause size={30} color={Colors.background} />
         ) : (
           <SharpPlay size={30} color={Colors.background} style={{ marginLeft: 3 }} />
         )}
       </ControlButton>
 
-      <ControlButton onPress={playNext} size="large">
+      <ControlButton onPress={handleNext} size="large">
         <SharpSkipNext size={23} color={Colors.textPrimary} />
       </ControlButton>
 
-      <ControlButton onPress={toggleRepeat} size="medium">
-        <View style={{ alignItems: 'center' }}>
+      <ControlButton onPress={isRemote ? () => {} : toggleRepeat} size="medium">
+        <View style={{ alignItems: 'center', opacity: isRemote ? 0.3 : 1 }}>
           <SharpRepeat
             size={24}
             color={repeatMode !== 'off' ? ACCENT_COLOR : 'rgba(218, 214, 214, 1)'}

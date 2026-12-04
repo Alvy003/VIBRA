@@ -12,6 +12,8 @@ import { usePlayerStore } from '@/stores/usePlayerStore';
 import { useLyricsStore } from '@/stores/useLyricsStore';
 import { useColorStore } from '@/stores/useColorStore';
 import { usePlayerUIStore } from '@/stores/usePlayerUIStore';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
+import { getRemoteLyricIndex, useRemoteProgress } from '@/hooks/useRemoteProgress';
 import { LyricLine } from '@/lib/lyrics';
 
 import ProgressBar from '../ProgressBar';
@@ -96,21 +98,27 @@ const AUTO_HIDE_SYNC_DELAY = 5000;
 const LyricsModal = React.memo(() => {
     const insets = useSafeAreaInsets();
 
-    const currentTrack = usePlayerStore((s) => s.currentTrack);
-    const isPlaying = usePlayerStore((s) => s.isPlaying);
-    const togglePlay = usePlayerStore((s) => s.togglePlay);
-    const playNext = usePlayerStore((s) => s.playNext);
-    const playPrevious = usePlayerStore((s) => s.playPrevious);
-    const getLyrics = useLyricsStore((s) => s.getLyrics);
+    const localTrack = usePlayerStore((s) => s.currentTrack);
+    const localPlaying = usePlayerStore((s) => s.isPlaying);
+    const toggleLocalPlay = usePlayerStore((s) => s.togglePlay);
+    const deviceId = useRemoteConnectStore((s) => s.selectedDeviceId);
+    const remoteTrack = useRemoteConnectStore((s) =>
+        s.devices.find(device => device.deviceId === s.selectedDeviceId)?.track);
+    const remotePlaying = useRemoteConnectStore((s) =>
+        s.devices.find(device => device.deviceId === s.selectedDeviceId)?.isPlaying);
+    const remoteProgress = useRemoteProgress();
+    const currentTrack = deviceId ? remoteTrack : localTrack;
+    const isPlaying = deviceId ? Boolean(remotePlaying) : localPlaying;
+    const lyricsState = useLyricsStore((s) => currentTrack ? s.cache[currentTrack.id]?.state : undefined)
+        ?? { status: 'idle' as const };
     const getTrackColors = useColorStore((s) => s.getTrackColors);
 
     const isLyricsModalVisible = usePlayerUIStore((s) => s.isLyricsModalVisible);
     const setLyricsModalVisible = usePlayerUIStore((s) => s.setLyricsModalVisible);
     
     // ✅ OPTIMIZED: Only subscribe to activeIndex, not the whole state
-    const activeIndex = usePlayerUIStore((s) => s.activeIndex);
+    const localIndex = usePlayerUIStore((s) => s.activeIndex);
     
-    const lyricsState = currentTrack ? getLyrics(currentTrack.id) : { status: 'idle' };
     const trackColors = currentTrack ? getTrackColors(currentTrack.id) : ({} as any);
 
     const hasSyncedLyrics = lyricsState.status === 'synced' && 'lines' in lyricsState;
@@ -121,6 +129,30 @@ const LyricsModal = React.memo(() => {
         if (!hasSyncedLyrics) return [];
         return (lyricsState as any).lines as LyricLine[];
     }, [hasSyncedLyrics, lyricsState]);
+
+    const activeIndex = deviceId ? getRemoteLyricIndex(syncedLines, remoteProgress.position) : localIndex;
+    const trackId = currentTrack?.id;
+    const handleSeek = useCallback(async (value: number) => {
+        const remote = useRemoteConnectStore.getState();
+        if (remote.selectedDeviceId !== deviceId) return;
+        if (deviceId) {
+            if (!trackId) return;
+            await remote.sendCommand('seek', { position: value, expectedTrackId: trackId });
+            return;
+        }
+        await require('react-native-track-player').default.seekTo(value);
+    }, [deviceId, trackId]);
+
+    const togglePlay = () => {
+        const remote = useRemoteConnectStore.getState();
+        if (remote.selectedDeviceId !== deviceId) return;
+        if (deviceId) {
+            const player = remote.devices.find(device => device.deviceId === deviceId);
+            if (player) void remote.sendCommand(player.isPlaying ? 'pause' : 'play');
+            return;
+        }
+        void toggleLocalPlay();
+    };
 
     const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
     const [showSyncButton, setShowSyncButton] = useState(false);
@@ -204,8 +236,7 @@ const LyricsModal = React.memo(() => {
         setAutoScrollEnabled(false);
         
         // Seek to that timestamp
-        const TrackPlayerObj = require('react-native-track-player').default;
-        await TrackPlayerObj.seekTo(time);
+        await handleSeek(time);
         
         // Scroll to that line
         if (flashListRef.current) {
@@ -220,7 +251,7 @@ const LyricsModal = React.memo(() => {
         setTimeout(() => {
             setAutoScrollEnabled(true);
         }, 1000);
-    }, []);
+    }, [handleSeek]);
 
     useEffect(() => {
         return () => {
@@ -236,11 +267,6 @@ const LyricsModal = React.memo(() => {
             lastScrolledIndex.current = -1;
         }
     }, [isLyricsModalVisible]);
-
-    const handleSeek = useCallback(async (value: number) => {
-        const TrackPlayerObj = require('react-native-track-player').default;
-        await TrackPlayerObj.seekTo(value);
-    }, []);
 
     // ✅ OPTIMIZED: Memoize render item callback
     const renderLyricLine = useCallback(({ item, index }: any) => (

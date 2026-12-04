@@ -1,4 +1,5 @@
 import { usePlayerStore } from '@/stores/usePlayerStore';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -17,11 +18,30 @@ const PlayerMetadata = React.memo(({
   infoStageStyle,
 }: PlayerMetadataProps) => {
   // Atomic Store Subscriptions
-  const trackId = usePlayerStore(s => s.currentTrack?.id);
-  const title = usePlayerStore(s => s.currentTrack?.title);
-  const artist = usePlayerStore(s => s.currentTrack?.artist);
-  const artwork = usePlayerStore(s => s.currentTrack?.artwork);
-  const album = usePlayerStore(s => s.currentTrack?.album);
+  const localTrackId = usePlayerStore(s => s.currentTrack?.id);
+  const localTitle = usePlayerStore(s => s.currentTrack?.title);
+  const localArtist = usePlayerStore(s => s.currentTrack?.artist);
+  const localArtwork = usePlayerStore(s => s.currentTrack?.artwork);
+  const localAlbum = usePlayerStore(s => s.currentTrack?.album);
+
+  const selectedDeviceId = useRemoteConnectStore(s => s.selectedDeviceId);
+  const remoteDevice = useRemoteConnectStore(s =>
+    s.devices.find(d => d.deviceId === s.selectedDeviceId)
+  );
+
+  const trackId = selectedDeviceId && remoteDevice
+    ? (remoteDevice.track?.id || remoteDevice.deviceId)
+    : localTrackId;
+  const title = selectedDeviceId && remoteDevice
+    ? (remoteDevice.track?.title || remoteDevice.name)
+    : localTitle;
+  const artist = selectedDeviceId && remoteDevice
+    ? (remoteDevice.track?.artist || `Controlling ${remoteDevice.name}`)
+    : localArtist;
+  const artwork = selectedDeviceId && remoteDevice
+    ? (remoteDevice.track?.imageUrl || undefined)
+    : localArtwork;
+  const album = selectedDeviceId && remoteDevice ? undefined : localAlbum;
 
   // Stable track object for SaveToPlaylistButton
   const currentTrack = useMemo(() => ({

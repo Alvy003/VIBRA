@@ -2,6 +2,8 @@ import React, { useCallback, useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import TrackPlayer from 'react-native-track-player';
 import { usePlayerStore } from '@/stores/usePlayerStore';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
+import { getRemotePosition, useRemoteProgress } from '@/hooks/useRemoteProgress';
 
 import Animated, {
   useSharedValue,
@@ -44,7 +46,27 @@ const ProgressBar = React.memo(({ onSeek }: ProgressBarProps) => {
     seekTime.current = 0;
   }, [currentTrackId]);
 
+  const remote = useRemoteProgress();
+
+  const remoteSeekPending = React.useRef<object | null>(null);
+  const deviceId = useRemoteConnectStore(s => s.selectedDeviceId);
+  const remoteTrackId = useRemoteConnectStore(s =>
+    s.devices.find(device => device.deviceId === s.selectedDeviceId)?.track?.id
+  );
+
   useEffect(() => {
+    remoteSeekPending.current = null;
+  }, [deviceId, remoteTrackId]);
+
+  useEffect(() => {
+    if (!deviceId || isSliding.value || remoteSeekPending.current) return;
+    progress.value = remote.duration > 0
+      ? Math.max(0, Math.min(1, remote.position / remote.duration))
+      : 0;
+  }, [deviceId, remoteTrackId, remote.position, remote.duration]);
+
+  useEffect(() => {
+    if (deviceId) return;
     let interval: NodeJS.Timeout;
     
     interval = setInterval(async () => {
@@ -54,7 +76,7 @@ const ProgressBar = React.memo(({ onSeek }: ProgressBarProps) => {
         const { position, duration } = await TrackPlayer.getProgress();
         const currentDuration = duration > 0 ? duration : durationRef.current;
         
-        if (currentDuration > 0) {
+        if (!useRemoteConnectStore.getState().selectedDeviceId && currentDuration > 0) {
           // Update ref if native duration is more accurate
           durationRef.current = currentDuration;
           
@@ -77,11 +99,33 @@ const ProgressBar = React.memo(({ onSeek }: ProgressBarProps) => {
     }, 200);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [deviceId]);
 
 
   const seekTo = useCallback(
-    (fraction: number) => {
+    async (fraction: number) => {
+      const connect = useRemoteConnectStore.getState();
+      if (connect.selectedDeviceId !== deviceId || !Number.isFinite(fraction)) return;
+      if (deviceId) {
+        const target = connect.devices.find(device => device.deviceId === deviceId);
+        if (!target?.track || target.track.id !== remoteTrackId || target.duration <= 0) return;
+        const request = {};
+        remoteSeekPending.current = request;
+        await connect.sendCommand('seek', {
+          position: fraction * target.duration,
+          expectedTrackId: remoteTrackId,
+        });
+        if (remoteSeekPending.current !== request) return;
+        remoteSeekPending.current = null;
+        // Read the latest confirmed snapshot even if React has not rendered it yet.
+        const state = useRemoteConnectStore.getState();
+        const confirmed = state.devices.find(device => device.deviceId === state.selectedDeviceId);
+        if (state.selectedDeviceId === deviceId && confirmed?.track?.id === remoteTrackId && confirmed.duration > 0) {
+          const position = getRemotePosition(confirmed);
+          progress.value = Math.max(0, Math.min(1, position / confirmed.duration));
+        }
+        return;
+      }
       const currentDuration = durationRef.current;
       if (currentDuration > 0) {
         const targetTime = fraction * currentDuration;
@@ -91,10 +135,10 @@ const ProgressBar = React.memo(({ onSeek }: ProgressBarProps) => {
         onSeek(targetTime);
       }
     },
-    [onSeek]
+    [deviceId, remoteTrackId, onSeek, progress]
   );
 
-  const panGesture = Gesture.Pan()
+  const panGesture = Gesture.Pan().enabled(!deviceId || remote.canSeek)
     .hitSlop({ top: HIT_SLOP, bottom: HIT_SLOP, left: HIT_SLOP, right: HIT_SLOP })
     .onBegin((e) => {
       isSliding.value = true;
@@ -113,9 +157,10 @@ const ProgressBar = React.memo(({ onSeek }: ProgressBarProps) => {
       isSliding.value = false;
     });
 
-  const tapGesture = Gesture.Tap()
+  const tapGesture = Gesture.Tap().enabled(!deviceId || remote.canSeek)
     .hitSlop({ top: HIT_SLOP, bottom: HIT_SLOP, left: HIT_SLOP, right: HIT_SLOP })
-    .onEnd((e) => {
+    .onEnd((e, success) => {
+      if (!success || sliderWidth.value <= 0) return;
       const fraction = clamp(e.x / sliderWidth.value, 0, 1);
       progress.value = fraction;
       runOnJS(seekTo)(fraction);

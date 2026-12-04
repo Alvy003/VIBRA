@@ -3,9 +3,11 @@ import { useEffect, useRef, useCallback } from "react";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { usePreferencesStore } from "@/stores/usePreferencesStore";
 import { shouldStopAfterCurrentSong, clearStopAfterCurrentSong } from "@/components/SleepTimer";
+import { useWebConnectBridge } from "@/hooks/useWebConnectBridge";
 
 const AudioPlayer = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
+  useWebConnectBridge(audioRef);
   // Hidden preloader for next song buffering
   const preloadAudioRef = useRef<HTMLAudioElement | null>(null);
   const blobUrlRef = useRef<string | null>(null);

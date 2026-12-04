@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { usePlayerStore } from '@/stores/usePlayerStore';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
+import { getRemoteLyricIndex, useRemoteProgress } from '@/hooks/useRemoteProgress';
 import { useLyricsStore } from '@/stores/useLyricsStore';
 import { useColorStore } from '@/stores/useColorStore';
 import { usePlayerUIStore } from '@/stores/usePlayerUIStore';
@@ -23,17 +25,32 @@ function getDarkenedColor(hex: string, factor = 0.35): string {
 }
 
 const LyricsPreviewCard = React.memo(() => {
-    const currentTrack = usePlayerStore((s) => s.currentTrack);
-    const getLyrics = useLyricsStore((s) => s.getLyrics);
+    const localTrack = usePlayerStore((s) => s.currentTrack);
+    const selectedDeviceId = useRemoteConnectStore((s) => s.selectedDeviceId);
+    const remoteDevice = useRemoteConnectStore((s) =>
+      s.devices.find((d) => d.deviceId === s.selectedDeviceId)
+    );
+    const currentTrack =
+      selectedDeviceId
+        ? remoteDevice?.track && {
+            id: remoteDevice.track.id,
+            title: remoteDevice.track.title,
+            artist: remoteDevice.track.artist,
+            artwork: remoteDevice.track.imageUrl || undefined,
+          }
+        : localTrack;
+    const remoteProgress = useRemoteProgress();
+    const cachedLyrics = useLyricsStore((s) => currentTrack ? s.cache[currentTrack.id] : undefined);
     const getTrackColors = useColorStore((s) => s.getTrackColors);
 
-    const lyricsState = currentTrack ? getLyrics(currentTrack.id) : { status: 'idle' as const };
+    const lyricsState = cachedLyrics?.state ?? { status: 'idle' as const };
     const hasSyncedLyrics = lyricsState.status === 'synced' && 'lines' in lyricsState;
     const hasPlainLyrics = lyricsState.status === 'plain' && 'text' in lyricsState;
     const syncedLines = hasSyncedLyrics ? (lyricsState as any).lines : [];
 
     const trackColors = currentTrack ? getTrackColors(currentTrack.id) : ({} as { dominant?: string });
-    const activeIndex = usePlayerUIStore((s) => s.activeIndex);
+    const localIndex = usePlayerUIStore((s) => s.activeIndex);
+    const activeIndex = selectedDeviceId ? getRemoteLyricIndex(syncedLines, remoteProgress.position) : localIndex;
     const setLyricsModalVisible = usePlayerUIStore((s) => s.setLyricsModalVisible);
 
     const previewLines = useMemo(() => {

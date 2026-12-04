@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, View, StyleSheet } from 'react-native';
+import { useRemoteProgress } from '@/hooks/useRemoteProgress';
 import { useProgress } from 'react-native-track-player';
 
 const formatTimeHelpers = (seconds: number) => {
@@ -10,7 +11,9 @@ const formatTimeHelpers = (seconds: number) => {
 };
 
 const LyricsTimeDisplay = React.memo(() => {
-    const progress = useProgress();
+    const local = useProgress();
+    const remote = useRemoteProgress();
+    const progress = remote.isRemote ? remote : local;
     return (
         <View style={styles.lyricsTimeContainer}>
             <Text style={styles.lyricsTimeText}>{formatTimeHelpers(progress.position)}</Text>

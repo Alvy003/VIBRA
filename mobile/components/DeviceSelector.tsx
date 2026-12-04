@@ -5,15 +5,17 @@ import {
   Bluetooth,
   Check,
   Headphones,
+  Monitor,
   Radio,
   RefreshCw,
   Speaker,
   Tv,
   Volume2
 } from 'lucide-react-native';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  AppState,
   Linking,
   Platform,
   StyleSheet,
@@ -21,6 +23,9 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { useAuth } from '@clerk/clerk-expo';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
+import { usePlayerStore } from '@/stores/usePlayerStore';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -144,6 +149,59 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
   ({ compact = false, showPill = true }, ref) => {
     const [isOpen, setIsOpen] = useState(false);
     const bottomSheetRef = useRef<BottomSheetRef>(null);
+    const { isSignedIn, userId, getToken } = useAuth();
+    const getTokenRef = useRef(getToken);
+    getTokenRef.current = getToken;
+    const isLocalPlaying = usePlayerStore((s) => s.isPlaying);
+    const {
+      isConnected: isRemoteConnected,
+      isConnecting: isRemoteConnecting,
+      devices: remoteDevices,
+      selectedDeviceId,
+      lastError: remoteError,
+      setSheetOpen,
+      connect: connectRemote,
+      disconnect: disconnectRemote,
+      selectDevice: selectRemoteDevice,
+      selectThisPhone,
+      runForegroundDiscovery,
+    } = useRemoteConnectStore();
+
+    useEffect(() => {
+      setSheetOpen(isOpen);
+      if (isOpen && isSignedIn) {
+        connectRemote(() => getTokenRef.current({ template: 'api' }), userId);
+      } else if (!isOpen && !selectedDeviceId) {
+        disconnectRemote(true);
+      }
+    }, [isOpen, isSignedIn, userId, selectedDeviceId, setSheetOpen, connectRemote, disconnectRemote]);
+
+    useEffect(() => {
+      if (!isSignedIn || !userId) {
+        disconnectRemote(false);
+        return;
+      }
+      runForegroundDiscovery(
+        userId,
+        () => getTokenRef.current({ template: 'api' }),
+        isLocalPlaying
+      );
+    }, [isSignedIn, userId]);
+
+    useEffect(() => {
+      const sub = AppState.addEventListener('change', (nextState) => {
+        if (nextState !== 'active') {
+          disconnectRemote(true);
+        } else if (isSignedIn && userId) {
+          runForegroundDiscovery(
+            userId,
+            () => getTokenRef.current({ template: 'api' }),
+            usePlayerStore.getState().isPlaying
+          );
+        }
+      });
+      return () => sub.remove();
+    }, [disconnectRemote, runForegroundDiscovery, isSignedIn, userId]);
 
     const {
       currentDevice,
@@ -215,27 +273,34 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
     return (
       <>
         {/* Trigger Pill */}
-        {showPill && (
-          <TouchableOpacity
-            style={[styles.pill, compact && styles.pillCompact]}
-            onPress={handleOpenModal}
-            activeOpacity={0.7}
-          >
-            <DeviceIcon
-              type={currentDevice?.type || 'local'}
-              size={compact ? 21 : 16}
-              color={currentDevice?.type === 'local' || !currentDevice ? 'rgba(218, 214, 214, 1)' : ACCENT_COLOR}
-            />
-            {currentDevice?.type !== 'local' && currentDevice && (
-              <Text
-                style={[styles.pillText, compact && styles.pillTextCompact]}
-                numberOfLines={1}
-              >
-                {currentDevice?.name}
-              </Text>
-            )}
-          </TouchableOpacity>
-        )}
+        {showPill && (() => {
+          const selectedRemote = remoteDevices.find((d) => d.deviceId === selectedDeviceId);
+          return (
+            <TouchableOpacity
+              style={[styles.pill, compact && styles.pillCompact]}
+              onPress={handleOpenModal}
+              activeOpacity={0.7}
+            >
+              {selectedRemote ? (
+                <Monitor size={compact ? 21 : 16} color={ACCENT_COLOR} />
+              ) : (
+                <DeviceIcon
+                  type={currentDevice?.type || 'local'}
+                  size={compact ? 21 : 16}
+                  color={currentDevice?.type === 'local' || !currentDevice ? 'rgba(218, 214, 214, 1)' : ACCENT_COLOR}
+                />
+              )}
+              {(selectedRemote || (currentDevice?.type !== 'local' && currentDevice)) && (
+                <Text
+                  style={[styles.pillText, compact && styles.pillTextCompact]}
+                  numberOfLines={1}
+                >
+                  {selectedRemote ? selectedRemote.name : currentDevice?.name}
+                </Text>
+              )}
+            </TouchableOpacity>
+          );
+        })()}
 
         {/* Bottom Sheet */}
         <BottomSheet
@@ -255,31 +320,84 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
             </TouchableOpacity>
           }
         >
-          {/* Current Device */}
-          <View style={styles.currentDeviceCard}>
-            <View style={styles.currentDevice}>
-              <View style={styles.currentDeviceIcon}>
-                <DeviceIcon
-                  type={currentDevice?.type || 'local'}
-                  size={24}
-                  color={currentDevice?.type === 'local' || !currentDevice ? Colors.accent : Colors.accent}
-                  strokeWidth={2.5}
-                />
-              </View>
-              <View style={styles.currentDeviceInfo}>
-                <View style={styles.currentDeviceNameRow}>
-                  <Text
-                    style={[styles.currentDeviceName, (currentDevice?.type === 'local' || !currentDevice) ? styles.currentDeviceNameNeutral : styles.currentDeviceNameActive]}
-                  >
-                    {currentDevice?.type === 'local' ? 'This Phone' : (currentDevice?.name || 'This Phone')}
-                  </Text>
+          {/* Top Selected Device Card */}
+          {(() => {
+            const selectedRemote = remoteDevices.find((d) => d.deviceId === selectedDeviceId);
+            if (selectedRemote) {
+              return (
+                <View style={styles.currentDeviceCard}>
+                  <View style={styles.currentDevice}>
+                    <View style={styles.currentDeviceIcon}>
+                      <Monitor size={24} color={ACCENT_COLOR} strokeWidth={2.5} />
+                    </View>
+                    <View style={styles.currentDeviceInfo}>
+                      <View style={styles.currentDeviceNameRow}>
+                        <Text style={[styles.currentDeviceName, { color: ACCENT_COLOR }]}>
+                          {selectedRemote.name}
+                        </Text>
+                      </View>
+                      <Text style={styles.currentDeviceStatus} numberOfLines={1}>
+                        {selectedRemote.track
+                          ? `${selectedRemote.track.title} • ${selectedRemote.isPlaying ? 'Playing' : 'Paused'}`
+                          : selectedRemote.isPlaying
+                          ? 'Playing'
+                          : 'Paused'}
+                      </Text>
+                    </View>
+                  </View>
                 </View>
-                <Text style={styles.currentDeviceStatus}>
+              );
+            }
+
+            return (
+              <View style={styles.currentDeviceCard}>
+                <View style={styles.currentDevice}>
+                  <View style={styles.currentDeviceIcon}>
+                    <DeviceIcon
+                      type={currentDevice?.type || 'local'}
+                      size={24}
+                      color={ACCENT_COLOR}
+                      strokeWidth={2.5}
+                    />
+                  </View>
+                  <View style={styles.currentDeviceInfo}>
+                    <View style={styles.currentDeviceNameRow}>
+                      <Text style={[styles.currentDeviceName, { color: ACCENT_COLOR }]}>
+                        {currentDevice?.type === 'local' ? 'This Phone' : (currentDevice?.name || 'This Phone')}
+                      </Text>
+                    </View>
+                    <Text style={styles.currentDeviceStatus}>
+                      {currentDevice?.isBluetooth
+                        ? 'Connected via Bluetooth'
+                        : 'Listening on this device'}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            );
+          })()}
+
+          {/* Plain Alternative Rows */}
+          {selectedDeviceId && (
+            <TouchableOpacity
+              style={[styles.remoteRow, { marginHorizontal: 16, paddingVertical: 12 }]}
+              activeOpacity={0.7}
+              onPress={() => {
+                selectThisPhone(userId);
+                handleCloseModal();
+              }}
+            >
+              <DeviceIcon type={currentDevice?.type || 'local'} size={20} color="#fff" />
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={styles.remoteDeviceName}>
+                  {currentDevice?.type === 'local' ? 'This Phone' : (currentDevice?.name || 'This Phone')}
+                </Text>
+                <Text style={styles.remoteTrackText}>
                   {currentDevice?.isBluetooth ? 'Connected via Bluetooth' : 'Listening on this device'}
                 </Text>
               </View>
-            </View>
-          </View>
+            </TouchableOpacity>
+          )}
 
           {/* Scanning */}
           {isScanning && (
@@ -303,6 +421,53 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
               ))}
             </>
           ) : null}
+
+          {/* Available Vibra Players (plain rows) */}
+          {isSignedIn && (
+            <View style={{ marginHorizontal: 16 }}>
+              {isRemoteConnecting && (
+                <View style={styles.scanningRow}>
+                  <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" />
+                  <Text style={styles.scanningText}>Searching for Vibra players...</Text>
+                </View>
+              )}
+              {!isRemoteConnecting && isRemoteConnected && remoteDevices.length === 0 && (
+                <Text style={styles.remoteEmptyText}>
+                  No active web players found on your account
+                </Text>
+              )}
+              {remoteError ? (
+                <Text style={styles.remoteErrorText}>{remoteError}</Text>
+              ) : null}
+              {remoteDevices
+                .filter((rp) => rp.deviceId !== selectedDeviceId)
+                .map((rp) => (
+                  <TouchableOpacity
+                    key={rp.deviceId}
+                    style={[styles.remoteRow, { paddingVertical: 12 }]}
+                    onPress={() => {
+                      selectRemoteDevice(rp.deviceId, userId);
+                      handleCloseModal();
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Monitor size={20} color="#fff" />
+                    <View style={{ flex: 1, marginLeft: 12 }}>
+                      <Text style={styles.remoteDeviceName} numberOfLines={1}>
+                        {rp.name}
+                      </Text>
+                      <Text style={styles.remoteTrackText} numberOfLines={1}>
+                        {rp.track
+                          ? `${rp.track.title} • ${rp.isPlaying ? 'Playing' : 'Paused'}`
+                          : rp.isPlaying
+                          ? 'Playing'
+                          : 'Paused'}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+            </View>
+          )}
         </BottomSheet>
       </>
     );
@@ -354,6 +519,63 @@ const styles = StyleSheet.create({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  remoteSectionTitle: {
+    color: 'rgba(255,255,255,0.6)',
+    fontSize: 12,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    marginBottom: 8,
+  },
+  remoteEmptyText: {
+    color: 'rgba(255,255,255,0.45)',
+    fontSize: 13,
+    paddingVertical: 8,
+  },
+  remoteErrorText: {
+    color: '#ff6b6b',
+    fontSize: 12,
+    marginBottom: 8,
+  },
+  remoteCard: {
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 8,
+  },
+  remoteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  remoteDeviceName: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  remoteTrackText: {
+    color: 'rgba(255,255,255,0.65)',
+    fontSize: 12,
+    marginTop: 2,
+  },
+  remoteControlsRow: {
+    marginTop: 10,
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  remotePlayPauseBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: ACCENT_COLOR,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  remotePlayPauseText: {
+    color: '#000',
+    fontSize: 13,
+    fontWeight: '700',
   },
   currentDeviceCard: {
     backgroundColor: 'rgba(255,255,255,0.08)',

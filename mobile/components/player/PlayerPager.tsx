@@ -1,5 +1,6 @@
 import { resolveAssetUrl } from '@/lib/url';
 import { usePlayerStore } from '@/stores/usePlayerStore';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
 import { Image } from 'expo-image';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -23,8 +24,21 @@ const PlayerPager = React.memo(({
   artworkStageStyle,
 }: PlayerPagerProps) => {
   // Atomic Store Subscriptions
-  const currentTrackId = usePlayerStore(s => s.currentTrack?.id);
-  const currentTrackArtwork = usePlayerStore(s => s.currentTrack?.artwork);
+  const localTrackId = usePlayerStore(s => s.currentTrack?.id);
+  const localTrackArtwork = usePlayerStore(s => s.currentTrack?.artwork);
+
+  const selectedDeviceId = useRemoteConnectStore(s => s.selectedDeviceId);
+  const remoteDevice = useRemoteConnectStore(s =>
+    s.devices.find(d => d.deviceId === s.selectedDeviceId)
+  );
+  const isRemote = Boolean(selectedDeviceId && remoteDevice);
+
+  const currentTrackId = isRemote
+    ? (remoteDevice!.track?.id || remoteDevice!.deviceId)
+    : localTrackId;
+  const currentTrackArtwork = isRemote
+    ? (remoteDevice!.track?.imageUrl || undefined)
+    : localTrackArtwork;
 
   const prevTrackId = usePlayerStore(s => s.currentIndex > 0 ? s.queue[s.currentIndex - 1]?.id : null);
   const prevTrackArtwork = usePlayerStore(s => s.currentIndex > 0 ? s.queue[s.currentIndex - 1]?.artwork : null);
@@ -34,8 +48,8 @@ const PlayerPager = React.memo(({
 
   // Stable structures
   const current = useMemo(() => ({ id: currentTrackId, artwork: currentTrackArtwork }), [currentTrackId, currentTrackArtwork]);
-  const prev = useMemo(() => prevTrackId ? { id: prevTrackId, artwork: prevTrackArtwork } : null, [prevTrackId, prevTrackArtwork]);
-  const next = useMemo(() => nextTrackId ? { id: nextTrackId, artwork: nextTrackArtwork } : null, [nextTrackId, nextTrackArtwork]);
+  const prev = useMemo(() => (!isRemote && prevTrackId ? { id: prevTrackId, artwork: prevTrackArtwork } : null), [isRemote, prevTrackId, prevTrackArtwork]);
+  const next = useMemo(() => (!isRemote && nextTrackId ? { id: nextTrackId, artwork: nextTrackArtwork } : null), [isRemote, nextTrackId, nextTrackArtwork]);
 
 
 

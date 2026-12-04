@@ -1,5 +1,6 @@
 // lib/socket.js
 import { Server } from "socket.io";
+import { initializeConnectSocket } from "./connectSocket.js";
 import { Message } from "../models/message.model.js";
 import PushSubscription from "../models/PushSubscription.js";
 import webpush from "../config/webpush.js";
@@ -527,4 +528,6 @@ export const initializeSocket = (server) => {
       }
     });
   });
+
+  initializeConnectSocket(io);
 };

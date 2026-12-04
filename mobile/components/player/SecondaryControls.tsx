@@ -1,4 +1,5 @@
 import { usePlayerUIStore } from '@/stores/usePlayerUIStore';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
 import { Share2 } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -19,6 +20,8 @@ const SecondaryControls = React.memo(({
 }: SecondaryControlsProps) => {
   // Store Subscriptions
   const setQueueVisible = usePlayerUIStore(s => s.setQueueVisible);
+  const selectedDeviceId = useRemoteConnectStore(s => s.selectedDeviceId);
+  const isRemote = Boolean(selectedDeviceId);
 
   return (
     <Animated.View style={[styles.subActions, { marginTop: isTinyScreen ? 2 : 10, marginBottom: isTinyScreen ? 8 : 14 }, secondaryControlsStageStyle]}>
@@ -30,9 +33,13 @@ const SecondaryControls = React.memo(({
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.subActionButton}
+          style={[styles.subActionButton, isRemote && { opacity: 0.3 }]}
           activeOpacity={0.7}
-          onPress={() => setQueueVisible(true)}
+          disabled={isRemote}
+          accessibilityState={{ disabled: isRemote }}
+          onPress={() => {
+            if (!isRemote) setQueueVisible(true);
+          }}
         >
           <QueueIcon size={21} color="rgba(218, 214, 214, 1)" />
         </TouchableOpacity>
