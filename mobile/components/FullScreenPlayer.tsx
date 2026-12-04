@@ -282,9 +282,9 @@ export default function FullScreenPlayer({
     return SCREEN_WIDTH * 0.85;
   }, [SCREEN_WIDTH, SCREEN_HEIGHT]);
 
-  const artworkTopSpacing = isTinyScreen ? 10 : (isSmallScreen ? SCREEN_HEIGHT * 0.02 : (isMediumScreen ? SCREEN_HEIGHT * 0.04 : SCREEN_HEIGHT * 0.06));
-  const artworkBottomSpacing = isTinyScreen ? 15 : (isSmallScreen ? SCREEN_HEIGHT * 0.03 : (isMediumScreen ? SCREEN_HEIGHT * 0.04 : SCREEN_HEIGHT * 0.05));
-  const sectionSpacing = isTinyScreen ? 12 : (isSmallScreen ? 18 : 24);
+  const artworkTopSpacing = isTinyScreen ? 10 : (isSmallScreen ? SCREEN_HEIGHT * 0.02 : (isMediumScreen ? SCREEN_HEIGHT * 0.03 : SCREEN_HEIGHT * 0.04));
+  const artworkBottomSpacing = isTinyScreen ? 15 : (isSmallScreen ? SCREEN_HEIGHT * 0.03 : (isMediumScreen ? SCREEN_HEIGHT * 0.045 : SCREEN_HEIGHT * 0.055));
+  const sectionSpacing = isTinyScreen ? 8 : (isSmallScreen ? 10 : 12);
 
   const [primaryContentHeight, setPrimaryContentHeight] = useState(0);
   const [showDelayedContent, setShowDelayedContent] = useState(false);

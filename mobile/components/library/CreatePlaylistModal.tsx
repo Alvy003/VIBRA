@@ -1,5 +1,6 @@
 import Colors from '@/constants/Colors';
-import { BlurView } from 'expo-blur';
+import { usePlaylistStore } from '@/stores/usePlaylistStore';
+import { useToastStore } from '@/stores/useToastStore';
 import * as Haptics from 'expo-haptics';
 import React, { useState } from 'react';
 import {
@@ -25,9 +26,28 @@ export const CreatePlaylistModal = ({ visible, onClose, onCreate }: CreatePlayli
     const [name, setName] = useState('');
 
     const handleCreate = () => {
-        if (!name.trim()) return;
+        const trimmed = name.trim();
+        if (!trimmed) return;
+
+        const existing = usePlaylistStore.getState().playlists || [];
+        const isDuplicate = existing.some(
+            (p: any) => (p.name || p.title || '').trim().toLowerCase() === trimmed.toLowerCase()
+        );
+        if (isDuplicate) {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+            useToastStore.getState().showToast({
+                message: 'A playlist with this name already exists',
+            });
+            setName('');
+            onClose();
+            return;
+        }
+
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        onCreate(name.trim());
+        onCreate(trimmed);
+        useToastStore.getState().showToast({
+            message: 'Playlist created',
+        });
         setName('');
         onClose();
     };
@@ -46,7 +66,6 @@ export const CreatePlaylistModal = ({ visible, onClose, onCreate }: CreatePlayli
         >
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View style={styles.overlay}>
-                    <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFill} />
 
                     <KeyboardAvoidingView
                         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -103,7 +122,7 @@ export const CreatePlaylistModal = ({ visible, onClose, onCreate }: CreatePlayli
 const styles = StyleSheet.create({
     overlay: {
         flex: 1,
-    backgroundColor: Colors.blackAlpha50,
+        backgroundColor: 'rgba(12, 12, 12, 0.88)',
         justifyContent: 'center',
         alignItems: 'center',
     },

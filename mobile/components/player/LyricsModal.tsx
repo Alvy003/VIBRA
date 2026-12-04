@@ -259,7 +259,7 @@ const LyricsModal = React.memo(() => {
 
     const isLoading = lyricsState.status === 'loading';
     const hasNoLyrics = lyricsState.status === 'not_found' || lyricsState.status === 'error';
-    const baseColor = trackColors.dominant || '#3a3a5c';
+    const baseColor = trackColors.dominant || '#181818';
     const backgroundColor = darkenColor(baseColor, 0.65);
 
     return (

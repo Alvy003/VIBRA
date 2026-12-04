@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getColors } from 'react-native-image-colors';
+import { normalizeToSpotifyHSL } from '@/stores/useColorStore';
+import { resolveAssetUrl } from '@/lib/url';
+import Colors from '@/constants/Colors';
 
 export interface DynamicColors {
   primary: string;
@@ -8,8 +11,8 @@ export interface DynamicColors {
 }
 
 const DEFAULT_COLORS: DynamicColors = {
-  primary: '#310a5b', // Dark Purple brand fallback
-  darkened: '#121212',
+  primary: Colors.background,
+  darkened: Colors.background,
   isDark: true,
 };
 
@@ -19,36 +22,45 @@ export function useDynamicColors(imageUrl?: string): DynamicColors {
   useEffect(() => {
     if (!imageUrl) return;
 
+    const resolvedUrl = resolveAssetUrl(imageUrl);
+    if (!resolvedUrl) return;
+
     const fetchColors = async () => {
       try {
-        const result = await getColors(imageUrl, {
-          fallback: '#310a5b',
+        const result = await getColors(resolvedUrl, {
+          fallback: Colors.background,
           cache: true,
-          key: imageUrl,
+          key: resolvedUrl,
         });
 
         switch (result.platform) {
-          case 'android':
+          case 'android': {
+            const raw = result.vibrant || result.darkVibrant || result.dominant || result.darkMuted || result.muted || DEFAULT_COLORS.primary;
             setColors({
-              primary: result.vibrant || result.dominant || DEFAULT_COLORS.primary,
+              primary: normalizeToSpotifyHSL(raw),
               darkened: '#121212',
               isDark: true,
             });
             break;
-          case 'ios':
+          }
+          case 'ios': {
+            const raw = result.background || DEFAULT_COLORS.primary;
             setColors({
-              primary: result.background || DEFAULT_COLORS.primary,
+              primary: normalizeToSpotifyHSL(raw),
               darkened: '#121212',
               isDark: true,
             });
             break;
-          case 'web':
+          }
+          case 'web': {
+            const raw = result.dominant || result.vibrant || DEFAULT_COLORS.primary;
             setColors({
-              primary: result.vibrant || result.dominant || DEFAULT_COLORS.primary,
+              primary: normalizeToSpotifyHSL(raw),
               darkened: '#121212',
               isDark: true,
             });
             break;
+          }
           default:
             setColors(DEFAULT_COLORS);
         }

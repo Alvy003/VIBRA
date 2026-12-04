@@ -223,7 +223,7 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
           >
             <DeviceIcon
               type={currentDevice?.type || 'local'}
-              size={compact ? 18 : 16}
+              size={compact ? 21 : 16}
               color={currentDevice?.type === 'local' || !currentDevice ? 'rgba(218, 214, 214, 1)' : ACCENT_COLOR}
             />
             {currentDevice?.type !== 'local' && currentDevice && (

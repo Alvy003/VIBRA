@@ -10,7 +10,8 @@ import { usePlaylistStore } from '@/stores/usePlaylistStore';
 import { useSavedItemsStore } from '@/stores/useSavedItemsStore';
 import { useUser } from '@clerk/clerk-expo';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useRouter, usePathname } from 'expo-router';
+import { useToastStore } from '@/stores/useToastStore';
 import {
     Disc,
     ListMusic,
@@ -39,6 +40,7 @@ interface CollectionOptionsProps {
 
 const CollectionOptions = React.forwardRef<CollectionOptionsRef, CollectionOptionsProps>(({ item: initialItem, type: initialType, trigger }, ref) => {
     const router = useRouter();
+    const pathname = usePathname();
     const { user } = useUser();
     const [visible, setVisible] = useState(false);
     const [activeItem, setActiveItem] = useState<any>(initialItem);
@@ -123,10 +125,16 @@ const CollectionOptions = React.forwardRef<CollectionOptionsRef, CollectionOptio
 
     const confirmDelete = async () => {
         setIsDeleteModalVisible(false);
+        setIsEditModalVisible(false);
         handleCloseModal();
         try {
             await deletePlaylist(externalId);
-            if (router.canGoBack()) router.back();
+            useToastStore.getState().showToast({
+                message: 'Playlist deleted',
+            });
+            if (pathname.includes('/playlist/') && router.canGoBack()) {
+                router.back();
+            }
         } catch (error) {
             // Error handled by store
         }

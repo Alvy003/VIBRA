@@ -37,8 +37,9 @@ const LyricsPreviewCard = React.memo(() => {
     const setLyricsModalVisible = usePlayerUIStore((s) => s.setLyricsModalVisible);
 
     const previewLines = useMemo(() => {
-        if (hasSyncedLyrics) {
-            const startIndex = activeIndex === -1 ? 0 : Math.max(0, activeIndex - 1);
+        if (hasSyncedLyrics && syncedLines.length > 0) {
+            const safeActiveIndex = activeIndex >= syncedLines.length ? -1 : activeIndex;
+            const startIndex = safeActiveIndex <= 0 ? 0 : Math.min(syncedLines.length - 1, safeActiveIndex - 1);
             const lines: LyricLine[] = [];
             for (let i = 0; i < PREVIEW_LINE_COUNT; i++) {
                 lines.push(syncedLines[startIndex + i] || { time: -1, text: '' });
@@ -53,7 +54,7 @@ const LyricsPreviewCard = React.memo(() => {
         return { lines: [], startIndex: 0 };
     }, [hasSyncedLyrics, hasPlainLyrics, activeIndex, syncedLines, lyricsState]);
 
-    const baseColor = trackColors.dominant || '#3a3a5c';
+    const baseColor = trackColors.dominant || '#181818';
     const cardBackground = getDarkenedColor(baseColor, 0.35);
 
     return (

@@ -21,12 +21,12 @@ const SecondaryControls = React.memo(({
   const setQueueVisible = usePlayerUIStore(s => s.setQueueVisible);
 
   return (
-    <Animated.View style={[styles.subActions, { marginTop: isTinyScreen ? 2 : 10, marginBottom: isTinyScreen ? 10 : 30 }, secondaryControlsStageStyle]}>
+    <Animated.View style={[styles.subActions, { marginTop: isTinyScreen ? 2 : 10, marginBottom: isTinyScreen ? 8 : 14 }, secondaryControlsStageStyle]}>
       <DeviceSelector compact />
 
       <View style={styles.subActionsRight}>
         <TouchableOpacity style={styles.subActionButton} activeOpacity={0.7} onPress={handleShare}>
-          <Share2 size={18} color="rgba(218, 214, 214, 1)" />
+          <Share2 size={21} color="rgba(218, 214, 214, 1)" />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -34,7 +34,7 @@ const SecondaryControls = React.memo(({
           activeOpacity={0.7}
           onPress={() => setQueueVisible(true)}
         >
-          <QueueIcon size={18} color="rgba(218, 214, 214, 1)" />
+          <QueueIcon size={21} color="rgba(218, 214, 214, 1)" />
         </TouchableOpacity>
       </View>
     </Animated.View>
