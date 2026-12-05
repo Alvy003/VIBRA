@@ -57,7 +57,8 @@ export const DeviceIcon = ({ type, size = 24, color = '#fff', strokeWidth = 2 }:
 }) => {
   switch (type) {
     case 'bluetooth':
-      return <Bluetooth size={size} color={color} strokeWidth={strokeWidth} />;
+    case 'headphones':
+      return <Headphones size={size} color={color} strokeWidth={strokeWidth} />;
     case 'speaker':
       return <Speaker size={size} color={color} strokeWidth={strokeWidth} />;
     case 'headphones':
@@ -390,26 +391,26 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
           })()}
 
           {/* Plain Alternative Rows */}
-          {selectedDeviceId && (
+                   {(selectedDeviceId || currentDevice?.isBluetooth) && (
             <TouchableOpacity
-              style={[styles.remoteRow, { marginHorizontal: 16, paddingVertical: 12 }]}
+              style={[styles.remoteRow, { marginHorizontal: 10, paddingVertical: 4 }]}
               activeOpacity={0.7}
               onPress={() => {
-                selectThisPhone(userId);
-                handleCloseModal();
+                if (selectedDeviceId) {
+                  selectThisPhone(userId);
+                  handleCloseModal();
+                } else {
+                  showAudioPicker();
+                }
               }}
             >
-              <DeviceIcon type={currentDevice?.type || 'local'} size={22} color="#a1a1aa" />
-              <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={styles.remoteDeviceName}>
-                  {currentDevice?.type === 'local' ? 'This Phone' : (currentDevice?.name || 'This Phone')}
-                </Text>
+              <View style={styles.currentDeviceIcon}>
+                <DeviceIcon type="local" size={22} color="#a1a1aa" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.remoteDeviceName}>This Phone</Text>
                 <Text style={styles.remoteTrackText}>
-                  {selectedDeviceId
-                    ? 'Switch to this device'
-                    : currentDevice?.isBluetooth
-                    ? 'Connected via Bluetooth'
-                    : 'Listening on this device'}
+                  {selectedDeviceId ? 'Switch to this device' : 'Play on phone speaker'}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -424,23 +425,24 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
           )}
 
           {/* Other Bluetooth Devices */}
-          {otherDevices.length > 0 ? (
+          {otherDevices.filter(d => !currentDevice || d.name !== currentDevice.name).length > 0 ? (
             <>
-              {/* <Text style={styles.sectionTitle}>Other devices</Text> */}
-              {otherDevices.map(device => (
-                <DeviceRow
-                  key={device.id}
-                  device={device}
-                  isActive={false}
-                  onPress={() => handleDeviceTap(device)}
-                />
-              ))}
+              {otherDevices
+                .filter(d => !currentDevice || d.name !== currentDevice.name)
+                .map(device => (
+                  <DeviceRow
+                    key={device.id}
+                    device={device}
+                    isActive={false}
+                    onPress={() => handleDeviceTap(device)}
+                  />
+                ))}
             </>
           ) : null}
 
           {/* Available Vibra Players (plain rows) */}
           {isSignedIn && (
-            <View style={{ marginHorizontal: 16 }}>
+            <View style={{ marginHorizontal: 10 }}>
               {isRemoteConnecting && (
                 <View style={styles.scanningRow}>
                   <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" />
@@ -460,15 +462,17 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
                 .map((rp) => (
                   <TouchableOpacity
                     key={rp.deviceId}
-                    style={[styles.remoteRow, { paddingVertical: 12 }]}
+                    style={[styles.remoteRow, { paddingVertical: 4 }]}
                     onPress={() => {
                       selectRemoteDevice(rp.deviceId, userId);
                       handleCloseModal();
                     }}
                     activeOpacity={0.7}
                   >
-                    <Monitor size={22} color="#a1a1aa" />
-                    <View style={{ flex: 1, marginLeft: 12 }}>
+                    <View style={styles.currentDeviceIcon}>
+                      <Monitor size={22} color="#a1a1aa" />
+                    </View>
+                    <View style={{ flex: 1 }}>
                       <Text style={styles.remoteDeviceName} numberOfLines={1}>
                         {rp.name}
                       </Text>
@@ -673,14 +677,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   deviceIconSmall: {
-    width: 40,
+    width: 52,
     height: 40,
     borderRadius: 20,
-    // backgroundColor: 'rgba(255,255,255,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 7,
-    marginLeft: 7,
   },
   deviceIconSmallActive: {
     backgroundColor: 'rgba(139, 92, 246, 0.15)',
