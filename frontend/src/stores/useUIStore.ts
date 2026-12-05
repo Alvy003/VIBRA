@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-type SidePanelView = "friends" | "queue";
+type SidePanelView = "friends" | "queue" | "connect";
 
 interface UIStore {
   // Side panel view (friends/queue)

@@ -186,19 +186,20 @@ const AnimatedProgressBarMemo = React.memo(AnimatedProgressBar);
 
 // ─── Color preloader: extracts colors for current, next, and previous ───────
 
-function usePreloadColors() {
+function usePreloadColors(activeTrack?: { id?: string; url?: string; artwork?: any } | null) {
   const currentTrack = usePlayerStore(s => s.currentTrack);
   const { extractColors, getTrackColors } = useColorStore();
   const queue = usePlayerStore((s) => s.queue);
   const currentIndex = usePlayerStore((s) => s.currentIndex);
+  const targetTrack = activeTrack ?? currentTrack;
 
   useEffect(() => {
-    if (!currentTrack) return;
-    const id = currentTrack.id ?? currentTrack.url ?? '';
-    if (id && currentTrack.artwork) {
-      extractColors(id, currentTrack.artwork as string);
+    if (!targetTrack) return;
+    const id = targetTrack.id ?? targetTrack.url ?? '';
+    if (id && targetTrack.artwork) {
+      extractColors(id, targetTrack.artwork as string);
     }
-  }, [currentTrack?.id, currentTrack?.url, currentTrack?.artwork]);
+  }, [targetTrack?.id, targetTrack?.url, targetTrack?.artwork]);
 
   useEffect(() => {
     if (!queue || queue.length === 0) return;
@@ -220,7 +221,7 @@ function usePreloadColors() {
     }
   }, [currentIndex, queue?.length]);
 
-  const id = currentTrack?.id ?? currentTrack?.url ?? '';
+  const id = targetTrack?.id ?? targetTrack?.url ?? '';
   return getTrackColors(id);
 }
 
@@ -255,7 +256,7 @@ export const BottomPlayer = React.memo(({ onExpand }: BottomPlayerProps) => {
 
   const [displayTrack, setDisplayTrack] = React.useState(effectiveTrack);
   const { getTrackColors } = useColorStore();
-  const trackColors = usePreloadColors();
+  const trackColors = usePreloadColors(effectiveTrack);
 
   const progressSV = useSharedValue(0);
   const durationSV = useSharedValue(0);
@@ -324,25 +325,29 @@ export const BottomPlayer = React.memo(({ onExpand }: BottomPlayerProps) => {
       artworkSlide.value = withSpring(0, SPRING_CONFIG);
       textFade.value = withTiming(1, { duration: 280 });
     }
-  }, [currentTrack?.id, currentTrack?.url]);
+  }, [effectiveTrack?.id, effectiveTrack?.url]);
 
   // Callbacks
-  const onSwipeLeft = useCallback(() => {
+  const onSwipeLeft = useCallback(async () => {
     const remote = useRemoteConnectStore.getState();
     if (remote.selectedDeviceId) {
-      remote.sendCommand('next');
+      await remote.sendCommand('next');
+      translateX.value = 0;
+      swipeContentOpacity.value = 1;
       return;
     }
     playNext();
-  }, [playNext]);
-  const onSwipeRight = useCallback(() => {
+  }, [playNext, translateX, swipeContentOpacity]);
+  const onSwipeRight = useCallback(async () => {
     const remote = useRemoteConnectStore.getState();
     if (remote.selectedDeviceId) {
-      remote.sendCommand('previous');
+      await remote.sendCommand('previous');
+      translateX.value = 0;
+      swipeContentOpacity.value = 1;
       return;
     }
     playPrevious();
-  }, [playPrevious]);
+  }, [playPrevious, translateX, swipeContentOpacity]);
   const onSwipeUp = useCallback(() => {
     const id = currentTrack?.id ?? currentTrack?.url ?? '';
     const colors = getTrackColors(id);

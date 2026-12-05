@@ -2,7 +2,8 @@
 import { useUIStore } from "@/stores/useUIStore";
 import FriendsActivity from "../components/FriendsActivity" 
 import { AnimatePresence, motion } from "framer-motion";
-import { PanelRightClose, Users, ListMusic, ChevronLeft } from "lucide-react";
+import { PanelRightClose, Users, ListMusic, ChevronLeft, Laptop } from "lucide-react";
+import ConnectPanel from "./ConnectPanel";
 import { cn } from "@/lib/utils";
 import { useState } from "react"; //useMemo
 import { useIsTouchDevice } from "@/hooks/useIsTouchDevice";
@@ -85,6 +86,8 @@ const RightSidebar = () => {
                   ) : (
                     sidePanelView === "queue" ? (
                       <ListMusic className="size-5 text-zinc-400" />
+                    ) : sidePanelView === "connect" ? (
+                      <Laptop className="size-5 text-zinc-400" />
                     ) : (
                       <Users className="size-5 text-zinc-400" />
                     )
@@ -96,7 +99,11 @@ const RightSidebar = () => {
               </TooltipContent>
             </Tooltip>
             <h2 className="font-bold text-sm text-zinc-300">
-              {sidePanelView === "queue" ? "Queue" : "Friend Activity"}
+              {sidePanelView === "queue"
+                ? "Queue"
+                : sidePanelView === "connect"
+                ? "Connect"
+                : "Friend Activity"}
             </h2>
           </div>
 
@@ -124,6 +131,17 @@ const RightSidebar = () => {
                 <Suspense fallback={null}>
                   <Queue />
                 </Suspense>
+              </motion.div>
+            ) : sidePanelView === "connect" ? (
+              <motion.div
+                key="connect"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.15 }}
+                className="absolute inset-0"
+              >
+                <ConnectPanel />
               </motion.div>
             ) : (
               <motion.div

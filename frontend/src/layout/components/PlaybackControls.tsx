@@ -1,5 +1,7 @@
 // src/layout/components/PlaybackControls.tsx
 import { usePlayerStore } from "@/stores/usePlayerStore";
+import { useWebConnectStore } from "@/stores/useWebConnectStore";
+import { WebConnectPicker } from "@/components/WebConnectPicker";
 import { useUIStore } from "@/stores/useUIStore";
 import { cn } from "@/lib/utils";
 import {
@@ -67,7 +69,7 @@ const ProgressSlider = ({
   trackColor = "bg-zinc-600",
   progressColor = "bg-white",
 }: ProgressSliderProps) => {
-  const percent = max > 0 ? (value / max) * 100 : 0;
+  const percent = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
 
   return (
     <div className={cn("relative group h-1 w-full", className)}>
@@ -299,6 +301,94 @@ export const PlaybackControls = () => {
     setSidePanelView
   } = useUIStore();
 
+  const {
+    devices: connectDevices,
+    selectedDeviceId: remoteDeviceId,
+    sendCommand: sendRemoteCommand,
+  } = useWebConnectStore();
+  const remoteDevice = remoteDeviceId
+    ? connectDevices.find((d) => d.deviceId === remoteDeviceId) || null
+    : null;
+  const effectiveIsPlaying = remoteDevice ? remoteDevice.isPlaying : isPlaying;
+  const displayTrack = remoteDevice?.track || currentSong;
+  const hasPlayableTrack = Boolean(remoteDevice ? remoteDevice.track : currentSong);
+  const [remotePosition, setRemotePosition] = useState(0);
+
+  useEffect(() => {
+    if (!remoteDevice) {
+      setRemotePosition(0);
+      return;
+    }
+    const compute = () => {
+      const base = remoteDevice.position || 0;
+      const dur = remoteDevice.duration || 0;
+      if (!remoteDevice.isPlaying) return dur > 0 ? Math.min(dur, base) : base;
+      const elapsed = Math.max(0, (Date.now() - (remoteDevice.updatedAt || Date.now())) / 1000);
+      const next = base + elapsed;
+      return dur > 0 ? Math.min(dur, next) : next;
+    };
+    setRemotePosition(compute());
+    if (!remoteDevice.isPlaying) return;
+    const id = setInterval(() => setRemotePosition(compute()), 500);
+    return () => clearInterval(id);
+  }, [
+    remoteDevice?.deviceId,
+    remoteDevice?.track?.id,
+    remoteDevice?.position,
+    remoteDevice?.duration,
+    remoteDevice?.isPlaying,
+    remoteDevice?.updatedAt,
+  ]);
+
+  const displayTime = remoteDevice ? remotePosition : currentTime;
+  const displayDuration = remoteDevice ? remoteDevice.duration || 0 : duration;
+
+  useEffect(() => {
+    if (!remoteDevice || typeof navigator === "undefined" || !("mediaSession" in navigator)) {
+      return;
+    }
+    const track = remoteDevice.track;
+    if (track && typeof MediaMetadata !== "undefined") {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title,
+        artist: track.artist,
+        album: remoteDevice.name,
+        artwork: track.imageUrl
+          ? [{ src: track.imageUrl, sizes: "512x512", type: "image/jpeg" }]
+          : [],
+      });
+    }
+    navigator.mediaSession.playbackState = remoteDevice.isPlaying ? "playing" : "paused";
+    navigator.mediaSession.setActionHandler("play", () => sendRemoteCommand("play"));
+    navigator.mediaSession.setActionHandler("pause", () => sendRemoteCommand("pause"));
+    navigator.mediaSession.setActionHandler("nexttrack", () => sendRemoteCommand("next"));
+    navigator.mediaSession.setActionHandler("previoustrack", () => sendRemoteCommand("previous"));
+  }, [remoteDevice, sendRemoteCommand]);
+
+  const handlePlayPause = () => {
+    if (remoteDevice) {
+      sendRemoteCommand(remoteDevice.isPlaying ? "pause" : "play");
+      return;
+    }
+    togglePlay();
+  };
+
+  const handlePrev = () => {
+    if (remoteDevice) {
+      sendRemoteCommand("previous");
+      return;
+    }
+    playPrevious();
+  };
+
+  const handleNext = () => {
+    if (remoteDevice) {
+      sendRemoteCommand("next");
+      return;
+    }
+    playNext();
+  };
+
   const [isMuted, setIsMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(false);
@@ -455,10 +545,17 @@ useEffect(() => {
 
   // Seek handler
   const handleSeek = useCallback((newTime: number) => {
+    if (remoteDevice) {
+      sendRemoteCommand("seek", {
+        position: newTime,
+        expectedTrackId: remoteDevice.track?.id,
+      });
+      return;
+    }
     setCurrentTime(newTime);
     const audio = document.querySelector("audio") as HTMLAudioElement | null;
     if (audio) audio.currentTime = newTime;
-  }, [setCurrentTime]);
+  }, [remoteDevice, sendRemoteCommand, setCurrentTime]);
 
   // Volume handler
   const handleVolumeChange = useCallback((newVolume: number) => {
@@ -488,11 +585,11 @@ useEffect(() => {
         className="flex items-center gap-4 min-w-[180px] w-[30%]"
         onContextMenu={handleContextMenu}
       >
-        {currentSong ? (
+        {displayTrack ? (
           <>
             <img
-              src={currentSong.imageUrl}
-              alt={currentSong.title}
+              src={displayTrack.imageUrl || undefined}
+              alt={displayTrack.title}
               className="w-14 h-14 object-cover rounded-md cursor-pointer hover:opacity-80 transition-opacity"
               onClick={openFullscreen}
             />
@@ -502,12 +599,23 @@ useEffect(() => {
                   className="font-medium truncate hover:underline cursor-pointer"
                   onClick={openFullscreen}
                 >
-                  {currentSong.title}
+                  {displayTrack.title}
                 </span>
-                <LikeButton song={currentSong} />
+                <LikeButton
+                  song={
+                    remoteDevice && remoteDevice.track
+                      ? ({
+                          _id: remoteDevice.track.id,
+                          title: remoteDevice.track.title,
+                          artist: remoteDevice.track.artist,
+                          imageUrl: remoteDevice.track.imageUrl || "",
+                        } as any)
+                      : currentSong!
+                  }
+                />
               </div>
               <span className="text-sm text-zinc-400 truncate hover:underline cursor-pointer block">
-                {currentSong.artist}
+                {displayTrack.artist}
               </span>
             </div>
           </>
@@ -529,26 +637,28 @@ useEffect(() => {
           <button
             className={cn(
               "p-1.5 rounded-full transition-colors relative",
-              isShuffle
+              remoteDevice
+                ? "text-zinc-600 opacity-40 cursor-not-allowed"
+                : isShuffle
                 ? "text-violet-400 hover:text-violet-300"
                 : "text-zinc-400 hover:text-white",
-              !currentSong && "opacity-40 cursor-not-allowed"
+              !currentSong && !remoteDevice && "opacity-40 cursor-not-allowed"
             )}
             onClick={toggleShuffle}
-            disabled={!currentSong}
+            disabled={!currentSong || Boolean(remoteDevice)}
           >
             <Shuffle className="h-4 w-4" />
-            {isShuffle && (
+            {!remoteDevice && isShuffle && (
               <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-violet-400 rounded-full" />
             )}
           </button>
 
           <button
-            onClick={playPrevious}
-            disabled={!currentSong}
+            onClick={handlePrev}
+            disabled={!hasPlayableTrack}
             className={cn(
               "p-1.5 text-zinc-400 hover:text-white transition-colors",
-              !currentSong && "opacity-40 cursor-not-allowed"
+              !hasPlayableTrack && "opacity-40 cursor-not-allowed"
             )}
           >
             <SkipBack className="h-4 w-4" fill="currentColor" />
@@ -557,14 +667,14 @@ useEffect(() => {
           <button
             className={cn(
               "h-9 w-9 rounded-full flex items-center justify-center transition-all",
-              currentSong
+              hasPlayableTrack
                 ? "bg-white hover:bg-white/90 text-black"
                 : "bg-zinc-700 text-zinc-500 cursor-not-allowed"
             )}
-            onClick={togglePlay}
-            disabled={!currentSong}
+            onClick={handlePlayPause}
+            disabled={!hasPlayableTrack}
           >
-            {isPlaying ? (
+            {effectiveIsPlaying ? (
               <Pause className="h-4 w-4" fill="currentColor" />
             ) : (
               <Play className="h-4 w-4 ml-0.5" fill="currentColor" />
@@ -572,11 +682,11 @@ useEffect(() => {
           </button>
 
           <button
-            onClick={playNext}
-            disabled={!currentSong}
+            onClick={handleNext}
+            disabled={!hasPlayableTrack}
             className={cn(
               "p-1.5 text-zinc-400 hover:text-white transition-colors",
-              !currentSong && "opacity-40 cursor-not-allowed"
+              !hasPlayableTrack && "opacity-40 cursor-not-allowed"
             )}
           >
             <SkipForward className="h-4 w-4" fill="currentColor" />
@@ -585,16 +695,18 @@ useEffect(() => {
           <button
             className={cn(
               "p-1.5 rounded-full transition-colors relative",
-              isRepeat
-                ? "text-violet-400 hover:text-violet-300"
-                : "text-zinc-400 hover:text-white",
-              !currentSong && "opacity-40 cursor-not-allowed"
+              remoteDevice
+                ? "text-zinc-600 opacity-40 cursor-not-allowed"
+              : isRepeat
+                  ? "text-violet-400 hover:text-violet-300"
+                  : "text-zinc-400 hover:text-white",
+                !currentSong && !remoteDevice && "opacity-40 cursor-not-allowed"
             )}
             onClick={toggleRepeat}
-            disabled={!currentSong}
+            disabled={!currentSong || Boolean(remoteDevice)}
           >
             <Repeat className="h-4 w-4" />
-            {isRepeat && (
+            {!remoteDevice && isRepeat && (
               <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-violet-400 rounded-full" />
             )}
           </button>
@@ -603,21 +715,21 @@ useEffect(() => {
         {/* Progress Bar - Custom Slider */}
         <div className="flex items-center gap-2 w-full">
           <span className="text-xs text-zinc-400 w-10 text-right tabular-nums">
-            {formatTime(currentTime)}
+            {formatTime(displayTime)}
           </span>
           
           <ProgressSlider
-            value={currentTime}
-            max={duration || 100}
+            value={displayTime}
+            max={displayDuration || 100}
             onChange={handleSeek}
-            disabled={!currentSong}
+            disabled={!hasPlayableTrack}
             className="flex-1"
             trackColor="bg-zinc-700"
             progressColor="bg-white/95"
           />
           
           <span className="text-xs text-zinc-400 w-10 tabular-nums">
-            {formatTime(duration)}
+            {formatTime(displayDuration)}
           </span>
         </div>
       </div>
@@ -658,21 +770,27 @@ useEffect(() => {
               toggleSidePanelView();
             }
           }}
+          disabled={Boolean(remoteDevice)}
           className={cn(
             "p-2 rounded-lg transition-colors relative",
-            sidePanelView === "queue" && !isRightSidebarCollapsed
+            remoteDevice
+              ? "text-zinc-600 opacity-40 cursor-not-allowed"
+              : sidePanelView === "queue" && !isRightSidebarCollapsed
               ? "text-violet-400 hover:text-violet-300"
               : "text-zinc-400 hover:text-white"
           )}
         >
           <ListMusic className="h-4 w-4" />
-          {sidePanelView === "queue" && !isRightSidebarCollapsed && <ActiveDot />}
+          {!remoteDevice && sidePanelView === "queue" && !isRightSidebarCollapsed && <ActiveDot />}
         </button>
 
+        {/* Connect Device Picker */}
+        <WebConnectPicker />
+
         {/* Sleep Timer */}
-        <div className="relative">
+        <div className={cn("relative", remoteDevice && "opacity-40 pointer-events-none")}>
           <SleepTimer />
-          {sleepTimerActive && <ActiveDot />}
+          {!remoteDevice && sleepTimerActive && <ActiveDot />}
         </div>
 
         {/* Volume Controls */}
@@ -725,8 +843,8 @@ useEffect(() => {
             <div className="absolute inset-0">
   <AnimatePresence mode="wait">
     <motion.img
-      key={currentSong._id}
-      src={currentSong.imageUrl}
+      key={(displayTrack as any)?._id || (displayTrack as any)?.id || "remote"}
+      src={displayTrack?.imageUrl || undefined}
       alt=""
       className="w-full h-full object-cover"
       initial={{ scale: 1.05, opacity: 0 }}
@@ -769,9 +887,12 @@ useEffect(() => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setShowQueue(!showQueue)}
+                    disabled={Boolean(remoteDevice)}
                     className={cn(
                       "flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-full text-sm font-medium transition-all",
-                      showQueue 
+                      remoteDevice
+                        ? "bg-white/5 text-white/30 cursor-not-allowed"
+                        : showQueue 
                         ? "bg-white text-black" 
                         : "bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
                     )}
@@ -816,8 +937,8 @@ useEffect(() => {
                     >
                       <div className="w-full h-full rounded-xl overflow-hidden shadow-[0_10px_60px_rgba(0,0,0,0.55)]">
                         <img
-                          src={currentSong.imageUrl}
-                          alt={currentSong.title}
+                          src={displayTrack?.imageUrl || undefined}
+                          alt={displayTrack?.title || ""}
                           className="w-full h-full object-cover"
                         />
                       </div>
@@ -845,7 +966,7 @@ useEffect(() => {
                               : "text-xl sm:text-xl md:text-xl lg:text-2xl"
                           )}
                         >
-                          {currentSong.title}
+                          {displayTrack?.title}
                         </motion.h1>
                         <motion.p 
                           layout="position"
@@ -856,7 +977,7 @@ useEffect(() => {
                               : "text-sm sm:text-base md:text-base"
                           )}
                         >
-                          {currentSong.artist}
+                          {displayTrack?.artist}
                         </motion.p>
                       </div>
 
@@ -866,16 +987,16 @@ useEffect(() => {
                         showQueue ? "max-w-sm xl:max-w-md mx-auto xl:mx-0" : "max-w-md lg:max-w-lg mx-auto lg:mx-0"
                       )}>
                         <ProgressSlider
-                          value={currentTime}
-                          max={duration || 100}
+                          value={displayTime}
+                          max={displayDuration || 100}
                           onChange={handleSeek}
                           className="h-1.5"
                           trackColor="bg-white/25"
                           progressColor="bg-white/95"
                         />
                         <div className="flex justify-between text-xs text-white/40 tabular-nums">
-                          <span>{formatTime(currentTime)}</span>
-                          <span>{formatTime(duration)}</span>
+                          <span>{formatTime(displayTime)}</span>
+                          <span>{formatTime(displayDuration)}</span>
                         </div>
                       </div>
 
@@ -886,9 +1007,12 @@ useEffect(() => {
                       )}>
                         <button
                           onClick={toggleShuffle}
+                          disabled={Boolean(remoteDevice)}
                           className={cn(
                             "p-2 rounded-full transition-all relative",
-                            isShuffle 
+                            remoteDevice
+                              ? "text-white/25 cursor-not-allowed"
+                              : isShuffle 
                               ? "text-violet-400" 
                               : "text-white/70 hover:text-white"
                           )}
@@ -897,7 +1021,8 @@ useEffect(() => {
                         </button>
 
                         <button
-                          onClick={playPrevious}
+                          onClick={handlePrev}
+                          disabled={!hasPlayableTrack}
                           className="p-2 text-white/70 hover:text-white transition-colors"
                         >
                           <SkipBack className="w-6 h-6" fill="currentColor" />
@@ -906,7 +1031,8 @@ useEffect(() => {
                         <motion.button
                           whileHover={{ scale: 1 }}
                           whileTap={{ scale: 0.95 }}
-                          onClick={togglePlay}
+                          onClick={handlePlayPause}
+                          disabled={!hasPlayableTrack}
                           className={cn(
                             "rounded-full bg-white text-black flex items-center justify-center shadow-xl",
                             showQueue 
@@ -914,7 +1040,7 @@ useEffect(() => {
                               : "w-14 h-14 lg:w-16 lg:h-16"
                           )}
                         >
-                          {isPlaying ? (
+                          {effectiveIsPlaying ? (
                             <Pause className="w-6 h-6" fill="currentColor" />
                           ) : (
                             <Play className="w-6 h-6 ml-0.5" fill="currentColor" />
@@ -922,7 +1048,8 @@ useEffect(() => {
                         </motion.button>
 
                         <button
-                          onClick={playNext}
+                          onClick={handleNext}
+                          disabled={!hasPlayableTrack}
                           className="p-2 text-white/70 hover:text-white transition-colors"
                         >
                           <SkipForward className="w-6 h-6" fill="currentColor" />
@@ -930,9 +1057,12 @@ useEffect(() => {
 
                         <button
                           onClick={toggleRepeat}
+                          disabled={Boolean(remoteDevice)}
                           className={cn(
                             "p-2 rounded-full transition-all relative",
-                            isRepeat 
+                            remoteDevice
+                              ? "text-white/25 cursor-not-allowed"
+                              : isRepeat 
                               ? "text-violet-400" 
                               : "text-white/70 hover:text-white"
                           )}
@@ -1031,7 +1161,16 @@ useEffect(() => {
                 <SongOptionsMenu
                   isOpen={showSongOptions}
                   onClose={() => setShowSongOptions(false)}
-                  song={currentSong}
+                  song={
+                    remoteDevice && remoteDevice.track
+                      ? ({
+                          _id: remoteDevice.track.id,
+                          title: remoteDevice.track.title,
+                          artist: remoteDevice.track.artist,
+                          imageUrl: remoteDevice.track.imageUrl || "",
+                        } as any)
+                      : currentSong
+                  }
                   position={optionsPosition}
                   onToggleFullscreen={toggleBrowserFullscreen}
                   isFullscreen={isBrowserFullscreen}
@@ -1066,7 +1205,16 @@ useEffect(() => {
             onClick={(e) => e.stopPropagation()}
           >
             <PlaybackControlsSongOptions
-              song={currentSong}
+              song={
+                remoteDevice && remoteDevice.track
+                  ? ({
+                      _id: remoteDevice.track.id,
+                      title: remoteDevice.track.title,
+                      artist: remoteDevice.track.artist,
+                      imageUrl: remoteDevice.track.imageUrl || "",
+                    } as any)
+                  : currentSong
+              }
               onClose={() => {
                 setSongOptionsOpen(false);
                 setContextMenuPos(null);

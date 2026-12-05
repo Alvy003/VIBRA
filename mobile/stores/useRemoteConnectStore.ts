@@ -26,6 +26,7 @@ export interface RemotePlayerDevice {
 export type RemoteAction = "play" | "pause" | "next" | "previous" | "seek";
 
 interface RemoteConnectState {
+  selfDeviceId: string | null;
   isConnected: boolean;
   isConnecting: boolean;
   isSheetOpen: boolean;
@@ -65,6 +66,7 @@ export const getEffectiveConnectUrl = (): string => {
 let socketInstance: Socket | null = null;
 
 export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
+  selfDeviceId: null,
   isConnected: false,
   isConnecting: false,
   isSheetOpen: false,
@@ -163,6 +165,35 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
             return reply({ ok: true, commandId, isPlaying: usePlayerStore.getState().isPlaying });
           } catch {
             return reply({ ok: false, commandId, error: "PAUSE_FAILED", message: "Failed to pause playback" });
+          }
+        }
+        if (action === "next") {
+          try {
+            await player.playNext();
+            return reply({ ok: true, commandId, isPlaying: usePlayerStore.getState().isPlaying });
+          } catch {
+            return reply({ ok: false, commandId, error: "SKIP_FAILED", message: "Failed to skip next" });
+          }
+        }
+        if (action === "previous") {
+          try {
+            await player.playPrevious();
+            return reply({ ok: true, commandId, isPlaying: usePlayerStore.getState().isPlaying });
+          } catch {
+            return reply({ ok: false, commandId, error: "SKIP_FAILED", message: "Failed to skip previous" });
+          }
+        }
+        if (action === "seek") {
+          const pos = (payload as any)?.position;
+          if (typeof pos !== "number" || !Number.isFinite(pos)) {
+            return reply({ ok: false, commandId, error: "SEEK_UNAVAILABLE" });
+          }
+          try {
+            await TrackPlayer.seekTo(Math.max(0, pos));
+            await emitMobileReceiverState(socket);
+            return reply({ ok: true, commandId });
+          } catch {
+            return reply({ ok: false, commandId, error: "SEEK_FAILED" });
           }
         }
         return reply({ ok: false, commandId, error: "UNSUPPORTED_ACTION" });
@@ -310,6 +341,7 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
 
   runForegroundDiscovery: async (userId, getToken, isLocalPlaying) => {
     if (!userId) return;
+    const selfId = await getOrCreateMobileDeviceId();
     await get().connect(getToken, userId);
 
     // Wait briefly for initial connect:devices
@@ -330,11 +362,11 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
 
     if (pref === "this_phone") {
       set({ selectedDeviceId: null });
-      if (!isSheetOpen) get().disconnect(true);
+      if (!isSheetOpen && !usePlayerStore.getState().currentTrack) get().disconnect(true);
       return;
     }
 
-    if (pref && devices.some((d) => d.deviceId === pref)) {
+    if (pref && pref !== selfId && devices.some((d) => d.deviceId === pref)) {
       const localPlayer = usePlayerStore.getState();
       if (localPlayer.isPlaying) {
         localPlayer.pauseTrack().catch(() => {});
@@ -344,13 +376,13 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
     }
 
     // No explicit preference: auto-select only one unambiguous playing browser if phone is idle
-    const playingBrowsers = devices.filter((d) => d.isPlaying);
+    const playingBrowsers = devices.filter((d) => d.isPlaying && d.deviceId !== selfId);
     if (!isLocalPlaying && playingBrowsers.length === 1) {
       set({ selectedDeviceId: playingBrowsers[0].deviceId });
       return;
     }
 
-    if (!isSheetOpen) {
+    if (!isSheetOpen && !usePlayerStore.getState().currentTrack) {
       get().disconnect(true);
     }
   },
@@ -500,3 +532,104 @@ if (Platform.OS === "android" && NativeModules.RemoteConnectMedia) {
     }
   );
 }
+
+const MOBILE_DEVICE_ID_KEY = "vibra_connect_mobile_device_id";
+let cachedMobileDeviceId: string | null = null;
+const seenReceiverCommands = new Set<string>();
+
+async function getOrCreateMobileDeviceId(): Promise<string> {
+  if (cachedMobileDeviceId) {
+    if (useRemoteConnectStore.getState().selfDeviceId !== cachedMobileDeviceId) {
+      useRemoteConnectStore.setState({ selfDeviceId: cachedMobileDeviceId });
+    }
+    return cachedMobileDeviceId;
+  }
+  try {
+    const existing = await AsyncStorage.getItem(MOBILE_DEVICE_ID_KEY);
+    if (existing) {
+      cachedMobileDeviceId = existing;
+      useRemoteConnectStore.setState({ selfDeviceId: existing });
+      return existing;
+    }
+  } catch {}
+  const generated = `mobile_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  cachedMobileDeviceId = generated;
+  useRemoteConnectStore.setState({ selfDeviceId: generated });
+  AsyncStorage.setItem(MOBILE_DEVICE_ID_KEY, generated).catch(() => {});
+  return generated;
+}
+
+function serializeMobileTrack(track: any) {
+  if (!track) return null;
+  return {
+    id: track.id || track._id || "",
+    title: track.title || "Unknown Track",
+    artist: track.artist || "Unknown Artist",
+    imageUrl: track.artwork || track.imageUrl || null,
+  };
+}
+
+async function registerMobileReceiver(socket: Socket) {
+  const player = usePlayerStore.getState();
+  if (!player.currentTrack || !socket.connected) return;
+  const deviceId = await getOrCreateMobileDeviceId();
+  let position = 0;
+  let duration = player.currentTrack.duration || 0;
+  try {
+    const prog = await TrackPlayer.getProgress();
+    if (Number.isFinite(prog.position)) position = prog.position;
+    if (Number.isFinite(prog.duration) && prog.duration > 0) duration = prog.duration;
+  } catch {}
+  socket.emit("connect:register", {
+    deviceId,
+    name: "Android Phone",
+    type: "mobile",
+    isPlaying: player.isPlaying,
+    track: serializeMobileTrack(player.currentTrack),
+    position,
+    duration,
+  });
+}
+
+async function emitMobileReceiverState(socket: Socket) {
+  const player = usePlayerStore.getState();
+  if (!socket.connected) return;
+  if (!player.currentTrack) {
+    socket.emit("connect:unregister");
+    return;
+  }
+  const deviceId = await getOrCreateMobileDeviceId();
+  let position = 0;
+  let duration = player.currentTrack.duration || 0;
+  try {
+    const prog = await TrackPlayer.getProgress();
+    if (Number.isFinite(prog.position)) position = prog.position;
+    if (Number.isFinite(prog.duration) && prog.duration > 0) duration = prog.duration;
+  } catch {}
+  socket.emit("connect:state", {
+    deviceId,
+    isPlaying: player.isPlaying,
+    track: serializeMobileTrack(player.currentTrack),
+    position,
+    duration,
+  });
+}
+
+let lastTrackId: string | null = usePlayerStore.getState().currentTrack?.id || null;
+let lastIsPlaying: boolean = usePlayerStore.getState().isPlaying;
+
+usePlayerStore.subscribe((state) => {
+  const nextTrackId = state.currentTrack?.id || null;
+  const nextIsPlaying = state.isPlaying;
+  if (nextTrackId === lastTrackId && nextIsPlaying === lastIsPlaying) return;
+  lastTrackId = nextTrackId;
+  lastIsPlaying = nextIsPlaying;
+
+  const remote = useRemoteConnectStore.getState();
+  if (remote.selectedDeviceId || !socketInstance?.connected) return;
+  if (!state.currentTrack) {
+    socketInstance.emit("connect:unregister");
+  } else {
+    emitMobileReceiverState(socketInstance);
+  }
+});

@@ -631,18 +631,37 @@ export default function FullScreenPlayer({
     return gesture;
   }, [animateClose, SCREEN_HEIGHT, isScrollReady]);
 
+  const triggerRemoteNext = useCallback(async () => {
+    const remote = useRemoteConnectStore.getState();
+    if (remote.selectedDeviceId) {
+      await remote.sendCommand('next');
+      artworkTranslateX.value = 0;
+    } else {
+      usePlayerStore.getState().playNext();
+    }
+  }, [artworkTranslateX]);
+
+  const triggerRemotePrev = useCallback(async () => {
+    const remote = useRemoteConnectStore.getState();
+    if (remote.selectedDeviceId) {
+      await remote.sendCommand('previous');
+      artworkTranslateX.value = 0;
+    } else {
+      usePlayerStore.getState().playPrevious();
+    }
+  }, [artworkTranslateX]);
+
   const handleSwipeEnd = useCallback((translationX: number, velocityX: number) => {
     const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.25;
     const state = usePlayerStore.getState();
-    const hasNext = state.currentIndex < state.queue.length - 1;
-    const hasPrev = state.currentIndex > 0;
+    const isRemote = Boolean(useRemoteConnectStore.getState().selectedDeviceId);
+    const hasNext = isRemote || state.currentIndex < state.queue.length - 1;
+    const hasPrev = isRemote || state.currentIndex > 0;
     if (translationX < -SWIPE_THRESHOLD || velocityX < -500) {
       if (hasNext) {
         artworkTranslateX.value = withTiming(-SCREEN_WIDTH, { duration: 250 }, (f) => {
           if (f) {
-            const remote = useRemoteConnectStore.getState();
-            if (remote.selectedDeviceId) runOnJS(remote.sendCommand)('next');
-            else runOnJS(state.playNext)();
+            runOnJS(triggerRemoteNext)();
           }
         });
       } else {
@@ -652,9 +671,7 @@ export default function FullScreenPlayer({
       if (hasPrev) {
         artworkTranslateX.value = withTiming(SCREEN_WIDTH, { duration: 250 }, (f) => {
           if (f) {
-            const remote = useRemoteConnectStore.getState();
-            if (remote.selectedDeviceId) runOnJS(remote.sendCommand)('previous');
-            else runOnJS(state.playPrevious)();
+            runOnJS(triggerRemotePrev)();
           }
         });
       } else {
@@ -663,7 +680,7 @@ export default function FullScreenPlayer({
     } else {
       artworkTranslateX.value = withSpring(0);
     }
-  }, [SCREEN_WIDTH, artworkTranslateX]);
+  }, [SCREEN_WIDTH, artworkTranslateX, triggerRemoteNext, triggerRemotePrev]);
 
   const artworkGesture = useMemo(() => {
     return Gesture.Pan()

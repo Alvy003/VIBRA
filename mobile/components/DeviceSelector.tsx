@@ -158,6 +158,7 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
       isConnecting: isRemoteConnecting,
       devices: remoteDevices,
       selectedDeviceId,
+      selfDeviceId,
       lastError: remoteError,
       setSheetOpen,
       connect: connectRemote,
@@ -171,7 +172,7 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
       setSheetOpen(isOpen);
       if (isOpen && isSignedIn) {
         connectRemote(() => getTokenRef.current({ template: 'api' }), userId);
-      } else if (!isOpen && !selectedDeviceId) {
+      } else if (!isOpen && !selectedDeviceId && !usePlayerStore.getState().currentTrack) {
         disconnectRemote(true);
       }
     }, [isOpen, isSignedIn, userId, selectedDeviceId, setSheetOpen, connectRemote, disconnectRemote]);
@@ -192,8 +193,8 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
       const sub = AppState.addEventListener('change', (nextState) => {
         const remoteState = useRemoteConnectStore.getState();
         if (nextState !== 'active') {
-          // End temporary discovery on background, but keep an explicitly selected remote session alive.
-          if (!remoteState.selectedDeviceId) {
+          // End temporary discovery on background, but keep an active controller or receiver session alive.
+          if (!remoteState.selectedDeviceId && !usePlayerStore.getState().currentTrack) {
             disconnectRemote(true);
           }
         } else if (isSignedIn && userId) {
@@ -398,13 +399,17 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
                 handleCloseModal();
               }}
             >
-              <DeviceIcon type={currentDevice?.type || 'local'} size={20} color="#fff" />
+              <DeviceIcon type={currentDevice?.type || 'local'} size={22} color="#a1a1aa" />
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.remoteDeviceName}>
                   {currentDevice?.type === 'local' ? 'This Phone' : (currentDevice?.name || 'This Phone')}
                 </Text>
                 <Text style={styles.remoteTrackText}>
-                  {currentDevice?.isBluetooth ? 'Connected via Bluetooth' : 'Listening on this device'}
+                  {selectedDeviceId
+                    ? 'Switch to this device'
+                    : currentDevice?.isBluetooth
+                    ? 'Connected via Bluetooth'
+                    : 'Listening on this device'}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -451,7 +456,7 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
                 <Text style={styles.remoteErrorText}>{remoteError}</Text>
               ) : null}
               {remoteDevices
-                .filter((rp) => rp.deviceId !== selectedDeviceId)
+                .filter((rp) => rp.deviceId !== selectedDeviceId && rp.deviceId !== selfDeviceId)
                 .map((rp) => (
                   <TouchableOpacity
                     key={rp.deviceId}
@@ -462,7 +467,7 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
                     }}
                     activeOpacity={0.7}
                   >
-                    <Monitor size={20} color="#fff" />
+                    <Monitor size={22} color="#a1a1aa" />
                     <View style={{ flex: 1, marginLeft: 12 }}>
                       <Text style={styles.remoteDeviceName} numberOfLines={1}>
                         {rp.name}

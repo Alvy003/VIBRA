@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import { io, Socket } from "socket.io-client";
 import { usePlayerStore } from "@/stores/usePlayerStore";
+import { setWebConnectSocket, useWebConnectStore } from "@/stores/useWebConnectStore";
 
 const CONNECT_BASE_URL =
   import.meta.env.MODE === "development" ? "http://localhost:5000" : "/";
@@ -76,14 +77,14 @@ export function useWebConnectBridge(
         socketRef.current.disconnect();
         socketRef.current = null;
       }
+      useWebConnectStore.getState().reset();
     }
   }, [isLoaded, isSignedIn]);
 
-  // Manage /connect socket lifecycle when signed in and playback has started
+  // Manage /connect socket lifecycle when signed in
   useEffect(() => {
-    console.log("[WebConnect] effect", { isLoaded, isSignedIn, hasSong: !!currentSong, isPlaying, hasStartedPlayback });
     if (!isLoaded || !isSignedIn) return;
-    if (!currentSong || !hasStartedPlayback) return;
+    useWebConnectStore.getState().setSelfDeviceId(deviceIdRef.current);
 
     if (socketRef.current) return;
 
@@ -111,14 +112,17 @@ export function useWebConnectBridge(
       });
 
       socketRef.current = socket;
+      setWebConnectSocket(socket);
 
       const registerNow = () => {
         const state = usePlayerStore.getState();
+        if (!state.currentSong || useWebConnectStore.getState().selectedDeviceId) return;
         const audio = audioRef.current;
         console.log("[WebConnect] registering tab", deviceIdRef.current);
         socket.emit("connect:register", {
           deviceId: deviceIdRef.current,
           name: getBrowserLabel(),
+          type: "web",
           isPlaying: audio ? !audio.paused : state.isPlaying,
           track: serializeTrack(state.currentSong),
           position: audio ? audio.currentTime || 0 : 0,
@@ -128,7 +132,21 @@ export function useWebConnectBridge(
 
       socket.on("connect", () => {
         console.log("[WebConnect] connected", socket.id);
+        useWebConnectStore.getState().setConnected(true);
+        socket.emit("connect:get_devices");
         registerNow();
+      });
+
+      socket.on("disconnect", () => {
+        useWebConnectStore.getState().setConnected(false);
+      });
+
+      socket.on("connect:devices", (devices) => {
+        useWebConnectStore.getState().setDevices(devices);
+      });
+
+      socket.on("connect:state_update", (update) => {
+        useWebConnectStore.getState().applyStateUpdate(update);
       });
 
       socket.on("connect_error", async (err) => {
