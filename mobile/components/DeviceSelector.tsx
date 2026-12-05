@@ -190,18 +190,29 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
 
     useEffect(() => {
       const sub = AppState.addEventListener('change', (nextState) => {
+        const remoteState = useRemoteConnectStore.getState();
         if (nextState !== 'active') {
-          disconnectRemote(true);
+          // End temporary discovery on background, but keep an explicitly selected remote session alive.
+          if (!remoteState.selectedDeviceId) {
+            disconnectRemote(true);
+          }
         } else if (isSignedIn && userId) {
-          runForegroundDiscovery(
-            userId,
-            () => getTokenRef.current({ template: 'api' }),
-            usePlayerStore.getState().isPlaying
-          );
+          if (remoteState.selectedDeviceId) {
+            // Preserve selected track UI & notification while ensuring the socket is connected.
+            if (!remoteState.isConnected && !remoteState.isConnecting) {
+              connectRemote(() => getTokenRef.current({ template: 'api' }), userId);
+            }
+          } else {
+            runForegroundDiscovery(
+              userId,
+              () => getTokenRef.current({ template: 'api' }),
+              usePlayerStore.getState().isPlaying
+            );
+          }
         }
       });
       return () => sub.remove();
-    }, [disconnectRemote, runForegroundDiscovery, isSignedIn, userId]);
+    }, [connectRemote, disconnectRemote, runForegroundDiscovery, isSignedIn, userId]);
 
     const {
       currentDevice,

@@ -1,4 +1,5 @@
 import TrackPlayer, { AppKilledPlaybackBehavior, Capability, Event } from 'react-native-track-player';
+import { useRemoteConnectStore } from '@/stores/useRemoteConnectStore';
 
 // Minimalistic PlaybackService to isolate event bridge issues
 export async function PlaybackService() {
@@ -46,37 +47,65 @@ export async function PlaybackService() {
 
     // @ts-ignore
     TrackPlayer.addEventListener('remote-play', async () => {
-        // console.warn('[PlaybackService] EVENT: remote-play');
+        const remote = useRemoteConnectStore.getState();
+        if (remote.selectedDeviceId) {
+            await remote.sendCommand('play');
+            return;
+        }
         await TrackPlayer.play();
     });
 
     // @ts-ignore
     TrackPlayer.addEventListener('remote-pause', async () => {
-        // console.warn('[PlaybackService] EVENT: remote-pause');
+        const remote = useRemoteConnectStore.getState();
+        if (remote.selectedDeviceId) {
+            await remote.sendCommand('pause');
+            return;
+        }
         await TrackPlayer.pause();
     });
 
     // @ts-ignore
     TrackPlayer.addEventListener('remote-next', async () => {
-        // console.warn('[PlaybackService] EVENT: remote-next');
+        const remote = useRemoteConnectStore.getState();
+        if (remote.selectedDeviceId) {
+            await remote.sendCommand('next');
+            return;
+        }
         await TrackPlayer.skipToNext();
     });
 
     // @ts-ignore
     TrackPlayer.addEventListener('remote-previous', async () => {
-        // console.warn('[PlaybackService] EVENT: remote-previous');
+        const remote = useRemoteConnectStore.getState();
+        if (remote.selectedDeviceId) {
+            await remote.sendCommand('previous');
+            return;
+        }
         await TrackPlayer.skipToPrevious();
     });
 
     // @ts-ignore
     TrackPlayer.addEventListener('remote-stop', async () => {
-        // console.warn('[PlaybackService] EVENT: remote-stop');
+        const remote = useRemoteConnectStore.getState();
+        if (remote.selectedDeviceId) {
+            await remote.sendCommand('pause');
+            return;
+        }
         await TrackPlayer.stop();
     });
 
     // @ts-ignore
     TrackPlayer.addEventListener('remote-seek', async (event: any) => {
-        // console.warn('[PlaybackService] EVENT: remote-seek ->', event.position);
+        const remote = useRemoteConnectStore.getState();
+        if (remote.selectedDeviceId) {
+            const target = remote.devices.find(d => d.deviceId === remote.selectedDeviceId);
+            await remote.sendCommand('seek', {
+                position: event.position,
+                expectedTrackId: target?.track?.id,
+            });
+            return;
+        }
         await TrackPlayer.seekTo(event.position);
     });
 

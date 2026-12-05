@@ -71,13 +71,15 @@ export const initializeConnectSocket = (io) => {
       const {
         deviceId,
         name,
+        type,
         isPlaying = false,
         track = null,
         position = 0,
         duration = 0,
       } = payload;
       if (!deviceId || typeof deviceId !== "string") return;
-      console.log(`[/connect] Registered: userId=${userId} deviceId=${deviceId} name=${name} isPlaying=${isPlaying}`);
+      const normalizedType = type === "mobile" ? "mobile" : "web";
+      console.log(`[/connect] Registered: userId=${userId} deviceId=${deviceId} type=${normalizedType} name=${name} isPlaying=${isPlaying}`);
 
       socket.data.deviceId = deviceId;
 
@@ -87,8 +89,8 @@ export const initializeConnectSocket = (io) => {
 
       playersByUser.get(userId).set(deviceId, {
         deviceId,
-        name: typeof name === "string" && name.trim() ? name.trim() : "Web Player",
-        type: "web",
+        name: typeof name === "string" && name.trim() ? name.trim() : (normalizedType === "mobile" ? "Android Phone" : "Web Player"),
+        type: normalizedType,
         socketId: socket.id,
         isPlaying: Boolean(isPlaying),
         track: track || null,

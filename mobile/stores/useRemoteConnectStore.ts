@@ -1,5 +1,8 @@
 import { create } from "zustand";
 import { io, Socket } from "socket.io-client";
+import { NativeEventEmitter, NativeModules, Platform } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import TrackPlayer from "react-native-track-player";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 
 export interface RemoteTrack {
@@ -101,7 +104,70 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
     socket.on("connect", () => {
       set({ isConnected: true, isConnecting: false, lastError: null });
       socket.emit("connect:get_devices");
+      if (!get().selectedDeviceId && usePlayerStore.getState().currentTrack) {
+        registerMobileReceiver(socket);
+      }
     });
+
+    socket.on(
+      "connect:command",
+      async (
+        payload: {
+          commandId: string;
+          targetDeviceId: string;
+          action: RemoteAction;
+          issuedAt?: number;
+        },
+        ack?: (res: any) => void
+      ) => {
+        const reply = typeof ack === "function" ? ack : () => {};
+        const { commandId, targetDeviceId, action, issuedAt } = payload || {};
+        const selfId = await getOrCreateMobileDeviceId();
+        if (targetDeviceId !== selfId) {
+          return reply({ ok: false, commandId, error: "WRONG_TARGET" });
+        }
+        if (get().selectedDeviceId) {
+          return reply({ ok: false, commandId, error: "ROLE_CHANGED", message: "Phone is controlling another device" });
+        }
+        if (
+          !commandId ||
+          seenReceiverCommands.has(commandId) ||
+          (issuedAt && Date.now() - issuedAt > 15000)
+        ) {
+          return reply({ ok: false, commandId, error: "STALE_OR_DUPLICATE" });
+        }
+        seenReceiverCommands.add(commandId);
+        if (seenReceiverCommands.size > 100) {
+          const first = seenReceiverCommands.values().next().value;
+          if (first) seenReceiverCommands.delete(first);
+        }
+
+        const player = usePlayerStore.getState();
+        if (action === "play") {
+          if (player.isPlaying) {
+            return reply({ ok: true, commandId, isPlaying: true });
+          }
+          try {
+            await player.resumeTrack();
+            return reply({ ok: true, commandId, isPlaying: usePlayerStore.getState().isPlaying });
+          } catch {
+            return reply({ ok: false, commandId, error: "PLAY_FAILED", message: "Failed to resume playback" });
+          }
+        }
+        if (action === "pause") {
+          if (!player.isPlaying) {
+            return reply({ ok: true, commandId, isPlaying: false });
+          }
+          try {
+            await player.pauseTrack();
+            return reply({ ok: true, commandId, isPlaying: usePlayerStore.getState().isPlaying });
+          } catch {
+            return reply({ ok: false, commandId, error: "PAUSE_FAILED", message: "Failed to pause playback" });
+          }
+        }
+        return reply({ ok: false, commandId, error: "UNSUPPORTED_ACTION" });
+      }
+    );
 
     socket.on("disconnect", () => {
       set({ isConnected: false, isConnecting: false });
@@ -137,6 +203,7 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
       }
 
       set({ devices: list });
+      syncRemoteMediaSession(list, currentSelected);
     });
 
     socket.on(
@@ -163,6 +230,8 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
               : d
           ),
         }));
+        const next = get();
+        syncRemoteMediaSession(next.devices, next.selectedDeviceId);
       }
     );
   },
@@ -185,6 +254,7 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
       socketInstance.disconnect();
       socketInstance = null;
     }
+    stopRemoteMediaSession();
     set({
       isConnected: false,
       isConnecting: false,
@@ -199,6 +269,9 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
   selectDevice: (deviceId, userId) => {
     const uid = userId || get().currentUserId;
     if (deviceId) {
+      if (socketInstance?.connected) {
+        socketInstance.emit("connect:unregister");
+      }
       const localPlayer = usePlayerStore.getState();
       if (localPlayer.isPlaying) {
         localPlayer.pauseTrack().catch(() => {});
@@ -213,6 +286,7 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
           ? { ...state.preferenceByUser, [uid]: deviceId }
           : state.preferenceByUser,
     }));
+    syncRemoteMediaSession(get().devices, deviceId);
   },
 
   selectThisPhone: (userId) => {
@@ -225,7 +299,11 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
         ? { ...state.preferenceByUser, [uid]: "this_phone" }
         : state.preferenceByUser,
     }));
-    if (!get().isSheetOpen) {
+    stopRemoteMediaSession();
+    if (socketInstance?.connected && usePlayerStore.getState().currentTrack) {
+      registerMobileReceiver(socketInstance);
+    }
+    if (!get().isSheetOpen && !usePlayerStore.getState().currentTrack) {
       get().disconnect(true);
     }
   },
@@ -368,3 +446,57 @@ export const useRemoteConnectStore = create<RemoteConnectState>((set, get) => ({
   clearError: () => set({ lastError: null }),
   clearUnavailableMessage: () => set({ unavailableMessage: null }),
 }));
+
+function syncRemoteMediaSession(
+  devices: RemotePlayerDevice[],
+  selectedDeviceId: string | null
+) {
+  if (Platform.OS !== "android" || !NativeModules.RemoteConnectMedia) return;
+  const device = selectedDeviceId
+    ? devices.find((d) => d.deviceId === selectedDeviceId)
+    : null;
+  if (!device) {
+    NativeModules.RemoteConnectMedia.stopSession();
+    return;
+  }
+  const elapsed = device.isPlaying
+    ? Math.max(0, (Date.now() - (device.updatedAt || Date.now())) / 1000)
+    : 0;
+  const position = Math.max(0, (device.position || 0) + elapsed);
+  NativeModules.RemoteConnectMedia.startOrUpdateSession({
+    title: device.track?.title || "Vibra Connect",
+    artist: device.track?.artist || "Remote Playback",
+    imageUrl: device.track?.imageUrl || null,
+    deviceName: device.name || "Chrome",
+    isPlaying: device.isPlaying,
+    position,
+    duration: device.duration || 0,
+  });
+}
+
+function stopRemoteMediaSession() {
+  if (Platform.OS !== "android" || !NativeModules.RemoteConnectMedia) return;
+  NativeModules.RemoteConnectMedia.stopSession();
+}
+
+if (Platform.OS === "android" && NativeModules.RemoteConnectMedia) {
+  const emitter = new NativeEventEmitter(NativeModules.RemoteConnectMedia);
+  emitter.addListener(
+    "VibraRemoteMediaCommand",
+    (event: { action: RemoteAction; position?: number }) => {
+      const state = useRemoteConnectStore.getState();
+      if (!state.selectedDeviceId) return;
+      if (event.action === "seek" && typeof event.position === "number") {
+        const target = state.devices.find(
+          (d) => d.deviceId === state.selectedDeviceId
+        );
+        state.sendCommand("seek", {
+          position: event.position,
+          expectedTrackId: target?.track?.id,
+        });
+      } else {
+        state.sendCommand(event.action);
+      }
+    }
+  );
+}
