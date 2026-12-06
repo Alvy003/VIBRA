@@ -85,6 +85,7 @@ export default {
       './plugins/withTrackPlayer.js',
       'expo-localization',
       './plugins/withAudioDeviceModule.js',
+      './plugins/withRemoteConnectMedia.js',
       './plugins/withAndroidWidget.js',
       [
         '@sentry/react-native/expo',

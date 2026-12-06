@@ -222,6 +222,7 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
       isScanning,
       isNativeAvailable,
       showAudioPicker,
+      setAudioRoute,
       refresh
     } = useNativeAudioDevices();
 
@@ -232,8 +233,13 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
     }));
 
     const handleDeviceTap = async (device: AudioDevice) => {
-
       if (device.isActive) return;
+
+      if (device.isBluetooth && currentDevice?.type === 'local') {
+        await setAudioRoute('default');
+        handleCloseModal();
+        return;
+      }
 
       const hasNativePicker = await showAudioPicker();
 
@@ -400,7 +406,16 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
                   selectThisPhone(userId);
                   handleCloseModal();
                 } else {
-                  showAudioPicker();
+                  handleCloseModal();
+                  if (Platform.OS === 'android') {
+                    IntentLauncher.startActivityAsync(
+                      'com.android.systemui.action.LAUNCH_MEDIA_OUTPUT_DIALOG'
+                    ).catch(() =>
+                      IntentLauncher.startActivityAsync(
+                        IntentLauncher.ActivityAction.BLUETOOTH_SETTINGS
+                      ).catch(() => {})
+                    );
+                  }
                 }
               }}
             >

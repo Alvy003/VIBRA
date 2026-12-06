@@ -151,6 +151,17 @@ export const useNativeAudioDevices = () => {
     };
   }, [scanForDevices]);
 
+  const setAudioRoute = useCallback(async (route: 'speaker' | 'default'): Promise<boolean> => {
+    if (!AudioDeviceModule?.setAudioRoute) return false;
+    try {
+      const ok = await AudioDeviceModule.setAudioRoute(route);
+      await scanForDevices();
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
+  }, [scanForDevices]);
+
   return {
     currentDevice,
     allDevices,
@@ -158,6 +169,7 @@ export const useNativeAudioDevices = () => {
     isNativeAvailable,
     scanForDevices,
     showAudioPicker,
+    setAudioRoute,
     refresh: scanForDevices,
   };
 };
