@@ -458,20 +458,6 @@ const DeviceSelector = React.forwardRef<DeviceSelectorRef, DeviceSelectorProps>(
           {/* Available Vibra Players (plain rows) */}
           {isSignedIn && (
             <View style={{ marginHorizontal: 10 }}>
-              {isRemoteConnecting && (
-                <View style={styles.scanningRow}>
-                  <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" />
-                  <Text style={styles.scanningText}>Searching for Vibra players...</Text>
-                </View>
-              )}
-              {!isRemoteConnecting && isRemoteConnected && remoteDevices.length === 0 && (
-                <Text style={styles.remoteEmptyText}>
-                  No active web players found on your account
-                </Text>
-              )}
-              {remoteError ? (
-                <Text style={styles.remoteErrorText}>{remoteError}</Text>
-              ) : null}
               {remoteDevices
                 .filter((rp) => rp.deviceId !== selectedDeviceId && rp.deviceId !== selfDeviceId)
                 .map((rp) => (

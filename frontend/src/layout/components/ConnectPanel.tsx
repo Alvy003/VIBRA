@@ -95,12 +95,6 @@ export default function ConnectPanel() {
         )}
 
         {inactiveRemotes.map((device) => renderRemoteDevice(device, false))}
-
-        {otherDevices.length === 0 && (
-          <div className="px-3 py-4 text-center text-xs text-zinc-500">
-            No other active devices found
-          </div>
-        )}
       </div>
     </ScrollArea>
   );
