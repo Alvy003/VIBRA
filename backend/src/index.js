@@ -5,6 +5,7 @@ import { clerkMiddleware } from "@clerk/express";
 import fileUpload from "express-fileupload";
 import path from "path";
 import cors from "cors";
+import compression from "compression";
 import fs from "fs";
 import { createServer } from "http";
 import cron from "node-cron";
@@ -52,6 +53,21 @@ credentials: true,
 );
 
 app.use(express.json());
+app.use(
+  compression({
+    filter: (req, res) => {
+      if (
+        req.path.startsWith("/api/stream/proxy") ||
+        req.path.startsWith("/api/stream/play") ||
+        req.path.startsWith("/uploads/voice") ||
+        req.path.startsWith("/songs")
+      ) {
+        return false;
+      }
+      return compression.filter(req, res);
+    },
+  })
+);
 app.use(clerkMiddleware());
 
 // File upload
