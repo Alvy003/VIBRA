@@ -14,7 +14,7 @@ import {
   Disc3,
   ChevronLeft,
   ChevronRight,
-  Clock,
+  // Clock removed
   Loader2,
   ListMusic,
   Star,
@@ -316,7 +316,7 @@ const PullToRefreshIndicator = ({
 };
 
 // ─── Album Card ───
-const AlbumCard = ({ album, isTouchDevice }: { album: Album; isTouchDevice: boolean }) => {
+const _AlbumCard = ({ album, isTouchDevice }: { album: Album; isTouchDevice: boolean }) => {
   const hasCustomImage = Boolean(album.imageUrl);
   return (
     <Link to={`/albums/${album._id}`}>
@@ -429,25 +429,16 @@ const ExternalCard = ({
 
 // ─── Section Header ───
 const SectionHeader = ({
-  icon: Icon,
   title,
-  gradient,
 }: {
-  icon: React.ElementType;
+  icon?: React.ElementType;
   title: string;
   showAll?: boolean;
   gradient?: string;
   seeAllLink?: string;
 }) => (
   <div className="flex items-center justify-between mb-3 md:mb-4">
-    <div className="flex items-center gap-2">
-      <div className="hidden md:block">
-        <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center", gradient || "bg-violet-500/20")}>
-          <Icon className="w-4 h-4 text-violet-400" />
-        </div>
-      </div>
-      <h2 className="text-lg sm:text-xl font-bold text-white/95">{title}</h2>
-    </div>
+    <h2 className="text-lg sm:text-xl font-bold text-white/95">{title}</h2>
   </div>
 );
 
@@ -507,16 +498,19 @@ const HomePage = () => {
 
   const {
     homepageData,
-    // dailyMix,
-    // weeklyMix,
     fetchHomepage,
     fetchDailyMix,
     fetchWeeklyMix,
   } = useStreamStore();
 
-  const navigate = useNavigate();
+  const [becauseYouPlayed, setBecauseYouPlayed] = useState<{ artistName?: string; title?: string; songs: any[] } | null>(null);
+  const [followedArtistsRecs, setFollowedArtistsRecs] = useState<{ artistName?: string; artistImage?: string; songs: any[] } | null>(null);
+  const [rediscoverFavorites, setRediscoverFavorites] = useState<any[]>([]);
 
-  const randomAlbums = useMemo(() => {
+  const navigate = useNavigate();
+  void _AlbumCard;
+
+  const _randomAlbums = useMemo(() => {
     if (!albums.length) return [];
     const sessionSeed = sessionStorage.getItem("albumShuffleSeed") || Date.now().toString();
     if (!sessionStorage.getItem("albumShuffleSeed")) sessionStorage.setItem("albumShuffleSeed", sessionSeed);
@@ -543,8 +537,87 @@ const HomePage = () => {
   const isTouchDevice = useIsTouchDevice();
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
-  const { isSignedIn, isLoaded } = useUser();
-  const [recentlyPlayed, setRecentlyPlayed] = useState<Song[]>(
+  const { isSignedIn, isLoaded, user } = useUser();
+
+  useEffect(() => {
+    if (!isSignedIn || !user?.id) return;
+    const cacheKey = `vibra:home_recs:v1:${user.id}`;
+    const TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.ts && Date.now() - parsed.ts < TTL_MS) {
+          if (parsed.becauseYouPlayed) setBecauseYouPlayed(parsed.becauseYouPlayed);
+          if (parsed.followedArtistsRecs) setFollowedArtistsRecs(parsed.followedArtistsRecs);
+          if (parsed.rediscoverFavorites) setRediscoverFavorites(parsed.rediscoverFavorites);
+          return;
+        }
+      }
+    } catch {}
+
+    let cancelled = false;
+    Promise.allSettled([
+      axiosInstance.get("/stream/recommendations/because-you-played"),
+      axiosInstance.get("/stream/recommendations/followed-artists"),
+      axiosInstance.get("/stream/recommendations/rediscover-favorites"),
+    ]).then(([byp, fa, rf]) => {
+      if (cancelled) return;
+      let nextByp: any = null;
+      let nextFa: any = null;
+      let nextRf: any[] = [];
+
+      if (byp.status === "fulfilled") {
+        const d = byp.value.data;
+        const bypList = d?.tracks || d?.songs || [];
+        if (bypList.length) {
+          const artistName = d?.artist?.name || d?.artistName;
+          nextByp = {
+            artistName,
+            title: artistName ? `Because you played ${artistName}` : (d?.title || "Because You Played"),
+            songs: bypList,
+          };
+          setBecauseYouPlayed(nextByp);
+        }
+      }
+      if (fa.status === "fulfilled") {
+        const d = fa.value.data;
+        const group = d?.artists?.[0] || d?.groups?.[0] || (Array.isArray(d) ? d[0] : d);
+        const faList = group?.tracks || group?.songs || d?.tracks || d?.songs || [];
+        if (faList.length) {
+          nextFa = {
+            artistName: group?.artistName || group?.name || d?.artistName,
+            artistImage: group?.artistImage || group?.imageUrl || d?.artistImage,
+            songs: faList,
+          };
+          setFollowedArtistsRecs(nextFa);
+        }
+      }
+      if (rf.status === "fulfilled") {
+        const rfList = rf.value.data?.tracks || rf.value.data?.songs || [];
+        if (Array.isArray(rfList) && rfList.length) {
+          nextRf = rfList;
+          setRediscoverFavorites(nextRf);
+        }
+      }
+
+      try {
+        localStorage.setItem(
+          cacheKey,
+          JSON.stringify({
+            ts: Date.now(),
+            becauseYouPlayed: nextByp,
+            followedArtistsRecs: nextFa,
+            rediscoverFavorites: nextRf,
+          })
+        );
+      } catch {}
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isSignedIn, user?.id]);
+  const [_recentlyPlayed, setRecentlyPlayed] = useState<Song[]>(
     () => cachedRecentlyPlayed || []
   );
 
@@ -579,8 +652,11 @@ const HomePage = () => {
 
   // Shuffled weighted favorites/recently played for Quick Picks — session-stable
   const quickPickSongs = useMemo(() => {
-    const source = quickPicks.length > 0 ? quickPicks : recentlyPlayed;
-    if (source.length === 0) return featuredSongs.slice(0, 6);
+    const fallbackPool = !isSignedIn
+      ? ((homepageData as any)?.newReleases?.slice(0, 6) || featuredSongs.slice(0, 6))
+      : [];
+    const source = quickPicks.length > 0 ? quickPicks : fallbackPool;
+    if (source.length === 0) return [];
 
     const copy = [...source];
     const seed = sessionStorage.getItem("quickPickSeed") || Date.now().toString();
@@ -600,7 +676,8 @@ const HomePage = () => {
     }
 
     return copy.slice(0, 6);
-  }, [recentlyPlayed, featuredSongs]);
+  }, [quickPicks, isSignedIn, homepageData, featuredSongs]);
+  void _randomAlbums;
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
@@ -860,14 +937,14 @@ const HomePage = () => {
     const songCopy = { ...song };
 
     if (
-      (songCopy.source === "jiosaavn" || songCopy._id?.startsWith("jiosaavn_")) &&
+      (songCopy.source === "jiosaavn" || String(songCopy._id || "").startsWith("jiosaavn_")) &&
       !songCopy.audioUrl
     ) {
       if (songCopy.streamUrl) {
         songCopy.audioUrl = songCopy.streamUrl;
       } else {
         try {
-          const cleanId = (songCopy.externalId || songCopy._id || "").replace("jiosaavn_", "");
+          const cleanId = String(songCopy.externalId || songCopy._id || "").replace("jiosaavn_", "");
           const res = await axiosInstance.get(`/stream/stream-url/jiosaavn/${cleanId}`);
           if (res.data?.url) {
             songCopy.audioUrl = res.data.url;
@@ -1006,6 +1083,39 @@ const HomePage = () => {
           </motion.section>
         )}
 
+        {/* ─── Because You Played (matches Mobile order: right after Quick Picks) ─── */}
+        {becauseYouPlayed && becauseYouPlayed.songs.length > 0 && (
+          <LazySection fallbackHeight={280}>
+            <section>
+              <div className="flex items-center justify-between mb-3 md:mb-4">
+                <h2 className="text-lg sm:text-xl text-white/95">
+                  {becauseYouPlayed.artistName ? (
+                    <>
+                      <span className="font-semibold text-zinc-400">Because you played </span>
+                      <span className="font-bold text-white">{becauseYouPlayed.artistName}</span>
+                    </>
+                  ) : (
+                    <span className="font-bold">{becauseYouPlayed.title || "Because You Played"}</span>
+                  )}
+                </h2>
+              </div>
+              <ResponsiveRail isTouchDevice={isTouchDevice}>
+                {becauseYouPlayed.songs.slice(0, 12).map((song: any) => (
+                  <div key={song.externalId || song._id || song.id} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
+                    <ExternalCard
+                      title={song.title}
+                      subtitle={song.artist}
+                      imageUrl={song.imageUrl || song.artwork}
+                      onClick={() => handlePlayRecentSong(song)}
+                      isTouchDevice={isTouchDevice}
+                    />
+                  </div>
+                ))}
+              </ResponsiveRail>
+            </section>
+          </LazySection>
+        )}
+
         {/* ─── JioSaavn: New Releases ─── */}
         {homepageData?.newAlbums && homepageData.newAlbums.length > 0 && (
           <LazySection fallbackHeight={280}>
@@ -1075,61 +1185,35 @@ const HomePage = () => {
           </LazySection>
         )}
 
-        {/* Your Collection — only show after homepage data has settled */}
-        {albums.length > 0 && homepageSettled && (
+        {/* ─── Discover More From Artist ─── */}
+        {followedArtistsRecs && followedArtistsRecs.songs.length > 0 && (
           <LazySection fallbackHeight={280}>
             <section>
-              <SectionHeader icon={Disc3} title="Your Collection" gradient="bg-gradient-to-br from-purple-500/20 to-indigo-500/20" />
+              <div className="flex items-center gap-3 mb-3 md:mb-4">
+                {followedArtistsRecs.artistImage && (
+                  <img
+                    src={followedArtistsRecs.artistImage}
+                    alt={followedArtistsRecs.artistName || "Artist"}
+                    className="w-10 h-10 rounded-full object-cover bg-zinc-800 shrink-0"
+                  />
+                )}
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 leading-tight">
+                    Discover more from
+                  </p>
+                  <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
+                    {followedArtistsRecs.artistName || "Artists You Follow"}
+                  </h2>
+                </div>
+              </div>
               <ResponsiveRail isTouchDevice={isTouchDevice}>
-                {randomAlbums.slice(0, 12).map((album) => (
-                  <div key={album._id} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
-                    <AlbumCard album={album} isTouchDevice={isTouchDevice} />
-                  </div>
-                ))}
-              </ResponsiveRail>
-            </section>
-          </LazySection>
-        )}
-
-        {/* Recently Played - Desktop */}
-        <SignedIn>
-          {recentlyPlayed.length > 0 && (
-            <LazySection fallbackHeight={260}>
-              <section className="hidden md:block">
-                <SectionHeader icon={Clock} title="Recently Played" gradient="bg-gradient-to-br from-blue-500/20 to-cyan-500/20" seeAllLink="/library/recently-played" />
-                <HorizontalRail isTouchDevice={isTouchDevice}>
-                  {recentlyPlayed.slice(0, 12).map((song, index) => (
-                    <div key={`${song._id}-${index}`} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
-                      <SongCard
-                        song={song}
-                        onClick={() => handlePlayRecentSong(song)}
-                        onContextMenu={(e) => openContextMenu(e, song)}
-                        onTouchStart={(e) => handleTouchStart(e, song)}
-                        onTouchMove={handleTouchMove}
-                        onTouchEnd={handleTouchEnd}
-                        isTouchDevice={isTouchDevice}
-                      />
-                    </div>
-                  ))}
-                </HorizontalRail>
-              </section>
-            </LazySection>
-          )}
-        </SignedIn>
-
-        {/* ─── Daily Mix (External) ─── */}
-        {/* {dailyMix && dailyMix.length > 0 && (
-          <LazySection fallbackHeight={280}>
-            <section>
-              <SectionHeader icon={Sparkles} title="Daily Mix" gradient="bg-gradient-to-br from-pink-500/20 to-rose-500/20" />
-              <ResponsiveRail isTouchDevice={isTouchDevice}>
-                {dailyMix.slice(0, 12).map((song) => (
-                  <div key={song.externalId} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
+                {followedArtistsRecs.songs.slice(0, 12).map((song: any) => (
+                  <div key={song.externalId || song._id} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
                     <ExternalCard
                       title={song.title}
                       subtitle={song.artist}
                       imageUrl={song.imageUrl}
-                      onClick={() => handlePlayRecentSong(song as any)}
+                      onClick={() => handlePlayRecentSong(song)}
                       isTouchDevice={isTouchDevice}
                     />
                   </div>
@@ -1137,59 +1221,33 @@ const HomePage = () => {
               </ResponsiveRail>
             </section>
           </LazySection>
-        )} */}
+        )}
 
-        {/* ─── Weekly Mix (The Weekend Vibe) ─── */}
-        {/* {weeklyMix && (
+        {/* ─── Rediscover Favorites ─── */}
+        {rediscoverFavorites.length > 0 && (
           <LazySection fallbackHeight={280}>
             <section>
-              <SectionHeader 
-                icon={Trophy} 
-                title={weeklyMix.eligible ? (weeklyMix.metadata?.name || "The Weekend Vibe") : "The Weekly Recap"} 
-                gradient="bg-gradient-to-br from-violet-500/20 to-fuchsia-500/20" 
+              <SectionHeader
+                icon={Sparkles}
+                title="Rediscover Favorites"
+                gradient="bg-gradient-to-br from-rose-500/20 to-pink-500/20"
               />
-              {weeklyMix.eligible ? (
-                <ResponsiveRail isTouchDevice={isTouchDevice}>
-                  {weeklyMix.songs?.slice(0, 20).map((song: any) => (
-                    <div key={song._id || song.externalId} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
-                      <ExternalCard
-                        title={song.title}
-                        subtitle={song.artist}
-                        imageUrl={song.imageUrl}
-                        onClick={() => handlePlayRecentSong(song as any)}
-                        isTouchDevice={isTouchDevice}
-                      />
-                    </div>
-                  ))}
-                </ResponsiveRail>
-              ) : (
-                <div className="bg-gradient-to-br from-zinc-800 to-zinc-900 border border-zinc-700/50 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
-                  <div className="w-16 h-16 rounded-full bg-violet-500/10 flex items-center justify-center shrink-0">
-                    <Trophy className="w-8 h-8 text-violet-400" />
+              <ResponsiveRail isTouchDevice={isTouchDevice}>
+                {rediscoverFavorites.slice(0, 12).map((song: any) => (
+                  <div key={song.externalId || song._id} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
+                    <ExternalCard
+                      title={song.title}
+                      subtitle={song.artist}
+                      imageUrl={song.imageUrl}
+                      onClick={() => handlePlayRecentSong(song)}
+                      isTouchDevice={isTouchDevice}
+                    />
                   </div>
-                  <div className="flex-1 text-center sm:text-left">
-                    <h3 className="text-xl font-bold text-white mb-2">Almost at your Weekly Mix!</h3>
-                    <p className="text-zinc-400 text-sm mb-4 max-w-lg">
-                      Listen to {20 - (weeklyMix.progress?.count || 0)} more songs or {Math.max(0, 60 - (weeklyMix.progress?.minutes || 0))} mins of music to unlock your personalized recap AI mix.
-                    </p>
-                    <div className="w-full max-w-md space-y-2">
-                       <div className="h-2 bg-zinc-700 rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-violet-500 transition-all duration-500" 
-                            style={{ width: `${Math.min(100, (Math.max((weeklyMix.progress?.count || 0)/20, (weeklyMix.progress?.minutes || 0)/60)) * 100)}%` }} 
-                          />
-                       </div>
-                       <div className="flex justify-between text-[10px] font-bold text-violet-400 uppercase tracking-wider">
-                          <span>{weeklyMix.progress?.count || 0} / 20 Songs</span>
-                          <span>{weeklyMix.progress?.minutes || 0} / 60 Mins</span>
-                       </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+                ))}
+              </ResponsiveRail>
             </section>
           </LazySection>
-        )} */}
+        )}
 
         {/* Fallback: Internal Daily Mix + Trending — only when JioSaavn unavailable */}
         {showFallbackSections && (

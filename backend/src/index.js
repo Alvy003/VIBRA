@@ -185,10 +185,26 @@ app.get(["/health", "/api/health"], (req, res) => {
 
 // Production static (place AFTER /uploads so SPA doesn’t eat /uploads/voice)
 if (process.env.NODE_ENV === "production") {
-app.use(express.static(path.join(__dirname, "../../frontend/dist")));
-app.get("*", (req, res) => {
-res.sendFile(path.resolve(__dirname, "../../frontend", "dist", "index.html"));
-});
+  const distDir = path.join(__dirname, "../../frontend/dist");
+  app.use(
+    "/assets",
+    express.static(path.join(distDir, "assets"), {
+      maxAge: "1y",
+      immutable: true,
+    })
+  );
+  app.use(
+    express.static(distDir, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith("index.html") || filePath.endsWith("service-worker.js")) {
+          res.setHeader("Cache-Control", "no-cache");
+        }
+      },
+    })
+  );
+  app.get("*", (req, res) => {
+    res.sendFile(path.resolve(__dirname, "../../frontend", "dist", "index.html"));
+  });
 }
 
 // error handler

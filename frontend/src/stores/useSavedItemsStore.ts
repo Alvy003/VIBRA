@@ -1,5 +1,6 @@
 // src/stores/useSavedItemsStore.ts
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 import { axiosInstance } from "@/lib/axios";
 
 export interface SavedItem {
@@ -32,7 +33,9 @@ interface SavedItemsStore {
   checkIfSaved: (externalId: string) => Promise<boolean>;
 }
 
-export const useSavedItemsStore = create<SavedItemsStore>((set, get) => ({
+export const useSavedItemsStore = create<SavedItemsStore>()(
+  persist(
+    (set, get) => ({
   savedItems: [],
   isLoading: false,
   _checkedIds: new Set(),
@@ -111,4 +114,11 @@ export const useSavedItemsStore = create<SavedItemsStore>((set, get) => ({
       return false;
     }
   },
-}));
+}),
+    {
+      name: "vibra-saved-items-cache-v1",
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({ savedItems: state.savedItems }),
+    }
+  )
+);

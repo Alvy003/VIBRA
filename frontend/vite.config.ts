@@ -18,6 +18,8 @@ export default defineConfig({
           'vendor-react': ['react', 'react-dom'],
           'vendor-clerk': ['@clerk/clerk-react'],
           'vendor-router': ['react-router-dom'],
+          'vendor-socket': ['socket.io-client'],
+          'vendor-axios': ['axios'],
           'vendor-framer': ['framer-motion'],
           'vendor-lucide': ['lucide-react'],
           'vendor-zustand': ['zustand'],
@@ -37,7 +39,7 @@ export default defineConfig({
     port: 3000,
     allowedHosts: ['abler-unperceptively-nicki.ngrok-free.dev'], 
     proxy: {
-      "/api/stream/proxy": {
+      "/api": {
         target: "http://localhost:5000",
         changeOrigin: true,
       },

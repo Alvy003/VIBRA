@@ -1,5 +1,6 @@
 // src/stores/useStreamStore.ts
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 import { axiosInstance } from "@/lib/axios";
 import type {
   ExternalSong,
@@ -95,7 +96,9 @@ let searchAllController: AbortController | null = null;
 let searchExternalController: AbortController | null = null;
 let autocompleteController: AbortController | null = null;
 
-export const useStreamStore = create<StreamStore>((set, get) => ({
+export const useStreamStore = create<StreamStore>()(
+  persist(
+    (set, get) => ({
   searchQuery: "",
   searchResults: [],
   searchAllResults: null,
@@ -424,4 +427,11 @@ export const useStreamStore = create<StreamStore>((set, get) => ({
 
       return null;
     },
-}));
+}),
+    {
+      name: "vibra-stream-cache-v1",
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({ homepageData: state.homepageData }),
+    }
+  )
+);

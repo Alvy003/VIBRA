@@ -148,7 +148,7 @@ const FilterChip = ({
 );
 
 const LeftSidebar = () => {
-  const { albums, fetchAlbums, likedSongs, fetchLikedSongs, isLoading: isAlbumLoading } = useMusicStore();
+  const { fetchAlbums, likedSongs, fetchLikedSongs, isLoading: isAlbumLoading } = useMusicStore();
   const { playlists, fetchUserPlaylists, isLoading: isPlaylistLoading } = usePlaylistStore();
   const { unreadMessagesByUser } = useChatStore();
   const { isSignedIn, isLoaded } = useUser();
@@ -375,24 +375,6 @@ useEffect(() => {
                     title={item.title}
                     subtitle={`Saved • Playlist`}
                     isActive={false}
-                  />
-                ))}
-
-                {albums.map((album) => (
-                  <CollapsedLibraryItem
-                    key={album._id}
-                    to={`/albums/${album._id}`}
-                    imageComponent={
-                      <MosaicThumbnail 
-                        previewImages={album.previewImages}
-                        imageUrl={album.imageUrl}
-                        name={album.title}
-                        type="playlist"
-                      />
-                    }
-                    title={album.title}
-                    subtitle={`Playlist • Vibra`}
-                    isActive={location.pathname === `/albums/${album._id}`}
                   />
                 ))}
 
@@ -663,31 +645,7 @@ useEffect(() => {
           ))}
         </SignedIn>
 
-        {/* Vibra Playlists (admin-created, stored as albums) — visible to everyone */}
-        {isLoading ? (
-          <PlaylistSkeleton />
-        ) : (
-          albums.map((album) => (
-            <Link key={album._id} to={`/albums/${album._id}`} className="block">
-              <div className={cn(
-                "flex items-center gap-3 px-2 py-1.5 rounded-lg transition-colors",
-                "hover:bg-zinc-800/70",
-                location.pathname === `/albums/${album._id}` && "bg-zinc-800/60"
-              )}>
-                <MosaicThumbnail 
-                  previewImages={album.previewImages}
-                  imageUrl={album.imageUrl}
-                  name={album.title}
-                  type="playlist"
-                />
-                <div className="flex-1 min-w-0">
-                  <p className="font-normal truncate text-sm text-white">{album.title}</p>
-                  <p className="text-xs text-zinc-400/90 truncate">Playlist • Vibra</p>
-                </div>
-              </div>
-            </Link>
-          ))
-        )}
+        {isLoading && <PlaylistSkeleton />}
       </>
     )}
 
@@ -755,11 +713,27 @@ useEffect(() => {
       />
     )}
 
-    {libraryFilter === "albums" && savedAlbums.length === 0 && !isLoading && (
+    {libraryFilter === "all" && !isLoading && (!isSignedIn || (playlists.length === 0 && savedPlaylists.length === 0 && savedAlbums.length === 0 && likedSongs.length === 0)) && (
+      <LibraryEmptyState
+        icon={Library}
+        title={isSignedIn ? "Your library is empty" : "Sign in to view your library"}
+        description={isSignedIn ? "Save playlists and albums to see them here" : "Your saved playlists, albums, and liked songs will appear here"}
+      />
+    )}
+
+    {libraryFilter === "playlists" && !isLoading && playlists.length === 0 && savedPlaylists.length === 0 && likedSongs.length === 0 && (
+      <LibraryEmptyState
+        icon={ListMusic}
+        title="No playlists yet"
+        description="Create or save a playlist to see it here"
+      />
+    )}
+
+    {libraryFilter === "albums" && (!isSignedIn || (savedAlbums.length === 0 && !isLoading)) && (
       <LibraryEmptyState
         icon={Disc3}
-        title="No albums available"
-        description="Albums will appear here"
+        title={isSignedIn ? "No albums available" : "Sign in to view albums"}
+        description={isSignedIn ? "Albums will appear here" : "Your saved albums will appear here"}
       />
     )}
 

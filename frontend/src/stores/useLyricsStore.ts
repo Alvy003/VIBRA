@@ -2,26 +2,12 @@ import { create } from "zustand";
 import { fetchLyrics, fetchLyricsFallback, LyricLine, LyricsResult } from "@/lib/lyrics";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 
-const LYRICS_STORAGE_KEY = "lyrics-cache-v1";
-
 function loadPersistentCache(): Map<string, LyricsCache> {
-  try {
-    const raw = localStorage.getItem(LYRICS_STORAGE_KEY);
-    if (!raw) return new Map();
-    const parsed = JSON.parse(raw);
-    return new Map(parsed);
-  } catch {
-    return new Map();
-  }
+  return new Map();
 }
 
-function savePersistentCache(cache: Map<string, LyricsCache>) {
-  try {
-    const serialized = JSON.stringify(Array.from(cache.entries()));
-    localStorage.setItem(LYRICS_STORAGE_KEY, serialized);
-  } catch {
-    // ignore quota errors
-  }
+function savePersistentCache(_cache: Map<string, LyricsCache>) {
+  // No localStorage persistence (matches mobile: in-memory session cache + backend Redis)
 }
 
 

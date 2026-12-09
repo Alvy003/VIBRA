@@ -13,7 +13,6 @@ const STATIC_ASSETS = [
   "/chat-pattern.svg",
   "/vibra-192.png",
   "/vibra-512.png",
-  "/ringtone.mp3",
   "/offline.html",
 ];
 

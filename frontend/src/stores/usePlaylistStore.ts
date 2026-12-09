@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 import { axiosInstance } from "@/lib/axios";
 import { Playlist } from "@/types";
 
@@ -19,7 +20,9 @@ interface PlaylistStore {
   removeSongFromPlaylist: (playlistId: string, songId: string) => Promise<void>;
 }
 
-export const usePlaylistStore = create<PlaylistStore>((set) => ({
+export const usePlaylistStore = create<PlaylistStore>()(
+  persist(
+    (set) => ({
   playlists: [],
   allPlaylists: [],
   currentPlaylist: null,
@@ -110,4 +113,11 @@ export const usePlaylistStore = create<PlaylistStore>((set) => ({
       playlists: state.playlists.map((p) => (p._id === playlistId ? res.data : p)),
     }));
   },
-}));
+}),
+    {
+      name: "vibra-playlists-cache-v1",
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({ playlists: state.playlists }),
+    }
+  )
+);

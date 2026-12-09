@@ -20,8 +20,8 @@ export const HistoryTracker = () => {
         const isExternal =
           currentSong.source === "jiosaavn" ||
           currentSong.source === "youtube" ||
-          currentSong._id?.startsWith("jiosaavn_") ||
-          currentSong._id?.startsWith("yt_");
+          String(currentSong._id || "").startsWith("jiosaavn_") ||
+          String(currentSong._id || "").startsWith("yt_");
 
         if (isExternal) {
           await axiosInstance.post("/history/track", {
