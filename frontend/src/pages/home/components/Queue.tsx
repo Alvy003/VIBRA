@@ -113,7 +113,7 @@ const SortableItem = ({
       className={cn(
         "group relative flex items-center gap-3 px-2 py-2 rounded-lg transition-all duration-200",
         isTouchDevice ? "active:bg-zinc-800/60" : "hover:bg-zinc-800/60",
-        isCurrent && "bg-zinc-800/40 ring-1 ring-violet-500/20",
+        isCurrent && "bg-zinc-800/40 ring-1 ring-primary/20",
         isDragging && "shadow-xl shadow-black/40 bg-zinc-800"
       )}
       onTouchStart={handleTouchStart}
@@ -142,15 +142,15 @@ const SortableItem = ({
           className={cn(
             "w-11 h-11 rounded-md object-cover ring-1 ring-white/5 transition-all",
             "group-hover:ring-white/10",
-            isCurrent && "ring-violet-500/30"
+            isCurrent && "ring-primary/30"
           )}
         />
         {isCurrent && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded">
             <div className="flex gap-0.5">
-              <div className="w-0.5 h-3 bg-violet-400 animate-pulse" style={{ animationDelay: '0ms' }} />
-              <div className="w-0.5 h-3 bg-violet-400 animate-pulse" style={{ animationDelay: '150ms' }} />
-              <div className="w-0.5 h-3 bg-violet-400 animate-pulse" style={{ animationDelay: '300ms' }} />
+              <div className="w-0.5 h-3 bg-primary animate-pulse" style={{ animationDelay: '0ms' }} />
+              <div className="w-0.5 h-3 bg-primary animate-pulse" style={{ animationDelay: '150ms' }} />
+              <div className="w-0.5 h-3 bg-primary animate-pulse" style={{ animationDelay: '300ms' }} />
             </div>
           </div>
         )}
@@ -162,11 +162,11 @@ const SortableItem = ({
       )}>
         <p className={cn(
           "font-normal text-sm line-clamp-1 transition-colors duration-200",
-          isCurrent ? "text-violet-400" : "text-zinc-200"
+          isCurrent ? "text-primary" : "text-zinc-200"
         )}>
           {song.title}
         </p>
-        <p className="text-xs text-zinc-400/80 line-clamp-1">
+        <p className="text-xs text-vibra-secondary line-clamp-1">
           {song.artist}
         </p>
       </div>
@@ -180,7 +180,7 @@ const SortableItem = ({
           className={cn(
             "shrink-0 p-1 cursor-grab active:cursor-grabbing transition-colors",
             "text-zinc-600",
-            isDragging && "text-violet-400"
+            isDragging && "text-primary"
           )}
           onClick={(e) => e.stopPropagation()}
           style={{ touchAction: "none" }}
@@ -203,7 +203,7 @@ const SortableItem = ({
             }}
             className={cn(
               "p-1.5 rounded-lg transition-all",
-              "text-zinc-400/80 hover:text-red-400 hover:bg-red-400/10"
+              "text-vibra-secondary hover:text-red-400 hover:bg-red-400/10"
             )}
             aria-label="Remove from queue"
           >
@@ -216,8 +216,8 @@ const SortableItem = ({
             {...attributes}
             className={cn(
               "p-1 cursor-grab active:cursor-grabbing transition-colors",
-              "text-zinc-400/80 hover:text-zinc-300",
-              isDragging && "text-violet-400"
+              "text-vibra-secondary hover:text-zinc-300",
+              isDragging && "text-primary"
             )}
             onClick={(e) => e.stopPropagation()}
             style={{ touchAction: "none" }}
@@ -328,7 +328,7 @@ const Queue = () => {
         <div className="md:hidden flex items-center justify-between">
           <h2 className="text-lg font-semibold text-white">Queue</h2>
           {queue.length > 0 && (
-            <span className="text-xs text-zinc-400 bg-zinc-800/50 px-2 py-0.5 rounded-full">
+            <span className="text-xs text-vibra-secondary bg-zinc-800/50 px-2 py-0.5 rounded-full">
               {queue.length} {queue.length === 1 ? 'song' : 'songs'}
             </span>
           )}
@@ -337,30 +337,30 @@ const Queue = () => {
         {/* Now Playing */}
         {currentSong && (
           <div className="mt-4">
-            <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">
+            <p className="text-[11px] font-semibold text-vibra-muted uppercase tracking-wider mb-2">
               Now Playing
             </p>
-            <div className="flex items-center gap-3 p-2 -mx-2 rounded-lg bg-gradient-to-r from-violet-500/10 to-transparent">
+            <div className="flex items-center gap-3 p-2 -mx-2 rounded-lg bg-gradient-to-r from-primary/10 to-transparent">
               <div className="relative">
                 <img
                   src={currentSong.imageUrl}
                   alt={currentSong.title}
                   loading="lazy"
-                  className="w-12 h-12 rounded-md object-cover ring-2 ring-violet-500/30"
+                  className="w-12 h-12 rounded-md object-cover ring-2 ring-primary/30"
                 />
                 <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-md">
                   <div className="flex gap-[3px]">
-                    <div className="w-[3px] h-3.5 bg-violet-400 rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
-                    <div className="w-[3px] h-3.5 bg-violet-400 rounded-full animate-pulse" style={{ animationDelay: '150ms' }} />
-                    <div className="w-[3px] h-3.5 bg-violet-400 rounded-full animate-pulse" style={{ animationDelay: '300ms' }} />
+                    <div className="w-[3px] h-3.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
+                    <div className="w-[3px] h-3.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: '150ms' }} />
+                    <div className="w-[3px] h-3.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: '300ms' }} />
                   </div>
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm line-clamp-1 text-violet-300">
+                <p className="font-medium text-sm line-clamp-1 text-primary">
                   {currentSong.title}
                 </p>
-                <p className="text-xs text-zinc-400 line-clamp-1">
+                <p className="text-xs text-vibra-secondary line-clamp-1">
                   {currentSong.artist}
                 </p>
               </div>
@@ -373,13 +373,13 @@ const Queue = () => {
       {queue.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
           <div className="relative bg-zinc-800/50 rounded-full mb-4 p-4">
-            <Music2 className="size-7 text-zinc-400" />
+            <Music2 className="size-7 text-vibra-secondary" />
           </div>
           <div className="space-y-2 max-w-[180px]">
             <h3 className="text-sm font-medium text-zinc-300">
               Your queue is empty
             </h3>
-            <p className="text-xs text-zinc-500 leading-relaxed">
+            <p className="text-xs text-vibra-muted leading-relaxed">
               Add songs to your queue and they'll appear here
             </p>
           </div>
@@ -390,7 +390,7 @@ const Queue = () => {
             {/* Up Next Section */}
             {items.length > 0 && (
               <div>
-                <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider py-1 px-2">
+                <p className="text-[11px] font-semibold text-vibra-muted uppercase tracking-wider py-1 px-2">
                   Next Up
                 </p>
 

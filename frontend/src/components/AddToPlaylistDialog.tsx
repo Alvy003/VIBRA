@@ -109,7 +109,7 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
           <motion.div
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="bg-violet-600/90 text-white px-4 py-2 rounded-full shadow-lg border border-violet-500/20"
+            className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20"
           >
             <span className="text-sm">Added to playlist</span>
           </motion.div>,
@@ -204,18 +204,18 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 {/* <div className="w-10 h-10 rounded-full bg-zinc-800/50 flex items-center justify-center">
-                  <ListMusic className="w-5 h-5 text-zinc-400" />
+                  <ListMusic className="w-5 h-5 text-vibra-secondary" />
                 </div> */}
                 <div className="min-w-0">
                 <h3 id="edit-playlist-title">Add to Playlist</h3>
-                  <p className="text-sm text-zinc-400 line-clamp-1">{song.title}</p>
+                  <p className="text-sm text-vibra-secondary line-clamp-1">{song.title}</p>
                 </div>
               </div>
               <button 
                 onClick={handleClose} 
                 className="p-2 hover:bg-zinc-800 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-zinc-400" />
+                <X className="w-5 h-5 text-vibra-secondary" />
               </button>
             </div>
           </div>
@@ -224,7 +224,7 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
           <div className="p-3 max-h-[350px] overflow-y-auto no-scrollbar">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader className="w-6 h-6 text-violet-500 animate-spin" />
+                <Loader className="w-6 h-6 text-primary animate-spin" />
               </div>
             ) : (
               <div className="space-y-1">
@@ -235,7 +235,7 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
                     className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-zinc-800/70 transition-all"
                   >
                     <div className="w-11 h-11 rounded-lg bg-zinc-800/50 flex items-center justify-center">
-                      <Plus className="w-5 h-5 text-zinc-400" />
+                      <Plus className="w-5 h-5 text-vibra-secondary" />
                     </div>
                     <span className="text-sm font-medium text-white">Create New Playlist</span>
                   </button>
@@ -244,7 +244,7 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
                     <input
                       value={newPlaylistName}
                       onChange={(e) => setNewPlaylistName(e.target.value)}
-                      className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50"
+                      className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
                       placeholder="Playlist name"
                       autoFocus
                       onKeyDown={(e) => {
@@ -270,7 +270,7 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
                       <button
                         onClick={handleCreateAndAdd}
                         disabled={!newPlaylistName.trim() || isSaving === "new"}
-                        className="flex-1 px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 disabled:opacity-50 text-white text-sm flex items-center justify-center transition-colors"
+                        className="flex-1 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary disabled:opacity-50 text-white text-sm flex items-center justify-center transition-colors"
                       >
                         {isSaving === "new" ? <Loader className="w-4 h-4 animate-spin" /> : "Create & Add"}
                       </button>
@@ -280,7 +280,7 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
 
                 {/* Empty State */}
                 {localPlaylists.length === 0 && !showCreate && !isLoading && (
-                  <div className="text-center py-8 text-zinc-500">
+                  <div className="text-center py-8 text-vibra-muted">
                     <Music className="w-11 h-11 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">No playlists yet</p>
                     <p className="text-xs mt-1">Create one to get started</p>
@@ -311,21 +311,21 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
                         ) : playlist.songs && playlist.songs.length > 0 && playlist.songs[0].imageUrl ? (
                           <img src={playlist.songs[0].imageUrl} alt="" className="w-full h-full object-cover" />
                         ) : (
-                          <ListMusic className="w-5 h-5 text-zinc-500" />
+                          <ListMusic className="w-5 h-5 text-vibra-muted" />
                         )}
                       </div>
                       
                       {/* Info */}
                       <div className="flex-1 text-left min-w-0">
                         <p className="text-sm font-medium text-white line-clamp-1">{playlist.name}</p>
-                        <p className="text-xs text-zinc-400">{playlist.songs?.length || 0} songs</p>
+                        <p className="text-xs text-vibra-secondary">{playlist.songs?.length || 0} songs</p>
                       </div>
 
                       {/* Checkbox */}
                       <div
                         className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
                           isInPlaylist
-                            ? "bg-violet-500"
+                            ? "bg-primary"
                             : "border-2 border-zinc-600"
                         }`}
                       >

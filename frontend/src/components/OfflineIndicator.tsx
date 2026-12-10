@@ -58,7 +58,7 @@ export const OfflineIndicator = () => {
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
           className="fixed bottom-[120px] md:bottom-[100px] left-0 right-0 z-[100] px-2"
         >
-        <div className="bg-violet-500 text-black rounded-lg px-4 py-2 flex items-center justify-between shadow-lg shadow-black/20">
+        <div className="bg-primary text-black rounded-lg px-4 py-2 flex items-center justify-between shadow-lg shadow-black/20">
           <div className="flex items-center gap-3">
             <WifiOff className="w-4 h-4 flex-shrink-0" />
             <span className="text-sm font-semibold">

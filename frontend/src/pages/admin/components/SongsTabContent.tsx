@@ -77,10 +77,10 @@ const SongsTabContent = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <CardTitle className="flex items-center gap-2 text-white">
-              <Music className="h-5 w-5 text-violet-500" />
+              <Music className="h-5 w-5 text-primary" />
               Songs Library
             </CardTitle>
-            <CardDescription className="text-zinc-400 mt-1">
+            <CardDescription className="text-vibra-secondary mt-1">
               Manage your music collection
             </CardDescription>
           </div>
@@ -92,17 +92,17 @@ const SongsTabContent = () => {
           <div className="flex items-center gap-4 text-sm">
             <div className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-zinc-400">Today:</span>
+              <span className="text-vibra-secondary">Today:</span>
               <span className="text-white font-medium">{recentStats.last24h}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-zinc-500" />
-              <span className="text-zinc-400">7 days:</span>
+              <Clock className="w-3.5 h-3.5 text-vibra-muted" />
+              <span className="text-vibra-secondary">7 days:</span>
               <span className="text-white font-medium">{recentStats.last7d}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-zinc-500" />
-              <span className="text-zinc-400">30 days:</span>
+              <Calendar className="w-3.5 h-3.5 text-vibra-muted" />
+              <span className="text-vibra-secondary">30 days:</span>
               <span className="text-white font-medium">{recentStats.last30d}</span>
             </div>
           </div>
@@ -118,7 +118,7 @@ const SongsTabContent = () => {
               className={cn(
                 "h-8 text-xs",
                 showRecentOnly 
-                  ? "bg-violet-600 hover:bg-violet-700 text-white" 
+                  ? "bg-primary hover:bg-primary text-white" 
                   : "border-zinc-700 hover:bg-zinc-800"
               )}
             >
@@ -128,13 +128,13 @@ const SongsTabContent = () => {
             
             <Tabs value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
               <TabsList className="h-8 bg-zinc-800 border border-zinc-700">
-                <TabsTrigger value="recent" className="text-xs h-6 px-2.5 data-[state=active]:bg-violet-600">
+                <TabsTrigger value="recent" className="text-xs h-6 px-2.5 data-[state=active]:bg-primary">
                   Recent
                 </TabsTrigger>
-                <TabsTrigger value="alphabetical" className="text-xs h-6 px-2.5 data-[state=active]:bg-violet-600">
+                <TabsTrigger value="alphabetical" className="text-xs h-6 px-2.5 data-[state=active]:bg-primary">
                   A-Z
                 </TabsTrigger>
-                <TabsTrigger value="artist" className="text-xs h-6 px-2.5 data-[state=active]:bg-violet-600">
+                <TabsTrigger value="artist" className="text-xs h-6 px-2.5 data-[state=active]:bg-primary">
                   Artist
                 </TabsTrigger>
               </TabsList>
@@ -144,9 +144,9 @@ const SongsTabContent = () => {
         
         {/* Recently Added Preview */}
         {recentStats.last24h > 0 && !showRecentOnly && (
-          <div className="mt-4 p-3 bg-gradient-to-r from-violet-500/10 to-transparent border border-violet-500/20 rounded-lg">
+          <div className="mt-4 p-3 bg-gradient-to-r from-primary/10 to-transparent border border-primary/20 rounded-lg">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-violet-300 flex items-center gap-2">
+              <p className="text-sm font-medium text-primary flex items-center gap-2">
                 <TrendingUp className="w-4 h-4" />
                 Just Added Today
               </p>
@@ -154,7 +154,7 @@ const SongsTabContent = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowRecentOnly(true)}
-                className="h-6 text-xs text-violet-400 hover:text-violet-300"
+                className="h-6 text-xs text-primary hover:text-primary"
               >
                 View all recent →
               </Button>
@@ -174,14 +174,14 @@ const SongsTabContent = () => {
                     <p className="text-xs font-medium text-white line-clamp-1 max-w-[120px]">
                       {song.title}
                     </p>
-                    <p className="text-[10px] text-zinc-400 line-clamp-1">
+                    <p className="text-[10px] text-vibra-secondary line-clamp-1">
                       {song.artist}
                     </p>
                   </div>
                 </div>
               ))}
               {recentStats.last24h > 5 && (
-                <div className="flex items-center px-3 text-xs text-zinc-400">
+                <div className="flex items-center px-3 text-xs text-vibra-secondary">
                   +{recentStats.last24h - 5} more
                 </div>
               )}

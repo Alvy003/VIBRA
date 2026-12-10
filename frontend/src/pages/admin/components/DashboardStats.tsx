@@ -10,15 +10,15 @@ const DashboardStats = () => {
 			icon: ListMusic,
 			label: "Total Songs",
 			value: stats.totalSongs.toString(),
-			bgColor: "bg-violet-500/10",
+			bgColor: "bg-primary/10",
 			iconColor: "text-emerald-500",
 		},
 		{
 			icon: Library,
 			label: "Total Albums",
 			value: stats.totalAlbums.toString(),
-			bgColor: "bg-violet-500/10",
-			iconColor: "text-violet-500",
+			bgColor: "bg-primary/10",
+			iconColor: "text-primary",
 		},
 		{
 			icon: Users2,

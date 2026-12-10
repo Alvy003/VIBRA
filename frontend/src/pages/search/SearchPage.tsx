@@ -1,5 +1,6 @@
 // pages/search/SearchPage.tsx
 import Topbar from "@/components/Topbar";
+import { SharpPlay } from "@/components/SharpIcons";
 import { Input } from "@/components/ui/input";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
@@ -15,7 +16,6 @@ import {
   X,
   Music,
   Loader2,
-  Play,
   Library,
   Globe,
   Disc3,
@@ -298,8 +298,8 @@ const SongHorizontalCard = ({
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           {!isTouchDevice && (
             <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
-              <div className="w-10 h-10 rounded-full bg-violet-600 flex items-center justify-center shadow-xl">
-                <Play className="w-5 h-5 text-black ml-0.5" fill="black" />
+              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-xl">
+                <SharpPlay className="w-5 h-5 text-black ml-0.5" fill="black"  />
               </div>
             </div>
           )}
@@ -676,7 +676,7 @@ useEffect(() => {
                     action={
                       <button
                         onClick={() => setSearchMode("online")}
-                        className="mt-3 flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium rounded-full transition-colors"
+                        className="mt-3 flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary text-white text-sm font-medium rounded-full transition-colors"
                       >
                         <Globe className="w-4 h-4" />
                         Search Online
@@ -772,7 +772,7 @@ const RichSearchResults = ({
                 onClick={() => onArtistClick(artist)}
                 className="flex flex-col items-center gap-2 w-[88px] flex-shrink-0 group"
               >
-                <div className="relative w-[72px] h-[72px] rounded-full overflow-hidden bg-zinc-800 ring-2 ring-transparent group-hover:ring-violet-500/40 group-active:ring-violet-500/40 transition-all shadow-lg">
+                <div className="relative w-[72px] h-[72px] rounded-full overflow-hidden bg-zinc-800 ring-2 ring-transparent group-hover:ring-primary/40 group-active:ring-primary/40 transition-all shadow-lg">
                   <SmartImage
                     src={artist.imageUrl}
                     alt={artist.name}
@@ -809,11 +809,11 @@ const RichSearchResults = ({
                   />
                   {!isTouchDevice && (
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end justify-end p-2">
-                      <div className="w-9 h-9 rounded-full bg-violet-600 flex items-center justify-center shadow-xl opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
-                        <Play
+                      <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shadow-xl opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
+                        <SharpPlay
                           className="w-4 h-4 text-black ml-0.5"
                           fill="black"
-                        />
+                         />
                       </div>
                     </div>
                   )}
@@ -853,11 +853,11 @@ const RichSearchResults = ({
                   />
                   {!isTouchDevice && (
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end justify-end p-2">
-                      <div className="w-9 h-9 rounded-full bg-violet-600 flex items-center justify-center shadow-xl opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
-                        <Play
+                      <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shadow-xl opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
+                        <SharpPlay
                           className="w-4 h-4 text-black ml-0.5"
                           fill="black"
-                        />
+                         />
                       </div>
                     </div>
                   )}

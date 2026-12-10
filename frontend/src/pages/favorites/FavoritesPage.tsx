@@ -1,6 +1,7 @@
 // src/pages/favorites/FavoritesPage.tsx
 import { useUser } from "@clerk/clerk-react";
-import { Heart, Play, Pause, Clock, ChevronLeft, Shuffle } from "lucide-react";
+import { SharpPlay, SharpPause } from "@/components/SharpIcons";
+import { Heart, Clock, ChevronLeft, Shuffle } from "lucide-react";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -218,7 +219,7 @@ const handlePlaySong = useCallback(async (index: number) => {
 
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <div className={cn(
-                "rounded-md bg-gradient-to-br from-violet-500 to-violet-700 flex items-center justify-center shrink-0 transition-all duration-300",
+                "rounded-md bg-gradient-to-br from-primary to-primary flex items-center justify-center shrink-0 transition-all duration-300",
                 isCompact ? "w-8 h-8" : "w-9 h-9"
               )}>
                 <Heart className={cn(
@@ -240,7 +241,7 @@ const handlePlaySong = useCallback(async (index: number) => {
               variant="ghost"
               className={cn(
                 "rounded-full shrink-0 transition-all duration-300",
-                isShuffle ? "text-violet-400 bg-violet-500/20" : "text-white/70 hover:text-white",
+                isShuffle ? "text-primary bg-primary/20" : "text-white/70 hover:text-white",
                 isCompact ? "w-8 h-8" : "w-9 h-9"
               )}
             >
@@ -255,15 +256,15 @@ const handlePlaySong = useCallback(async (index: number) => {
               size="icon"
               disabled={!hasFavourites}
               className={cn(
-                "rounded-full bg-violet-600/90 hover:bg-violet-500 flex items-center justify-center shadow-xl shrink-0",
+                "rounded-full bg-primary/90 hover:bg-primary flex items-center justify-center shadow-xl shrink-0",
                 "transition-all duration-300 hover:scale-105 active:scale-95 disabled:opacity-50",
                 isCompact ? "w-9 h-9" : "w-10 h-10"
               )}
             >
               {isPlayingFavorites ? (
-                <Pause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
+                <SharpPause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
               ) : (
-                <Play className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
+                <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
               )}
             </Button>
           </div>
@@ -321,7 +322,7 @@ const handlePlaySong = useCallback(async (index: number) => {
                 }}
               >
                 <div className={cn(
-                  "rounded-lg bg-gradient-to-br from-violet-500 to-violet-700 flex items-center justify-center shadow-2xl transition-all duration-300 ease-out",
+                  "rounded-lg bg-gradient-to-br from-primary to-primary flex items-center justify-center shadow-2xl transition-all duration-300 ease-out",
                   isCompact ? "w-[180px] h-[180px]" :
                     isMedium ? "w-[180px] h-[180px]" :
                       "w-[220px] h-[220px] md:w-[200px] md:h-[200px]"
@@ -382,7 +383,7 @@ const handlePlaySong = useCallback(async (index: number) => {
                 className={cn(
                   "rounded-full border transition-all duration-300 ease-out",
                   isShuffle
-                    ? "border-violet-500/50 text-violet-400 bg-violet-500/20"
+                    ? "border-primary/50 text-primary bg-primary/20"
                     : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
                   isCompact ? "w-10 h-10" : "w-12 h-12"
                 )}
@@ -399,15 +400,15 @@ const handlePlaySong = useCallback(async (index: number) => {
                 size="icon"
                 disabled={!hasFavourites}
                 className={cn(
-                  "rounded-full bg-violet-600/90 hover:bg-violet-500 flex items-center justify-center shadow-xl",
+                  "rounded-full bg-primary/90 hover:bg-primary flex items-center justify-center shadow-xl",
                   "transition-all duration-300 ease-out active:scale-95 disabled:opacity-50",
                   isCompact ? "w-12 h-12" : "w-14 h-14"
                 )}
               >
                 {isPlayingFavorites ? (
-                  <Pause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black" />
+                  <SharpPause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
                 ) : (
-                  <Play className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black" />
+                  <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
                 )}
               </Button>
             </div>
@@ -431,8 +432,8 @@ const handlePlaySong = useCallback(async (index: number) => {
                 {/* Empty State */}
                 {!hasFavourites && (
                   <div className="flex flex-col items-center justify-center py-20 text-zinc-500">
-                    <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-violet-600/20 to-violet-800/20 flex items-center justify-center mb-4">
-                      <Heart className="w-10 h-10 text-violet-400/50" />
+                    <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-primary/20 to-primary/20 flex items-center justify-center mb-4">
+                      <Heart className="w-10 h-10 text-primary/50" />
                     </div>
                     <p className="font-medium text-lg text-zinc-300">Songs you like will appear here</p>
                     <p className="text-sm mt-2 text-zinc-500">Save songs by tapping the heart icon</p>
@@ -476,14 +477,14 @@ const handlePlaySong = useCallback(async (index: number) => {
                                 />
                                 {isCurrentSong && isPlaying && (
                                   <div className="absolute inset-0 bg-black/50 rounded flex items-center justify-center">
-                                    <span className="text-violet-400 text-sm animate-pulse">♫</span>
+                                    <span className="text-primary text-sm animate-pulse">♫</span>
                                   </div>
                                 )}
                               </div>
                               <div className="flex flex-col min-w-0">
                                 <span className={cn(
                                   "font-medium truncate text-sm transition-colors duration-200",
-                                  isCurrentSong ? "text-violet-400" : "text-white"
+                                  isCurrentSong ? "text-primary" : "text-white"
                                 )}>
                                   {song.title}
                                 </span>
@@ -526,14 +527,14 @@ const handlePlaySong = useCallback(async (index: number) => {
                                 />
                                 {isCurrentSong && isPlaying && (
                                   <div className="absolute inset-0 bg-black/50 rounded flex items-center justify-center">
-                                    <span className="text-violet-400 text-sm animate-pulse">♫</span>
+                                    <span className="text-primary text-sm animate-pulse">♫</span>
                                   </div>
                                 )}
                               </div>
                               <div className="flex flex-col min-w-0">
                                 <span className={cn(
                                   "font-medium truncate text-sm transition-colors duration-200",
-                                  isCurrentSong ? "text-violet-400" : "text-white"
+                                  isCurrentSong ? "text-primary" : "text-white"
                                 )}>
                                   {song.title}
                                 </span>
@@ -572,7 +573,7 @@ const handlePlaySong = useCallback(async (index: number) => {
                           {/* Index - Desktop only */}
                           <div className="hidden md:flex items-center justify-center">
                             {isCurrentSong && isPlaying ? (
-                              <div className="w-4 h-4 flex items-center justify-center text-violet-400">
+                              <div className="w-4 h-4 flex items-center justify-center text-primary">
                                 <span className="text-sm animate-pulse">♫</span>
                               </div>
                             ) : (
@@ -580,7 +581,7 @@ const handlePlaySong = useCallback(async (index: number) => {
                                 <span className="text-zinc-500 text-sm group-hover:hidden">
                                   {index + 1}
                                 </span>
-                                <Play className="h-4 w-4 text-zinc-300 hidden group-hover:block" />
+                                <SharpPlay className="h-4 w-4 text-zinc-300 hidden group-hover:block"  />
                               </>
                             )}
                           </div>
@@ -596,14 +597,14 @@ const handlePlaySong = useCallback(async (index: number) => {
                               />
                               {isCurrentSong && isPlaying && (
                                 <div className="absolute inset-0 bg-black/50 rounded flex items-center justify-center md:hidden">
-                                  <span className="text-violet-400 text-lg animate-pulse">♫</span>
+                                  <span className="text-primary text-lg animate-pulse">♫</span>
                                 </div>
                               )}
                             </div>
                             <div className="flex flex-col min-w-0">
                               <span className={cn(
                                 "font-medium truncate text-sm transition-colors duration-200",
-                                isCurrentSong ? "text-violet-400" : "text-white"
+                                isCurrentSong ? "text-primary" : "text-white"
                               )}>
                                 {song.title}
                               </span>

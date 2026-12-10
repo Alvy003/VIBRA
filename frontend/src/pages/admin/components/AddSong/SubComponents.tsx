@@ -1,11 +1,12 @@
 import { useRef, useState, useCallback, useEffect } from "react";
+import { SharpPlay, SharpPause } from "@/components/SharpIcons";
 import {
   Music, X, Check,
   Loader2, AlertCircle,
   Globe,
   AlertTriangle, SkipForward, CheckCircle2, XCircle,
   Film, Languages, ThumbsUp, ThumbsDown,
-  Keyboard, Ban, Info, Play, Pause,
+  Keyboard, Ban, Info,
   Volume2, VolumeX, Monitor, Sparkles, Disc3,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -38,8 +39,8 @@ import { formatDuration, formatFileSize } from "./utils";
 export const MobileBlockScreen = () => (
   <div className="fixed inset-0 z-50 bg-zinc-900 flex items-center justify-center p-6 sm:hidden">
     <div className="text-center space-y-4 max-w-sm">
-      <div className="w-16 h-16 rounded-full bg-violet-500/20 flex items-center justify-center mx-auto">
-        <Monitor className="w-8 h-8 text-violet-400" />
+      <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto">
+        <Monitor className="w-8 h-8 text-primary" />
       </div>
       <h2 className="text-xl font-bold text-white">Desktop Required</h2>
       <p className="text-zinc-400 text-sm">
@@ -84,7 +85,7 @@ export const ConfidenceBadge = ({ confidence }: { confidence: number }) => {
 
 export const WarningBadge = ({ warning }: { warning: MetadataWarning }) => {
   const config: Record<MetadataWarning, { icon: typeof AlertCircle; label: string; color: string }> = {
-    non_latin: { icon: Languages, label: "Foreign", color: "bg-purple-500/20 text-purple-400" },
+    non_latin: { icon: Languages, label: "Foreign", color: "bg-primary/20 text-primary" },
     soundtrack: { icon: Film, label: "Soundtrack", color: "bg-blue-500/20 text-blue-400" },
     low_confidence: { icon: AlertCircle, label: "Low Match", color: "bg-amber-500/20 text-amber-400" },
     mismatch_filename: { icon: XCircle, label: "Mismatch", color: "bg-red-500/20 text-red-400" },
@@ -107,7 +108,7 @@ export const SourceBadge = ({ source }: { source: MetadataResult["source"] }) =>
   const config: Record<string, { label: string; color: string }> = {
     itunes: { label: "iTunes", color: "bg-pink-500/20 text-pink-400" },
     musicbrainz: { label: "MusicBrainz", color: "bg-orange-500/20 text-orange-400" },
-    deezer: { label: "Deezer", color: "bg-purple-500/20 text-purple-400" },
+    deezer: { label: "Deezer", color: "bg-primary/20 text-primary" },
     filename: { label: "Filename", color: "bg-zinc-500/20 text-zinc-400" },
   };
 
@@ -134,7 +135,7 @@ export const CloudProviderSelector = ({
   return (
     <div className="space-y-1.5">
       <label className="text-xs font-medium text-zinc-300 flex items-center gap-1.5">
-        <Globe className="w-3.5 h-3.5 text-violet-400" />
+        <Globe className="w-3.5 h-3.5 text-primary" />
         Cloud Storage
       </label>
       <div className="grid grid-cols-2 gap-2">
@@ -204,11 +205,11 @@ export const AlbumSuggestionChips = ({
               className={cn(
                 "flex items-center gap-2 px-3 py-2 rounded-lg border transition-all text-left flex-1 min-w-0",
                 isSelected
-                  ? "border-violet-500 bg-violet-500/10"
+                  ? "border-primary bg-primary/10"
                   : "border-zinc-700 bg-zinc-800/50 hover:border-zinc-600"
               )}
             >
-              <Disc3 className={cn("w-4 h-4 shrink-0", isSelected ? "text-violet-400" : "text-zinc-500")} />
+              <Disc3 className={cn("w-4 h-4 shrink-0", isSelected ? "text-primary" : "text-zinc-500")} />
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-white line-clamp-1">{suggestion.albumTitle}</p>
                 <p className="text-[10px] text-zinc-500 line-clamp-1">
@@ -218,7 +219,7 @@ export const AlbumSuggestionChips = ({
                   )}
                 </p>
               </div>
-              {isSelected && <Check className="w-3.5 h-3.5 text-violet-400 shrink-0" />}
+              {isSelected && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
             </button>
           );
         })}
@@ -348,11 +349,11 @@ export const AudioPlayer = ({
           className={cn(
             "w-10 h-10 rounded-full flex items-center justify-center transition-all shrink-0",
             isPlaying
-              ? "bg-violet-600 text-white shadow-lg shadow-violet-500/25"
+              ? "bg-primary text-white shadow-lg shadow-primary/25"
               : "bg-zinc-700 text-zinc-300 hover:bg-zinc-600"
           )}
         >
-          {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+          {isPlaying ? <SharpPause className="w-4 h-4"  /> : <SharpPlay className="w-4 h-4 ml-0.5"  />}
         </button>
       </div>
 
@@ -466,9 +467,9 @@ export const DropZone = ({
         error
           ? "border-red-500/50 bg-red-500/5"
           : isDragOver
-          ? "border-violet-500 bg-violet-500/10"
+          ? "border-primary bg-primary/10"
           : file
-          ? "border-violet-500/50 bg-violet-500/5"
+          ? "border-primary/50 bg-primary/5"
           : "border-zinc-700 hover:border-zinc-600 bg-zinc-800/30",
         className
       )}
@@ -492,8 +493,8 @@ export const DropZone = ({
               <img src={preview} alt="Preview" className="w-full h-full object-cover" />
             </div>
           ) : (
-            <div className="w-10 h-10 rounded-lg bg-violet-500/20 flex items-center justify-center shrink-0">
-              <Icon className="w-4 h-4 text-violet-400" />
+            <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
+              <Icon className="w-4 h-4 text-primary" />
             </div>
           )}
           <div className="flex-1 min-w-0">
@@ -501,7 +502,7 @@ export const DropZone = ({
             <p className="text-[10px] text-zinc-400">{formatFileSize(file.size)}</p>
           </div>
           {isLoading ? (
-            <Loader2 className="w-4 h-4 text-violet-400 animate-spin shrink-0" />
+            <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0" />
           ) : (
             <button
               onClick={(e) => {
@@ -518,9 +519,9 @@ export const DropZone = ({
         <div className="p-3 flex flex-col items-center justify-center text-center">
           <div className={cn(
             "w-8 h-8 rounded-full flex items-center justify-center mb-1.5 transition-colors",
-            isDragOver ? "bg-violet-500/20" : "bg-zinc-800"
+            isDragOver ? "bg-primary/20" : "bg-zinc-800"
           )}>
-            <Icon className={cn("w-4 h-4", isDragOver ? "text-violet-400" : "text-zinc-400")} />
+            <Icon className={cn("w-4 h-4", isDragOver ? "text-primary" : "text-zinc-400")} />
           </div>
           <p className="text-xs font-medium text-zinc-300">{label}</p>
           <p className="text-[10px] text-zinc-500">{sublabel}</p>
@@ -551,7 +552,7 @@ export const QueueItem = ({
     className={cn(
       "flex items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-all",
       isActive
-        ? "bg-violet-500/20 border border-violet-500/50"
+        ? "bg-primary/20 border border-primary/50"
         : item.status === "success"
         ? "bg-green-500/10 border border-green-500/30"
         : item.status === "error"
@@ -603,7 +604,7 @@ export const QueueItem = ({
         <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
       )}
       {item.status === "processing" && <Loader2 className="w-3.5 h-3.5 text-blue-400 animate-spin" />}
-      {item.status === "uploading" && <Loader2 className="w-3.5 h-3.5 text-violet-400 animate-spin" />}
+      {item.status === "uploading" && <Loader2 className="w-3.5 h-3.5 text-primary animate-spin" />}
       {item.status === "success" && <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />}
       {item.status === "error" && <XCircle className="w-3.5 h-3.5 text-red-400" />}
       {item.status === "skipped" && <Ban className="w-3.5 h-3.5 text-zinc-500" />}

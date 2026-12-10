@@ -2,7 +2,8 @@
 import { useUIStore } from "@/stores/useUIStore";
 import FriendsActivity from "../components/FriendsActivity" 
 import { AnimatePresence, motion } from "framer-motion";
-import { PanelRightClose, Users, ListMusic, ChevronLeft, Laptop } from "lucide-react";
+import { PanelRightClose, Users, ChevronLeft } from "lucide-react";
+import { QueueIcon, SharpDevice } from "@/components/SharpIcons";
 import ConnectPanel from "./ConnectPanel";
 import { cn } from "@/lib/utils";
 import { useState } from "react"; //useMemo
@@ -51,7 +52,7 @@ const RightSidebar = () => {
               >
                 <ChevronLeft className={cn(
                   "size-7 transition-colors",
-                  isTouch || isHovered ? "text-white" : "text-zinc-500"
+                  isTouch || isHovered ? "text-white" : "text-vibra-muted"
                 )} />
               </button>
             </TooltipTrigger>
@@ -82,14 +83,14 @@ const RightSidebar = () => {
                   className="size-8 rounded-lg hover:bg-zinc-800/60 transition-colors flex items-center justify-center"
                 >
                   {isTouch || isHovered ? (
-                    <PanelRightClose className="size-5 text-zinc-400 hover:text-white transition-colors" />
+                    <PanelRightClose className="size-5 text-vibra-secondary hover:text-white transition-colors" />
                   ) : (
                     sidePanelView === "queue" ? (
-                      <ListMusic className="size-5 text-zinc-400" />
+                      <QueueIcon size={16} className="text-vibra-secondary" />
                     ) : sidePanelView === "connect" ? (
-                      <Laptop className="size-5 text-zinc-400" />
+                      <SharpDevice size={18} className="text-vibra-secondary" />
                     ) : (
-                      <Users className="size-5 text-zinc-400" />
+                      <Users className="size-5 text-vibra-secondary" />
                     )
                   )}
                 </button>
@@ -106,14 +107,6 @@ const RightSidebar = () => {
                 : "Friend Activity"}
             </h2>
           </div>
-
-          {/* Online count - shown only for Friends view */}
-          {/* {sidePanelView === "friends" && onlineCount > 0 && (
-            <div className="flex items-center gap-1.5">
-              <div className="w-2 h-2 bg-violet-500 rounded-full animate-pulse" />
-              <span className="text-xs text-zinc-400">{onlineCount} online</span>
-            </div>
-          )} */}
         </div>
 
         {/* Content */}

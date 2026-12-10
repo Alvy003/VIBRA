@@ -1,12 +1,11 @@
 // src/pages/external/ExternalArtistPage.tsx
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import { SharpPlay, SharpPause } from "@/components/SharpIcons";
 import { useParams, useNavigate } from "react-router-dom";
 import { useStreamStore } from "@/stores/useStreamStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { Button } from "@/components/ui/button";
 import {
-  Play,
-  Pause,
   ChevronLeft,
   ChevronRight,
   Music,
@@ -238,7 +237,7 @@ const ArtistSongRow = ({
       className={cn(
         "group flex items-center gap-3 rounded-lg cursor-pointer transition-all",
         isCompact ? "px-2 py-2" : "px-2 py-2.5",
-        isCurrentSong ? "bg-violet-500/10 hover:bg-violet-500/15" : "hover:bg-white/[0.04] active:bg-white/[0.06]"
+        isCurrentSong ? "bg-primary/10 hover:bg-primary/15" : "hover:bg-white/[0.04] active:bg-white/[0.06]"
       )}
     >
 {/* Index / Play indicator - only on desktop */}
@@ -246,14 +245,14 @@ const ArtistSongRow = ({
   <div className="w-6 text-center shrink-0">
     {isCurrentSong && isPlaying ? (
       <div className="flex items-center justify-center gap-[2px]">
-        <span className="w-[3px] h-3 bg-violet-400 rounded-full animate-pulse" />
-        <span className="w-[3px] h-4 bg-violet-400 rounded-full animate-pulse" style={{ animationDelay: "0.15s" }} />
-        <span className="w-[3px] h-2.5 bg-violet-400 rounded-full animate-pulse" style={{ animationDelay: "0.3s" }} />
+        <span className="w-[3px] h-3 bg-primary rounded-full animate-pulse" />
+        <span className="w-[3px] h-4 bg-primary rounded-full animate-pulse" style={{ animationDelay: "0.15s" }} />
+        <span className="w-[3px] h-2.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: "0.3s" }} />
       </div>
     ) : (
       <>
-        <span className={cn("text-xs tabular-nums group-hover:hidden", isCurrentSong ? "text-violet-400 font-semibold" : "text-zinc-500")}>{index + 1}</span>
-        <Play className="w-3.5 h-3.5 text-white hidden group-hover:block mx-auto" />
+        <span className={cn("text-xs tabular-nums group-hover:hidden", isCurrentSong ? "text-primary font-semibold" : "text-zinc-500")}>{index + 1}</span>
+        <SharpPlay className="w-3.5 h-3.5 text-white hidden group-hover:block mx-auto"  />
       </>
     )}
   </div>
@@ -268,7 +267,7 @@ const ArtistSongRow = ({
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className={cn("font-medium line-clamp-1 leading-tight", isCompact ? "text-[13px]" : "text-sm", isCurrentSong ? "text-violet-300" : "text-white")}>{song.title}</p>
+        <p className={cn("font-medium line-clamp-1 leading-tight", isCompact ? "text-[13px]" : "text-sm", isCurrentSong ? "text-primary" : "text-white")}>{song.title}</p>
         <p className={cn("text-zinc-400 line-clamp-1", isCompact ? "text-[11px]" : "text-xs")}>{song.album || song.artist}</p>
       </div>
       {showDuration && song.duration > 0 && (
@@ -305,15 +304,15 @@ const ArtistAlbumCard = ({
       {album.imageUrl ? (
         <img src={album.imageUrl} alt={album.title} className="w-full h-full object-cover" loading="lazy" />
       ) : (
-        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-800 to-purple-900">
+        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary to-primary">
           <Disc3 className="w-10 h-10 text-white/30" />
         </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       {!isTouchDevice && (
         <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
-          <div className="w-10 h-10 rounded-full bg-violet-600 flex items-center justify-center shadow-xl">
-            <Play className="w-5 h-5 text-black ml-0.5" fill="black" />
+          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-xl">
+            <SharpPlay className="w-5 h-5 text-black ml-0.5" fill="black"  />
           </div>
         </div>
       )}
@@ -479,7 +478,7 @@ const ExternalArtistPage = () => {
       <main className="h-full rounded-lg bg-gradient-to-b from-zinc-800 to-zinc-900 flex flex-col items-center justify-center gap-4">
         <User className="w-12 h-12 text-zinc-600" />
         <p className="text-zinc-400">Artist not found</p>
-        <button onClick={() => navigate(-1)} className="text-sm text-violet-400 hover:text-violet-300">Go back</button>
+        <button onClick={() => navigate(-1)} className="text-sm text-primary hover:text-primary">Go back</button>
       </main>
     );
   }
@@ -527,7 +526,7 @@ const ExternalArtistPage = () => {
                   variant="ghost"
                   className={cn(
                     "rounded-full shrink-0 transition-all duration-300",
-                    isShuffle ? "text-violet-400 bg-violet-500/20" : "text-white/70 hover:text-white",
+                    isShuffle ? "text-primary bg-primary/20" : "text-white/70 hover:text-white",
                     isCompact ? "w-8 h-8" : "w-9 h-9"
                   )}
                 >
@@ -537,15 +536,15 @@ const ExternalArtistPage = () => {
                   onClick={handlePlayPause}
                   size="icon"
                   className={cn(
-                    "rounded-full bg-violet-600/90 hover:bg-violet-500 flex items-center justify-center shadow-xl shrink-0",
+                    "rounded-full bg-primary/90 hover:bg-primary flex items-center justify-center shadow-xl shrink-0",
                     "transition-all duration-300 hover:scale-105 active:scale-95",
                     isCompact ? "w-9 h-9" : "w-10 h-10"
                   )}
                 >
                   {isArtistPlaying ? (
-                    <Pause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
+                    <SharpPause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
                   ) : (
-                    <Play className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
+                    <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
                   )}
                 </Button>
               </>
@@ -688,7 +687,7 @@ const ExternalArtistPage = () => {
                   variant="ghost"
                   className={cn(
                     "rounded-full border transition-all duration-300 ease-out",
-                    isShuffle ? "border-violet-500/50 text-violet-400 bg-violet-500/20" : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
+                    isShuffle ? "border-primary/50 text-primary bg-primary/20" : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
                     isCompact ? "w-10 h-10" : "w-12 h-12"
                   )}
                   title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
@@ -700,15 +699,15 @@ const ExternalArtistPage = () => {
                   onClick={handlePlayPause}
                   size="icon"
                   className={cn(
-                    "rounded-full bg-violet-600 hover:bg-violet-500 flex items-center justify-center shadow-xl",
+                    "rounded-full bg-primary hover:bg-primary flex items-center justify-center shadow-xl",
                     "transition-all duration-300 ease-out hover:scale-105 active:scale-95",
                     isCompact ? "w-12 h-12" : "w-14 h-14"
                   )}
                 >
                   {isArtistPlaying ? (
-                    <Pause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black" />
+                    <SharpPause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
                   ) : (
-                    <Play className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black" />
+                    <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
                   )}
                 </Button>
               </div>

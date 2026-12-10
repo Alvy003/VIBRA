@@ -3,9 +3,18 @@ import { usePlayerStore } from "@/stores/usePlayerStore";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { 
-  Play, Pause, SkipBack, SkipForward, ChevronDown, 
-  Shuffle, Repeat, ListMusic, MoreVertical
+  ChevronDown, 
+  MoreVertical
 } from "lucide-react";
+import {
+  SharpPlay,
+  SharpPause,
+  SharpSkipBack,
+  SharpSkipNext,
+  SharpShuffle,
+  SharpRepeat,
+  QueueIcon,
+} from "@/components/SharpIcons";
 import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
 import { useState, useEffect, useCallback, lazy, Suspense, useRef } from "react";
 import LikeButton from "@/pages/home/components/LikeButton";
@@ -19,7 +28,6 @@ import { useLyricsStore } from "@/stores/useLyricsStore";
 import { MicVocal } from "lucide-react";
 import LyricsContainer from "@/components/LyricsContainer";
 import LyricsOptionsMenu from "@/components/LyricsOptionsMenu";
-import SleepTimer from "@/components/SleepTimer";
 
 const formatTime = (seconds: number) => {
   if (!seconds || isNaN(seconds)) return "0:00";
@@ -81,7 +89,6 @@ const MiniPlayer = () => {
   const [queueOpen, setQueueOpen] = useState(false);
   const [songOptionsOpen, setSongOptionsOpen] = useState(false);
   const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(false);
-  const [sleepTimerOpen, setSleepTimerOpen] = useState(false);
 
   // Swipe-to-dismiss state
   const dragY = useMotionValue(0);
@@ -352,7 +359,7 @@ const MiniPlayer = () => {
                     className="bg-transparent text-white active:bg-white/10 rounded-full h-9 w-9 shadow-lg transition-transform"
                     onClick={(e) => { e.stopPropagation(); togglePlay(); }}
                   >
-                    {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
+                    {isPlaying ? <SharpPause size={16} /> : <SharpPlay size={16} className="ml-0.5" />}
                   </Button>
 
                   <Button
@@ -364,7 +371,7 @@ const MiniPlayer = () => {
                     }}
                     className="text-white h-9 w-9 rounded-full active:bg-white/20 transition-colors duration-200"
                   >
-                    <SkipForward className="h-4 w-4" />
+                    <SharpSkipNext size={16} />
                   </Button>
                 </div>
               </div>
@@ -372,7 +379,7 @@ const MiniPlayer = () => {
               {/* Progress bar at bottom */}
               <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
                 <motion.div
-                  className="h-1/2 bg-white/70"
+                  className="h-1/2 bg-vibra-secondary"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -408,7 +415,7 @@ const MiniPlayer = () => {
   />
 
   {/* Soft color accents */}
-  <div className="absolute inset-0 bg-gradient-to-tr from-violet-500/10 via-transparent to-fuchsia-500/10" />
+  <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-fuchsia-500/10" />
 
   {/* Subtle highlight */}
   <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,255,255,0.10),rgba(0,0,0,0.0)_40%)]" />
@@ -452,7 +459,7 @@ const MiniPlayer = () => {
           <Button
             size="icon"
             variant="ghost"
-            className="text-white/70 active:bg-white/10 h-10 w-10"
+            className="text-vibra-secondary active:bg-white/10 h-10 w-10"
             onClick={() => {
               if (isLyricsVisible) {
                 setLyricsVisible(false);
@@ -485,7 +492,7 @@ const MiniPlayer = () => {
               <Button
                 size="icon"
                 variant="ghost"
-                className="text-white/70 hover:text-white active:bg-white/10 h-10 w-10"
+                className="text-vibra-secondary hover:text-white active:bg-white/10 h-10 w-10"
                 onClick={() => setSongOptionsOpen(true)}
               >
                 <MoreVertical className="h-6 w-6" />
@@ -548,10 +555,10 @@ const MiniPlayer = () => {
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="text-white/70 h-10 w-10 active:scale-90 transition-transform"
+                    className="text-vibra-secondary h-10 w-10 active:scale-90 transition-transform"
                     onClick={playPrevious}
                   >
-                    <SkipBack className="h-5 w-5" fill="white" fillOpacity={0.7} />
+                    <SharpSkipBack size={20} color="rgba(255,255,255,0.7)" />
                   </Button>
                   
                   <Button
@@ -560,19 +567,19 @@ const MiniPlayer = () => {
                     onClick={togglePlay}
                   >
                     {isPlaying ? (
-                      <Pause className="h-6 w-6" fill="black" />
+                      <SharpPause size={24} color="black" />
                     ) : (
-                      <Play className="h-6 w-6 ml-0.5" fill="black" />
+                      <SharpPlay size={24} color="black" className="ml-0.5" />
                     )}
                   </Button>
                   
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="text-white/70 h-10 w-10 active:scale-90 transition-transform"
+                    className="text-vibra-secondary h-10 w-10 active:scale-90 transition-transform"
                     onClick={playNext}
                   >
-                    <SkipForward className="h-5 w-5" fill="white" fillOpacity={0.7} />
+                    <SharpSkipNext size={20} color="rgba(255,255,255,0.7)" />
                   </Button>
                 </div>
               </div>
@@ -696,12 +703,12 @@ const MiniPlayer = () => {
                     className={cn(
                       "h-12 w-12 transition-all active:scale-90",
                       isShuffle
-                        ? "text-violet-400 scale-105"
-                        : "text-white/70"
+                        ? "text-primary scale-105"
+                        : "text-vibra-secondary"
                     )}
                     onClick={toggleShuffle}
                   >
-                    <Shuffle className="h-5 w-5" />
+                    <SharpShuffle size={20} />
                   </Button>
 
                   <Button
@@ -710,7 +717,7 @@ const MiniPlayer = () => {
                     className="text-white h-14 w-14 active:bg-white/10 active:scale-90 transition-transform"
                     onClick={playPrevious}
                   >
-                    <SkipBack className="h-7 w-7" fill="white" />
+                    <SharpSkipBack size={28} color="white" />
                   </Button>
 
                   <Button
@@ -719,9 +726,9 @@ const MiniPlayer = () => {
                     onClick={togglePlay}
                   >
                     {isPlaying ? (
-                      <Pause className="h-11 w-11" fill="black" />
+                      <SharpPause size={28} color="black" />
                     ) : (
-                      <Play className="h-11 w-11 ml-1" fill="black" />
+                      <SharpPlay size={28} color="black" className="ml-1" />
                     )}
                   </Button>
 
@@ -731,7 +738,7 @@ const MiniPlayer = () => {
                     className="text-white h-14 w-14 active:bg-white/10 active:scale-90 transition-transform"
                     onClick={playNext}
                   >
-                    <SkipForward className="h-7 w-7" fill="white" />
+                    <SharpSkipNext size={28} color="white" />
                   </Button>
 
                   <Button
@@ -740,12 +747,12 @@ const MiniPlayer = () => {
                     className={cn(
                       "h-12 w-12 transition-all active:scale-90",
                       isRepeat
-                        ? "text-violet-400 scale-105"
-                        : "text-white/70"
+                        ? "text-primary scale-105"
+                        : "text-vibra-secondary"
                     )}
                     onClick={toggleRepeat}
                   >
-                    <Repeat className="h-5 w-5" />
+                    <SharpRepeat size={20} />
                   </Button>
                 </div>
                 
@@ -770,19 +777,13 @@ const MiniPlayer = () => {
                     className="text-white/80 h-12 w-12 active:scale-90 transition-transform"
                     onClick={() => setQueueOpen(true)}
                   >
-                    <ListMusic className="h-6 w-6" />
+                    <QueueIcon size={22} />
                   </Button>
                 </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
-
-        <SleepTimer
-          externalOpen={sleepTimerOpen}
-          onExternalClose={() => setSleepTimerOpen(false)}
-          hideTrigger
-        />
 
         {/* Queue Sheet */}
         <BottomSheet
@@ -796,7 +797,7 @@ const MiniPlayer = () => {
           </Suspense>
         </BottomSheet>
 
-        {/* Song Options Sheet — NOW INCLUDES SLEEP TIMER */}
+        {/* Song Options Sheet */}
         <BottomSheet
           isOpen={songOptionsOpen}
           onClose={() => setSongOptionsOpen(false)}
@@ -827,7 +828,6 @@ const MiniPlayer = () => {
               variant="mobile-sheet"
               onToggleFullscreen={toggleBrowserFullscreen}
               isFullscreen={isBrowserFullscreen}
-              onOpenSleepTimer={() => setSleepTimerOpen(true)}
             />
           </div>
         </BottomSheet>

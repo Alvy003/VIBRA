@@ -1,9 +1,10 @@
 // src/pages/playlist/PlaylistPage.tsx
 import { Button } from "@/components/ui/button";
+import { SharpPlay, SharpPause } from "@/components/SharpIcons";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePlaylistStore } from "@/stores/usePlaylistStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
-import { ChevronLeft, Clock, Pause, Play, Pencil, ListMusic, Loader, Shuffle } from "lucide-react";
+import { ChevronLeft, Clock, Pencil, ListMusic, Loader, Shuffle } from "lucide-react";
 import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { formatDuration } from "@/pages/album/AlbumPage";
@@ -94,8 +95,8 @@ const PlaylistCover = ({ songs, imageUrl, className }: { songs: Song[]; imageUrl
 
   if (covers.length === 0) {
     return (
-      <div className={cn("w-full h-full bg-gradient-to-br from-violet-600/30 to-fuchsia-600/30 flex items-center justify-center rounded-lg", className)}>
-        <ListMusic className="w-16 h-16 text-violet-400/50" />
+      <div className={cn("w-full h-full bg-gradient-to-br from-primary/30 to-fuchsia-600/30 flex items-center justify-center rounded-lg", className)}>
+        <ListMusic className="w-16 h-16 text-primary/50" />
       </div>
     );
   }
@@ -123,8 +124,8 @@ const PlaylistCoverSmall = ({ songs, imageUrl, className }: { songs: Song[]; ima
 
   if (covers.length === 0) {
     return (
-      <div className={cn("w-full h-full bg-gradient-to-br from-violet-600/30 to-fuchsia-600/30 flex items-center justify-center rounded", className)}>
-        <ListMusic className="w-4 h-4 text-violet-400/50" />
+      <div className={cn("w-full h-full bg-gradient-to-br from-primary/30 to-fuchsia-600/30 flex items-center justify-center rounded", className)}>
+        <ListMusic className="w-4 h-4 text-primary/50" />
       </div>
     );
   }
@@ -216,7 +217,7 @@ const PlaylistPage = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-full text-violet-500 bg-zinc-900">
+      <div className="flex items-center justify-center h-full text-primary bg-zinc-900">
         <Loader className="w-5 h-5 animate-spin" />
       </div>
     );
@@ -291,7 +292,7 @@ const PlaylistPage = () => {
               variant="ghost"
               className={cn(
                 "rounded-full shrink-0 transition-all duration-300",
-                isShuffle ? "text-violet-400 bg-violet-500/20" : "text-white/70 hover:text-white",
+                isShuffle ? "text-primary bg-primary/20" : "text-white/70 hover:text-white",
                 isCompact ? "w-8 h-8" : "w-9 h-9"
               )}
             >
@@ -306,15 +307,15 @@ const PlaylistPage = () => {
               size="icon"
               disabled={currentPlaylist.songs.length === 0}
               className={cn(
-                "rounded-full bg-violet-600/90 hover:bg-violet-500 flex items-center justify-center shadow-xl shrink-0",
+                "rounded-full bg-primary/90 hover:bg-primary flex items-center justify-center shadow-xl shrink-0",
                 "transition-all duration-300 hover:scale-105 active:scale-95 disabled:opacity-50",
                 isCompact ? "w-9 h-9" : "w-10 h-10"
               )}
             >
               {isPlaylistPlaying ? (
-                <Pause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
+                <SharpPause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
               ) : (
-                <Play className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
+                <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
               )}
             </Button>
           </div>
@@ -439,7 +440,7 @@ const PlaylistPage = () => {
                 className={cn(
                   "rounded-full border transition-all duration-300 ease-out",
                   isShuffle
-                    ? "border-violet-500/50 text-violet-400 bg-violet-500/20"
+                    ? "border-primary/50 text-primary bg-primary/20"
                     : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
                   isCompact ? "w-10 h-10" : "w-12 h-12"
                 )}
@@ -456,15 +457,15 @@ const PlaylistPage = () => {
                 size="icon"
                 disabled={currentPlaylist.songs.length === 0}
                 className={cn(
-                  "rounded-full bg-violet-600 hover:bg-violet-500 flex items-center justify-center shadow-xl",
+                  "rounded-full bg-primary hover:bg-primary flex items-center justify-center shadow-xl",
                   "transition-all duration-300 ease-out hover:scale-105 active:scale-95 disabled:opacity-50",
                   isCompact ? "w-12 h-12" : "w-14 h-14"
                 )}
               >
                 {isPlaylistPlaying ? (
-                  <Pause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black" />
+                  <SharpPause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
                 ) : (
-                  <Play className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black" />
+                  <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
                 )}
               </Button>
 
@@ -544,14 +545,14 @@ const PlaylistPage = () => {
                               />
                               {isCurrentSong && isPlaying && (
                                 <div className="absolute inset-0 bg-black/50 rounded flex items-center justify-center">
-                                  <span className="text-violet-400 text-sm animate-pulse">♫</span>
+                                  <span className="text-primary text-sm animate-pulse">♫</span>
                                 </div>
                               )}
                             </div>
                             <div className="flex flex-col min-w-0">
                               <span className={cn(
                                 "font-medium truncate text-sm transition-colors duration-200",
-                                isCurrentSong ? "text-violet-400" : "text-white"
+                                isCurrentSong ? "text-primary" : "text-white"
                               )}>
                                 {song.title}
                               </span>
@@ -594,14 +595,14 @@ const PlaylistPage = () => {
                               />
                               {isCurrentSong && isPlaying && (
                                 <div className="absolute inset-0 bg-black/50 rounded flex items-center justify-center">
-                                  <span className="text-violet-400 text-sm animate-pulse">♫</span>
+                                  <span className="text-primary text-sm animate-pulse">♫</span>
                                 </div>
                               )}
                             </div>
                             <div className="flex flex-col min-w-0">
                               <span className={cn(
                                 "font-medium truncate text-sm transition-colors duration-200",
-                                isCurrentSong ? "text-violet-400" : "text-white"
+                                isCurrentSong ? "text-primary" : "text-white"
                               )}>
                                 {song.title}
                               </span>
@@ -640,7 +641,7 @@ const PlaylistPage = () => {
                         {/* Index - Desktop only */}
                         <div className="hidden md:flex items-center justify-center">
                           {isCurrentSong && isPlaying ? (
-                            <div className="w-4 h-4 flex items-center justify-center text-violet-400">
+                            <div className="w-4 h-4 flex items-center justify-center text-primary">
                               <span className="text-sm animate-pulse">♫</span>
                             </div>
                           ) : (
@@ -648,7 +649,7 @@ const PlaylistPage = () => {
                               <span className="text-zinc-500 text-sm group-hover:hidden">
                                 {index + 1}
                               </span>
-                              <Play className="h-4 w-4 text-zinc-300 hidden group-hover:block" />
+                              <SharpPlay className="h-4 w-4 text-zinc-300 hidden group-hover:block"  />
                             </>
                           )}
                         </div>
@@ -664,14 +665,14 @@ const PlaylistPage = () => {
                             />
                             {isCurrentSong && isPlaying && (
                               <div className="absolute inset-0 bg-black/50 rounded flex items-center justify-center md:hidden">
-                                <span className="text-violet-400 text-lg animate-pulse">♫</span>
+                                <span className="text-primary text-lg animate-pulse">♫</span>
                               </div>
                             )}
                           </div>
                           <div className="flex flex-col min-w-0">
                             <span className={cn(
                               "font-medium truncate text-sm transition-colors duration-200",
-                              isCurrentSong ? "text-violet-400" : "text-white"
+                              isCurrentSong ? "text-primary" : "text-white"
                             )}>
                               {song.title}
                             </span>

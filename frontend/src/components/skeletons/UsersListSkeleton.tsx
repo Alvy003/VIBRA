@@ -40,7 +40,7 @@ const UsersListSkeleton = () => {
 				<div className="h-3 w-10 bg-zinc-800/60 rounded animate-pulse" />
 				{/* Badge skeleton (sometimes) */}
 				{i % 4 === 0 && (
-				  <div className="h-[18px] w-[18px] bg-violet-600/30 rounded-full animate-pulse" />
+				  <div className="h-[18px] w-[18px] bg-primary/30 rounded-full animate-pulse" />
 				)}
 			  </div>
 			</div>

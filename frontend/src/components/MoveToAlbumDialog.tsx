@@ -141,7 +141,7 @@ const MoveToAlbumDialog = ({ isOpen, onClose, song }: MoveToAlbumDialogProps) =>
           <motion.div
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="bg-violet-600/90 text-white px-4 py-2 rounded-full shadow-lg border border-violet-500/20"
+            className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20"
           >
             <span className="text-sm">Added to album</span>
           </motion.div>,
@@ -207,7 +207,7 @@ const MoveToAlbumDialog = ({ isOpen, onClose, song }: MoveToAlbumDialogProps) =>
       }
     }
 
-    return <Disc3 className="w-5 h-5 text-zinc-500" />;
+    return <Disc3 className="w-5 h-5 text-vibra-muted" />;
   };
 
   if (!isOpen) return null;
@@ -235,13 +235,13 @@ const MoveToAlbumDialog = ({ isOpen, onClose, song }: MoveToAlbumDialogProps) =>
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <h3 className="text-lg font-semibold text-white">Add to Album</h3>
-                <p className="text-sm text-zinc-400 line-clamp-1">{song.title}</p>
+                <p className="text-sm text-vibra-secondary line-clamp-1">{song.title}</p>
               </div>
               <button
                 onClick={handleClose}
                 className="p-2 hover:bg-zinc-800 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-zinc-400" />
+                <X className="w-5 h-5 text-vibra-secondary" />
               </button>
             </div>
           </div>
@@ -250,13 +250,13 @@ const MoveToAlbumDialog = ({ isOpen, onClose, song }: MoveToAlbumDialogProps) =>
           <div className="p-3 max-h-[350px] overflow-y-auto no-scrollbar">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader className="w-6 h-6 text-violet-500 animate-spin" />
+                <Loader className="w-6 h-6 text-primary animate-spin" />
               </div>
             ) : (
               <div className="space-y-1">
                 {/* Empty State */}
                 {albums.length === 0 && !isLoading && (
-                  <div className="text-center py-8 text-zinc-500">
+                  <div className="text-center py-8 text-vibra-muted">
                     <Music className="w-11 h-11 mx-auto mb-2 opacity-50" />
                     <p className="text-sm">No albums yet</p>
                     <p className="text-xs mt-1">Create an album first</p>
@@ -287,7 +287,7 @@ const MoveToAlbumDialog = ({ isOpen, onClose, song }: MoveToAlbumDialogProps) =>
                         <p className="text-sm font-medium text-white line-clamp-1">
                           {album.title}
                         </p>
-                        <p className="text-xs text-zinc-400">
+                        <p className="text-xs text-vibra-secondary">
                           {album.artist} • {album.songs?.length || 0} songs
                         </p>
                       </div>
@@ -296,7 +296,7 @@ const MoveToAlbumDialog = ({ isOpen, onClose, song }: MoveToAlbumDialogProps) =>
                       <div
                         className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
                           inAlbum
-                            ? "bg-violet-500"
+                            ? "bg-primary"
                             : "border-2 border-zinc-600"
                         }`}
                       >

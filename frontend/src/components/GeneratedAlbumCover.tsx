@@ -58,13 +58,13 @@ const OVERLAY_STYLES = [
 
 // Fallback gradient backgrounds when no image available
 const FALLBACK_GRADIENTS = [
-  "bg-gradient-to-br from-violet-600 via-purple-700 to-indigo-800",
-  "bg-gradient-to-br from-rose-600 via-pink-700 to-purple-800",
-  "bg-gradient-to-br from-blue-600 via-indigo-700 to-violet-800",
+  "bg-gradient-to-br from-primary via-primary to-indigo-800",
+  "bg-gradient-to-br from-rose-600 via-pink-700 to-primary",
+  "bg-gradient-to-br from-blue-600 via-indigo-700 to-primary",
   "bg-gradient-to-br from-emerald-600 via-teal-700 to-cyan-800",
   "bg-gradient-to-br from-orange-600 via-red-700 to-rose-800",
   "bg-gradient-to-br from-cyan-600 via-blue-700 to-indigo-800",
-  "bg-gradient-to-br from-fuchsia-600 via-purple-700 to-violet-800",
+  "bg-gradient-to-br from-fuchsia-600 via-primary to-primary",
   "bg-gradient-to-br from-amber-600 via-orange-700 to-red-800",
 ];
 

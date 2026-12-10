@@ -17,7 +17,7 @@ const StatsCard = ({ bgColor, icon: Icon, iconColor, label, value }: StatsCardPr
 						<Icon className={`size-6 ${iconColor}`} />
 					</div>
 					<div>
-						<p className='text-sm text-zinc-400'>{label}</p>
+						<p className='text-sm text-vibra-secondary'>{label}</p>
 						<p className='text-2xl font-bold'>{value}</p>
 					</div>
 				</div>

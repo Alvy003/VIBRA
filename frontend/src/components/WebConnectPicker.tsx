@@ -1,4 +1,4 @@
-import { Laptop, Smartphone } from "lucide-react";
+import { SharpDevice } from "@/components/SharpIcons";
 import { useWebConnectStore } from "@/stores/useWebConnectStore";
 import { useUIStore } from "@/stores/useUIStore";
 
@@ -35,14 +35,14 @@ export function WebConnectPicker() {
       title={activeDevice ? `Controlling ${activeDevice.name}` : "Connect to a device"}
       className={`p-2 transition-colors ${
         activeDevice || isPanelOpen
-          ? "text-violet-400 hover:text-violet-300"
-          : "text-zinc-400 hover:text-white"
+          ? "text-primary hover:text-primary"
+          : "text-vibra-secondary hover:text-white"
       }`}
     >
       {activeDevice?.type === "mobile" ? (
-        <Smartphone className="h-4 w-4" />
+        <SharpDevice size={17} />
       ) : (
-        <Laptop className="h-4 w-4" />
+        <SharpDevice size={17} />
       )}
     </button>
   );

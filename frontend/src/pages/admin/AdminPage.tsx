@@ -28,7 +28,7 @@ const AdminPage = () => {
         <div className="text-center">
           <div className="text-4xl mb-4">🔒</div>
           <h1 className="text-xl font-semibold text-white mb-2">Access Denied</h1>
-          <p className="text-zinc-400">You don't have permission to view this page.</p>
+          <p className="text-vibra-secondary">You don't have permission to view this page.</p>
         </div>
       </div>
     );
@@ -45,14 +45,14 @@ const AdminPage = () => {
             <TabsList className="bg-zinc-800/60 border border-zinc-700/50 p-1 h-auto">
               <TabsTrigger
                 value="songs"
-                className="data-[state=active]:bg-violet-600 data-[state=active]:text-black px-4 py-2 text-sm font-medium transition-all"
+                className="data-[state=active]:bg-primary data-[state=active]:text-black px-4 py-2 text-sm font-medium transition-all"
               >
                 <Music className="mr-2 size-4" />
                 Songs
               </TabsTrigger>
               <TabsTrigger
                 value="albums"
-                className="data-[state=active]:bg-violet-600 data-[state=active]:text-black px-4 py-2 text-sm font-medium transition-all"
+                className="data-[state=active]:bg-primary data-[state=active]:text-black px-4 py-2 text-sm font-medium transition-all"
               >
                 <Album className="mr-2 size-4" />
                 Albums
@@ -60,14 +60,14 @@ const AdminPage = () => {
               <TabsTrigger
                 value="playlists"
                 disabled
-                className="data-[state=active]:bg-violet-600 data-[state=active]:text-black px-4 py-2 text-sm font-medium opacity-50 cursor-not-allowed"
+                className="data-[state=active]:bg-primary data-[state=active]:text-black px-4 py-2 text-sm font-medium opacity-50 cursor-not-allowed"
               >
                 <ListMusic className="mr-2 size-4" />
                 Playlists
               </TabsTrigger>
               <TabsTrigger
                 value="settings"
-                className="data-[state=active]:bg-violet-600 data-[state=active]:text-black px-4 py-2 text-sm font-medium transition-all"
+                className="data-[state=active]:bg-primary data-[state=active]:text-black px-4 py-2 text-sm font-medium transition-all"
               >
                 <Settings className="mr-2 size-4" />
                 Settings

@@ -1,5 +1,6 @@
 // lib/clerk-theme.ts
 import { dark } from "@clerk/themes";
+import Colors from "@/constants/Colors";
 
 export const clerkAppearance = {
   baseTheme: dark,
@@ -43,7 +44,7 @@ export const clerkAppearance = {
       padding: "0.75rem 1rem",
     },
     divider: { backgroundColor: "#27272a" },
-    badge: { backgroundColor: "#7c3aed", color: "#ffffff" },
+    badge: { backgroundColor: Colors.accent, color: "#ffffff" },
     menuItem: {
       color: "#d4d4d8",
       "&:hover": { backgroundColor: "#27272a", color: "#ffffff" },
@@ -51,23 +52,23 @@ export const clerkAppearance = {
     menuItemButton: { "&:hover": { backgroundColor: "#27272a" } },
     profileSection: { borderBottom: "1px solid #27272a" },
     profileSectionPrimaryButton: {
-      color: "#7c3aed",
-      "&:hover": { color: "#8b5cf6" },
+      color: Colors.accent,
+      "&:hover": { color: Colors.primary },
     },
     formFieldInput: {
       backgroundColor: "#27272a",
       borderColor: "#3f3f46",
       color: "#ffffff",
       "&:focus": {
-        borderColor: "#7c3aed",
-        boxShadow: "0 0 0 1px #7c3aed",
+        borderColor: Colors.accent,
+        boxShadow: `0 0 0 1px ${Colors.accent}`,
       },
     },
     formFieldLabel: { color: "#d4d4d8" },
     formButtonPrimary: {
-      backgroundColor: "#7c3aed",
+      backgroundColor: Colors.accent,
       color: "#ffffff",
-      "&:hover": { backgroundColor: "#8b5cf6" },
+      "&:hover": { backgroundColor: Colors.primary },
     },
     formButtonReset: {
       color: "#d4d4d8",

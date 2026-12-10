@@ -1,9 +1,9 @@
 // src/pages/album/components/SongRow.tsx
 import { cn } from "@/lib/utils";
+import { SharpPlay } from "@/components/SharpIcons";
 import { useState, useEffect, memo, useRef } from "react";
 import { formatDuration } from "../AlbumPage";
 import SongOptions from "./SongOptions";
-import { Play } from "lucide-react";
 
 interface Song {
   _id: string;
@@ -99,7 +99,7 @@ export const SongRow = memo(({
           />
           {isCurrentSong && isPlaying && (
               <div className="absolute inset-0 bg-black/50 rounded flex items-center justify-center">
-                <span className="text-violet-400 text-sm animate-pulse">♫</span>
+                <span className="text-primary text-sm animate-pulse">♫</span>
               </div>
             )}
           </div>
@@ -107,7 +107,7 @@ export const SongRow = memo(({
             <span
               className={cn(
                 "font-medium truncate text-sm",
-                isCurrentSong ? "text-violet-400" : "text-white"
+                isCurrentSong ? "text-primary" : "text-white"
               )}
             >
               {song.title}
@@ -149,7 +149,7 @@ export const SongRow = memo(({
           />
           {isCurrentSong && isPlaying && (
               <div className="absolute inset-0 bg-black/50 rounded flex items-center justify-center">
-                <span className="text-violet-400 text-sm animate-pulse">♫</span>
+                <span className="text-primary text-sm animate-pulse">♫</span>
               </div>
             )}
           </div>
@@ -157,7 +157,7 @@ export const SongRow = memo(({
             <span
               className={cn(
                 "font-medium truncate text-sm",
-                isCurrentSong ? "text-violet-400" : "text-white"
+                isCurrentSong ? "text-primary" : "text-white"
               )}
             >
               {song.title}
@@ -197,7 +197,7 @@ export const SongRow = memo(({
       {/* Index - Desktop only */}
       <div className="hidden md:flex items-center justify-center">
         {isCurrentSong && isPlaying ? (
-          <div className="w-4 h-4 flex items-center justify-center text-violet-400">
+          <div className="w-4 h-4 flex items-center justify-center text-primary">
             <span className="text-sm animate-pulse">♫</span>
           </div>
         ) : (
@@ -205,7 +205,7 @@ export const SongRow = memo(({
             <span className="text-zinc-500 text-sm group-hover:hidden">
               {index + 1}
             </span>
-            <Play className="h-4 w-4 text-zinc-300 hidden group-hover:block" />
+            <SharpPlay className="h-4 w-4 text-zinc-300 hidden group-hover:block"  />
           </>
         )}
       </div>
@@ -220,7 +220,7 @@ export const SongRow = memo(({
           <span
             className={cn(
               "truncate block",
-              isCurrentSong ? "text-violet-400" : "text-white"
+              isCurrentSong ? "text-primary" : "text-white"
             )}
           >
             {song.title}

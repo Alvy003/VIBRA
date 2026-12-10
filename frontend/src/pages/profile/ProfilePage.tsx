@@ -84,7 +84,7 @@ const ProfilePage = () => {
             </button>
             <h1 className="text-2xl font-semibold text-white">Settings</h1>
           </div>
-          <p className="text-zinc-400 text-sm mt-1">
+          <p className="text-vibra-secondary text-sm mt-1">
             Manage your profile and preferences
           </p>
         </div>
@@ -188,11 +188,11 @@ const StorageRow = () => {
   return (
     <div className="flex items-center gap-3 p-4">
       <div className="p-2 bg-zinc-700/50 rounded-lg shrink-0">
-        <Download className="w-4 h-4 text-zinc-400" />
+        <Download className="w-4 h-4 text-vibra-secondary" />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-white">Downloads storage</p>
-        <p className="text-xs text-zinc-500 mt-0.5">
+        <p className="text-xs text-vibra-muted mt-0.5">
           {downloadCount} {downloadCount === 1 ? "song" : "songs"}
           {storage ? ` • ${formatBytes(storage.used)} used` : ""}
         </p>
@@ -205,7 +205,7 @@ const StorageRow = () => {
                   ? "bg-red-400"
                   : percentage > 70
                     ? "bg-amber-400"
-                    : "bg-violet-500"
+                    : "bg-primary"
               )}
               style={{ width: `${Math.min(percentage, 100)}%` }}
             />
@@ -231,11 +231,11 @@ const UpdateRow = () => {
     return (
       <div className="flex items-center gap-3 p-4">
         <div className="p-2 bg-zinc-700/50 rounded-lg shrink-0">
-          <HardDrive className="w-4 h-4 text-zinc-400" />
+          <HardDrive className="w-4 h-4 text-vibra-secondary" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium text-white">App update</p>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <p className="text-xs text-vibra-muted mt-0.5">
             Restart app to finish updating
           </p>
         </div>
@@ -251,16 +251,16 @@ const UpdateRow = () => {
         className="w-full flex items-center gap-3 p-4 hover:bg-zinc-800/50 active:bg-zinc-800 transition-colors text-left"
       >
         <div className="p-2 bg-zinc-700/50 rounded-lg shrink-0">
-          <HardDrive className="w-4 h-4 text-zinc-400" />
+          <HardDrive className="w-4 h-4 text-vibra-secondary" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium text-white">App update</p>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <p className="text-xs text-vibra-muted mt-0.5">
             {isUpdating ? "Installing..." : "Update available"}
           </p>
         </div>
         {!isUpdating && (
-          <div className="w-2.5 h-2.5 rounded-full bg-violet-500 shrink-0" />
+          <div className="w-2.5 h-2.5 rounded-full bg-primary shrink-0" />
         )}
       </button>
     );
@@ -269,11 +269,11 @@ const UpdateRow = () => {
   return (
     <div className="flex items-center gap-3 p-4">
       <div className="p-2 bg-zinc-700/50 rounded-lg shrink-0">
-        <HardDrive className="w-4 h-4 text-zinc-400" />
+        <HardDrive className="w-4 h-4 text-vibra-secondary" />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-white">App update</p>
-        <p className="text-xs text-zinc-500 mt-0.5">
+        <p className="text-xs text-vibra-muted mt-0.5">
           v{currentVersion || "..."} • You're up to date
         </p>
       </div>
@@ -299,7 +299,7 @@ const LanguagePreferenceItem = ({ onEdit }: { onEdit: () => void }) => {
       className="w-full flex items-center gap-3 p-4 hover:bg-zinc-800/50 active:bg-zinc-800 transition-colors text-left"
     >
       <div className="p-2 bg-zinc-700/50 rounded-lg shrink-0">
-        <Globe className="w-4 h-4 text-zinc-400" />
+        <Globe className="w-4 h-4 text-vibra-secondary" />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-white">Music languages</p>
@@ -315,13 +315,13 @@ const LanguagePreferenceItem = ({ onEdit }: { onEdit: () => void }) => {
                 </span>
               ))}
               {selectedLangs.length > 4 && (
-                <span className="text-xs text-zinc-500">
+                <span className="text-xs text-vibra-muted">
                   +{selectedLangs.length - 4} more
                 </span>
               )}
             </>
           ) : (
-            <span className="text-xs text-zinc-500">None selected</span>
+            <span className="text-xs text-vibra-muted">None selected</span>
           )}
         </div>
       </div>
@@ -383,13 +383,13 @@ const LanguageEditorModal = ({ onClose }: { onClose: () => void }) => {
         <div className="flex items-center justify-between px-5 pt-5 pb-3">
           <div>
             <h3 className="text-lg font-bold text-white">Edit Languages</h3>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-vibra-muted mt-0.5">
               {localSelected.length} selected
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-sm text-zinc-400 hover:text-zinc-300 px-3 py-1.5 rounded-lg hover:bg-zinc-800 transition-colors"
+            className="text-sm text-vibra-secondary hover:text-zinc-300 px-3 py-1.5 rounded-lg hover:bg-zinc-800 transition-colors"
           >
             Cancel
           </button>
@@ -408,14 +408,14 @@ const LanguageEditorModal = ({ onClose }: { onClose: () => void }) => {
                   className={cn(
                     "relative flex items-center gap-2.5 p-3 rounded-xl border transition-all duration-200 text-left",
                     isSelected
-                      ? "bg-violet-600/15 border-violet-500/40"
+                      ? "bg-primary/15 border-primary/40"
                       : "bg-zinc-800/40 border-zinc-700/30 hover:bg-zinc-800/70"
                   )}
                 >
                   <span
                     className={cn(
                       "text-sm font-medium flex-1 transition-colors",
-                      isSelected ? "text-white" : "text-zinc-400"
+                      isSelected ? "text-white" : "text-vibra-secondary"
                     )}
                   >
                     {lang.label}
@@ -424,7 +424,7 @@ const LanguageEditorModal = ({ onClose }: { onClose: () => void }) => {
                     className={cn(
                       "w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-200",
                       isSelected
-                        ? "bg-violet-500 scale-100"
+                        ? "bg-primary scale-100"
                         : "bg-zinc-700/50 scale-90"
                     )}
                   >
@@ -446,8 +446,8 @@ const LanguageEditorModal = ({ onClose }: { onClose: () => void }) => {
             className={cn(
               "w-full flex items-center justify-center gap-2 px-6 py-3.5 font-semibold rounded-xl transition-all active:scale-[0.98]",
               localSelected.length > 0
-                ? "bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white"
-                : "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                ? "bg-primary hover:bg-primary active:bg-primary text-white"
+                : "bg-zinc-800 text-vibra-muted cursor-not-allowed"
             )}
           >
             {localSelected.length === 0
@@ -475,7 +475,7 @@ interface ProfileHeaderProps {
 
 const ProfileHeader = ({ user }: ProfileHeaderProps) => (
   <div className="flex items-center gap-4 p-4 bg-zinc-800/30 rounded-2xl">
-    <Avatar className="w-16 h-16 lg:w-20 lg:h-20 ring-2 ring-violet-500/20">
+    <Avatar className="w-16 h-16 lg:w-20 lg:h-20 ring-2 ring-primary/20">
       <AvatarImage src={user.imageUrl} alt={user.fullName || "User"} />
       <AvatarFallback className="bg-zinc-700 text-white text-xl">
         {user.fullName?.[0] || "U"}
@@ -485,7 +485,7 @@ const ProfileHeader = ({ user }: ProfileHeaderProps) => (
       <h2 className="text-lg lg:text-xl font-semibold text-white truncate">
         {user.fullName || "User"}
       </h2>
-      <p className="text-sm text-zinc-400 truncate">
+      <p className="text-sm text-vibra-secondary truncate">
         {user.primaryEmailAddress?.emailAddress}
       </p>
     </div>
@@ -501,7 +501,7 @@ interface PreferencesSectionProps {
 const PreferencesSection = ({ icon: Icon, title, children }: PreferencesSectionProps) => (
   <div className="space-y-1">
     <div className="flex items-center gap-2 px-1 mb-3">
-      <Icon className="w-4 h-4 text-zinc-400" />
+      <Icon className="w-4 h-4 text-vibra-secondary" />
       <h3 className="text-sm font-medium text-zinc-300">{title}</h3>
     </div>
     <div className="bg-zinc-800/30 rounded-2xl overflow-hidden divide-y divide-zinc-800/50">
@@ -522,13 +522,13 @@ const TogglePreference = ({ label, description, checked, onCheckedChange }: Togg
     <div className="flex-1 min-w-0">
       <p className="text-sm font-medium text-white">{label}</p>
       {description && (
-        <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">{description}</p>
+        <p className="text-xs text-vibra-muted mt-0.5 leading-relaxed">{description}</p>
       )}
     </div>
     <Switch
       checked={checked}
       onCheckedChange={onCheckedChange}
-      className="data-[state=checked]:bg-violet-600 shrink-0"
+      className="data-[state=checked]:bg-primary shrink-0"
     />
   </div>
 );
@@ -546,12 +546,12 @@ const ActionItem = ({ icon: Icon, label, description, onClick }: ActionItemProps
     className="w-full flex items-center gap-3 p-4 hover:bg-zinc-800/50 active:bg-zinc-800 transition-colors text-left"
   >
     <div className="p-2 bg-zinc-700/50 rounded-lg shrink-0">
-      <Icon className="w-4 h-4 text-zinc-400" />
+      <Icon className="w-4 h-4 text-vibra-secondary" />
     </div>
     <div className="flex-1 min-w-0">
       <p className="text-sm font-medium text-white">{label}</p>
       {description && (
-        <p className="text-xs text-zinc-500 mt-0.5">{description}</p>
+        <p className="text-xs text-vibra-muted mt-0.5">{description}</p>
       )}
     </div>
     <ChevronRight className="w-4 h-4 text-zinc-600 shrink-0" />

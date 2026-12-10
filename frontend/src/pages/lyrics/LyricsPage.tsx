@@ -116,7 +116,7 @@ const LyricsPage = () => {
 
             {/* Message */}
             <div className="text-center space-y-1.5 max-w-xs">
-              <p className="text-base text-white/70 font-medium">
+              <p className="text-base text-vibra-secondary font-medium">
                 No lyrics available
               </p>
               <p className="text-sm text-white/35">

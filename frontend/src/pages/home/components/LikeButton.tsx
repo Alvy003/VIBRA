@@ -1,7 +1,8 @@
 // src/pages/home/components/LikeButton.tsx
 import { useAuth } from "@clerk/clerk-react";
 import { useMusicStore } from "@/stores/useMusicStore";
-import { Heart } from "lucide-react";
+import { PlusCircle, CheckCircle2 } from "lucide-react";
+import Colors from "@/constants/Colors";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { Song } from "@/types";
@@ -65,13 +66,16 @@ const LikeButton = ({ song, songId: legacySongId, className, size = 5 }: LikeBut
       className={className || "focus:outline-none"}
       aria-label={isLiked ? "Unlike song" : "Like song"}
     >
-      <Heart
-        className={`${sizeClass} transition ${
-          isLiked
-            ? "fill-violet-500 text-violet-500"
-            : "text-zinc-300 hover:text-white"
-        } ${loading ? "opacity-50" : ""}`}
-      />
+      {isLiked ? (
+        <CheckCircle2
+          className={`${sizeClass} transition ${loading ? "opacity-50" : ""}`}
+          style={{ color: '#000000', fill: Colors.accent }}
+        />
+      ) : (
+        <PlusCircle
+          className={`${sizeClass} transition text-vibra-secondary hover:text-white ${loading ? "opacity-50" : ""}`}
+        />
+      )}
     </button>
   );
 };

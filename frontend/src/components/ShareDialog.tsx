@@ -167,14 +167,14 @@ const ShareDialog = ({ isOpen, onClose, title, text, url, imageUrl }: ShareDialo
                     )}
                     <div className="min-w-0">
                       <h3 className="text-lg font-semibold text-white truncate">{title}</h3>
-                      <p className="text-sm text-zinc-400 mt-0.5">Share this song</p>
+                      <p className="text-sm text-vibra-secondary mt-0.5">Share this song</p>
                     </div>
                   </div>
                   <button
                     onClick={onClose}
                     className="p-2 hover:bg-zinc-800 rounded-xl transition-colors shrink-0"
                   >
-                    <X className="w-5 h-5 text-zinc-400" />
+                    <X className="w-5 h-5 text-vibra-secondary" />
                   </button>
                 </div>
               </div>
@@ -193,7 +193,7 @@ const ShareDialog = ({ isOpen, onClose, title, text, url, imageUrl }: ShareDialo
                       >
                         <option.icon className={`w-6 h-6 ${option.iconColor}`} />
                       </div>
-                      <span className="text-xs text-zinc-400 group-hover:text-white transition-colors">
+                      <span className="text-xs text-vibra-secondary group-hover:text-white transition-colors">
                         {option.name}
                       </span>
                     </button>
@@ -204,11 +204,11 @@ const ShareDialog = ({ isOpen, onClose, title, text, url, imageUrl }: ShareDialo
               {/* URL Preview */}
               <div className="px-5 pb-6">
                 <div className="flex items-center gap-3 p-3 bg-zinc-800/50 rounded-xl border border-zinc-700/50">
-                  <Link2 className="w-4 h-4 text-zinc-500 shrink-0" />
-                  <span className="text-sm text-zinc-400 truncate flex-1">{url}</span>
+                  <Link2 className="w-4 h-4 text-vibra-muted shrink-0" />
+                  <span className="text-sm text-vibra-secondary truncate flex-1">{url}</span>
                   <button
                     onClick={copyToClipboard}
-                    className="shrink-0 px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors"
+                    className="shrink-0 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary text-white text-sm font-medium transition-colors"
                   >
                     {copied ? "Copied!" : "Copy"}
                   </button>

@@ -599,7 +599,7 @@ const ChatPage = () => {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
                         onClick={() => { scrollToBottom("smooth"); setShowScrollButton(false); }}
-                        className="absolute bottom-20 right-4 z-30 bg-[#1c1c24]/90 backdrop-blur-md rounded-full border border-[#2a2a35]/60 shadow-xl text-zinc-400 p-2.5"
+                        className="absolute bottom-20 right-4 z-30 bg-[#1c1c24]/90 backdrop-blur-md rounded-full border border-[#2a2a35]/60 shadow-xl text-vibra-secondary p-2.5"
                       >
                         <ChevronsDown className="md:hidden h-5 w-5" />
                         <ChevronDown className="hidden md:block h-5 w-5" />
@@ -616,17 +616,17 @@ const ChatPage = () => {
                         className="absolute bottom-[60px] md:bottom-[65px] left-2 right-[60px] sm:left-3 sm:right-[62px] z-10"  
                       >
                         <div className="flex items-center gap-2 px-4 py-2 bg-[#1c1c24]/95 backdrop-blur-sm border border-[#2a2a35]/60 rounded-2xl shadow-lg">
-                          <div className="w-1 h-8 bg-violet-500 rounded-full" />
+                          <div className="w-1 h-8 bg-primary rounded-full" />
                           <div className="flex-1 min-w-0">
-                            <p className="text-xs text-violet-400 font-medium">Reply to message</p>
-                            <p className="text-sm text-zinc-400 truncate">
+                            <p className="text-xs text-primary font-medium">Reply to message</p>
+                            <p className="text-sm text-vibra-secondary truncate">
                               {replyingTo.type === "audio" ? "🎤 Voice message" :
                               replyingTo.type === "file" ? "📎 File" :
                               replyingTo.content?.substring(0, 50) + (replyingTo.content && replyingTo.content.length > 50 ? "..." : "")}
                             </p>
                           </div>
                           <button onClick={() => setReplyingTo(null)} className="p-1.5 hover:bg-[#2a2a35] rounded-full transition-colors">
-                            <X className="w-4 h-4 text-zinc-400" />
+                            <X className="w-4 h-4 text-vibra-secondary" />
                           </button>
                         </div>
                       </motion.div>

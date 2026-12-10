@@ -1,9 +1,10 @@
 // src/pages/album/AlbumPage.tsx
 import { Button } from "@/components/ui/button";
+import { SharpPlay, SharpPause } from "@/components/SharpIcons";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
-import { ChevronLeft, Clock, Pause, Play, Shuffle, Pencil } from "lucide-react";
+import { ChevronLeft, Clock, Shuffle, Pencil } from "lucide-react";
 import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { MobileOverlaySpacer } from "@/components/MobileOverlaySpacer";
@@ -270,7 +271,7 @@ const AlbumPage = () => {
                   variant="ghost"
                   className={cn(
                     "rounded-full shrink-0 transition-all duration-300",
-                    isShuffle ? "text-violet-400 bg-violet-500/20" : "text-white/70 hover:text-white",
+                    isShuffle ? "text-primary bg-primary/20" : "text-white/70 hover:text-white",
                     isCompact ? "w-8 h-8" : "w-9 h-9"
                   )}
                 >
@@ -284,15 +285,15 @@ const AlbumPage = () => {
                   onClick={handlePlayAlbum}
                   size="icon"
                   className={cn(
-                    "rounded-full bg-violet-600/90 hover:bg-violet-500 flex items-center justify-center shadow-xl shrink-0",
+                    "rounded-full bg-primary/90 hover:bg-primary flex items-center justify-center shadow-xl shrink-0",
                     "transition-all duration-300 hover:scale-105 active:scale-95",
                     isCompact ? "w-9 h-9" : "w-10 h-10"
                   )}
                 >
                   {isAlbumPlaying ? (
-                    <Pause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
+                    <SharpPause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
                   ) : (
-                    <Play className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
+                    <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
                   )}
                 </Button>
               </div>
@@ -414,7 +415,7 @@ const AlbumPage = () => {
                     className={cn(
                       "rounded-full border transition-all duration-300 ease-out",
                       isShuffle
-                        ? "border-violet-500/50 text-violet-400 bg-violet-500/20"
+                        ? "border-primary/50 text-primary bg-primary/20"
                         : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
                       isCompact ? "w-10 h-10" : "w-12 h-12"
                     )}
@@ -430,15 +431,15 @@ const AlbumPage = () => {
                     onClick={handlePlayAlbum}
                     size="icon"
                     className={cn(
-                      "rounded-full bg-violet-600 hover:bg-violet-500 flex items-center justify-center shadow-xl",
+                      "rounded-full bg-primary hover:bg-primary flex items-center justify-center shadow-xl",
                       "transition-all duration-300 ease-out hover:scale-105 active:scale-95",
                       isCompact ? "w-12 h-12" : "w-14 h-14"
                     )}
                   >
                     {isAlbumPlaying ? (
-                      <Pause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black" />
+                      <SharpPause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
                     ) : (
-                      <Play className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black" />
+                      <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
                     )}
                   </Button>
 

@@ -129,7 +129,7 @@ function EmojiPicker({
       <div className="bg-[#1c1c24] rounded-2xl border border-[#2a2a35] shadow-2xl overflow-hidden">
         {/* Search bar placeholder - optional */}
         <div className="px-3 py-2 border-b border-[#2a2a35]">
-          <div className="text-xs text-zinc-500 font-medium">{categories.find(c => c.key === activeCategory)?.label}</div>
+          <div className="text-xs text-vibra-muted font-medium">{categories.find(c => c.key === activeCategory)?.label}</div>
         </div>
 
         {/* Emoji grid - FIXED: More emojis visible */}
@@ -157,8 +157,8 @@ function EmojiPicker({
               onClick={() => setActiveCategory(cat.key)}
               className={`flex-1 py-2 rounded-lg text-lg transition-colors ${
                 activeCategory === cat.key
-                  ? "bg-violet-600/20 text-violet-400"
-                  : "hover:bg-[#2a2a35] text-zinc-500"
+                  ? "bg-primary/20 text-primary"
+                  : "hover:bg-[#2a2a35] text-vibra-muted"
               }`}
               title={cat.label}
             >
@@ -187,7 +187,7 @@ function AlertDialog({
   const iconColors = {
     error: "bg-red-500/10 text-red-500",
     warning: "bg-amber-500/10 text-amber-500",
-    info: "bg-violet-500/10 text-violet-500",
+    info: "bg-primary/10 text-primary",
   };
 
   return (
@@ -217,7 +217,7 @@ function AlertDialog({
                   </div>
                   <h3 className="text-lg font-semibold text-white">{title}</h3>
                 </div>
-                <p className="text-zinc-400 text-sm leading-relaxed ml-[52px]">{message}</p>
+                <p className="text-vibra-secondary text-sm leading-relaxed ml-[52px]">{message}</p>
               </div>
               <div className="flex justify-end p-4 pt-0">
                 <button
@@ -638,7 +638,7 @@ const MessageInput = ({ onFocus }: Props) => {
               className="mb-2 p-2.5 bg-[#1c1c24]/95 backdrop-blur-md rounded-2xl border border-[#2a2a35]/60 shadow-xl"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs text-zinc-400">
+                <span className="text-xs text-vibra-secondary">
                   {selectedFiles.length} file{selectedFiles.length > 1 ? 's' : ''} selected
                 </span>
                 <button
@@ -658,10 +658,10 @@ const MessageInput = ({ onFocus }: Props) => {
                       </div>
                     ) : (
                       <div className="w-16 h-14 p-2 flex flex-col items-center justify-center gap-1">
-                        <div className="p-1 bg-[#3a3a45] rounded text-zinc-400">
+                        <div className="p-1 bg-[#3a3a45] rounded text-vibra-secondary">
                           {getFileIcon(fp.type)}
                         </div>
-                        <span className="text-[8px] text-zinc-400 truncate w-full text-center">
+                        <span className="text-[8px] text-vibra-secondary truncate w-full text-center">
                           {fp.file.name.length > 6 ? fp.file.name.slice(0, 5) + '...' : fp.file.name}
                         </span>
                       </div>
@@ -691,13 +691,13 @@ const MessageInput = ({ onFocus }: Props) => {
             >
               <div className="h-1.5 bg-[#2a2a35] rounded-full overflow-hidden">
                 <motion.div
-                  className="h-full bg-violet-500 rounded-full"
+                  className="h-full bg-primary rounded-full"
                   initial={{ width: 0 }}
                   animate={{ width: `${uploadProgress}%` }}
                   transition={{ duration: 0.3 }}
                 />
               </div>
-              <p className="text-xs text-zinc-400 mt-1.5 text-center">
+              <p className="text-xs text-vibra-secondary mt-1.5 text-center">
                 Uploading... {uploadProgress}%
               </p>
             </motion.div>
@@ -751,7 +751,7 @@ const MessageInput = ({ onFocus }: Props) => {
                 </div>
 
                 {/* Mode indicator */}
-                <div className="text-xs text-zinc-500">
+                <div className="text-xs text-vibra-muted">
                   {recordingMode === "holding" ? (
                     slideCancelled ? (
                       <span className="text-red-400">Release to cancel</span>
@@ -771,7 +771,7 @@ const MessageInput = ({ onFocus }: Props) => {
                   animate={{ opacity: 1 }}
                   className="mt-2 text-center"
                 >
-                  <span className="text-xs text-zinc-500">
+                  <span className="text-xs text-vibra-muted">
                     ← Slide to cancel
                   </span>
                 </motion.div>
@@ -795,8 +795,8 @@ const MessageInput = ({ onFocus }: Props) => {
                 disabled={isUploading || isRecording}
                 className={`shrink-0 p-3 transition-colors ${
                   showEmojiPicker
-                    ? "text-violet-400"
-                    : "text-zinc-500 hover:text-zinc-300"
+                    ? "text-primary"
+                    : "text-vibra-muted hover:text-zinc-300"
                 }`}
                 title="Emoji"
               >
@@ -817,7 +817,7 @@ const MessageInput = ({ onFocus }: Props) => {
                 onChange={(e) => setNewMessage(e.target.value)}
                 disabled={isUploading}
                 className="flex-1 bg-transparent text-[15px] 
-                           placeholder:text-zinc-500 text-white 
+                           placeholder:text-vibra-muted text-white 
                            py-3 outline-none"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
@@ -839,7 +839,7 @@ const MessageInput = ({ onFocus }: Props) => {
                   selectedFiles.length >= MAX_FILES ||
                   isRecording
                 }
-                className="shrink-0 p-3 pr-3.5 text-zinc-500 
+                className="shrink-0 p-3 pr-3.5 text-vibra-muted 
                           active:text-zinc-200 transition-colors disabled:opacity-40"
                 title="Attach files"
               >
@@ -874,9 +874,9 @@ const MessageInput = ({ onFocus }: Props) => {
                   size="icon"
                   onClick={handleSendText}
                   disabled={isUploading}
-                  className="size-12 rounded-full bg-violet-600 
-                             hover:bg-violet-500 shadow-lg 
-                             shadow-violet-600/25 border-0"
+                  className="size-12 rounded-full bg-primary 
+                             hover:bg-primary shadow-lg 
+                             shadow-primary/25 border-0"
                   title="Send"
                 >
                   <Send className="size-5" />
@@ -897,9 +897,9 @@ const MessageInput = ({ onFocus }: Props) => {
                     transition-all border-0 select-none touch-none ${
                     isRecording
                       ? slideCancelled
-                        ? "bg-zinc-600 hover:bg-zinc-500 shadow-zinc-600/25"
+                        ? "bg-zinc-600 hover:bg-vibra-muted shadow-zinc-600/25"
                         : "bg-red-600 hover:bg-red-500 shadow-red-600/25"
-                      : "bg-violet-500 hover:bg-violet-500 shadow-violet-600/25"
+                      : "bg-primary hover:bg-primary shadow-primary/25"
                   }`}
                   title={
                     isRecording

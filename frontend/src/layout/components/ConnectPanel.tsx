@@ -28,18 +28,18 @@ export default function ConnectPanel() {
     >
       <Laptop
         className={`size-5 shrink-0 ${
-          isSelected ? "text-violet-400" : "text-zinc-400"
+          isSelected ? "text-primary" : "text-vibra-secondary"
         }`}
       />
       <div className="min-w-0 flex-1">
         <div
           className={`text-sm font-medium truncate ${
-            isSelected ? "text-violet-400" : "text-white"
+            isSelected ? "text-primary" : "text-white"
           }`}
         >
           This Browser
         </div>
-        <div className="text-xs text-zinc-400 truncate">
+        <div className="text-xs text-vibra-secondary truncate">
           {isSelected ? "Listening on this device" : "Switch to this device"}
         </div>
       </div>
@@ -59,18 +59,18 @@ export default function ConnectPanel() {
       >
         <Icon
           className={`size-5 shrink-0 ${
-            isSelected ? "text-violet-400" : "text-zinc-400"
+            isSelected ? "text-primary" : "text-vibra-secondary"
           }`}
         />
         <div className="min-w-0 flex-1">
           <div
             className={`text-sm font-medium truncate ${
-              isSelected ? "text-violet-400" : "text-white"
+              isSelected ? "text-primary" : "text-white"
             }`}
           >
             {device.name}
           </div>
-          <div className="text-xs text-zinc-400 truncate">
+          <div className="text-xs text-vibra-secondary truncate">
             {device.track
               ? `${device.track.title} • ${device.isPlaying ? "Playing" : "Paused"}`
               : device.isPlaying

@@ -89,7 +89,7 @@ const EditPlaylistDialog = ({ isOpen, onClose, playlist, onDelete }: EditPlaylis
 
               </div>
               <button onClick={onClose} disabled={isLoading} className="p-2 hover:bg-zinc-800 rounded-lg transition-colors">
-                <X className="w-5 h-5 text-zinc-400" />
+                <X className="w-5 h-5 text-vibra-secondary" />
               </button>
             </div>
           </div>
@@ -101,7 +101,7 @@ const EditPlaylistDialog = ({ isOpen, onClose, playlist, onDelete }: EditPlaylis
                   <Trash2 className="w-5 h-5 text-red-500" />
                 </div>
                 <div>
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-vibra-secondary">
                   Delete <span className="text-white font-medium">{playlist.name}</span>? This cannot be undone.
                 </p>
                 </div>
@@ -125,7 +125,7 @@ const EditPlaylistDialog = ({ isOpen, onClose, playlist, onDelete }: EditPlaylis
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
                     placeholder="Playlist name"
                   />
                 </div>
@@ -136,7 +136,7 @@ const EditPlaylistDialog = ({ isOpen, onClose, playlist, onDelete }: EditPlaylis
                   <textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 resize-none h-20"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary resize-none h-20"
                     placeholder="Add a description..."
                   />
                 </div>
@@ -150,7 +150,7 @@ const EditPlaylistDialog = ({ isOpen, onClose, playlist, onDelete }: EditPlaylis
                   <button
                     onClick={handleSubmit}
                     disabled={isLoading || !name.trim()}
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-50 text-white font-medium transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary disabled:opacity-50 text-white font-medium transition-colors flex items-center justify-center gap-2"
                   >
                     {isLoading ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : "Save"}
                   </button>

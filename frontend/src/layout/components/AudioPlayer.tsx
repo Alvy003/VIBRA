@@ -2,7 +2,6 @@
 import { useEffect, useRef, useCallback } from "react";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { usePreferencesStore } from "@/stores/usePreferencesStore";
-import { shouldStopAfterCurrentSong, clearStopAfterCurrentSong } from "@/components/SleepTimer";
 import { useWebConnectBridge } from "@/hooks/useWebConnectBridge";
 
 const AudioPlayer = () => {
@@ -689,11 +688,6 @@ const AudioPlayer = () => {
 
     const handleEnded = () => {
       setMSPositionFromAudio(audio);
-      if (shouldStopAfterCurrentSong()) {
-        setIsPlaying(false);
-        clearStopAfterCurrentSong();
-        return;
-      }
       playNext();
     };
 

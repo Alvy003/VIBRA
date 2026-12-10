@@ -100,17 +100,17 @@ const RecentlyPlayedPage = () => {
         <div className="px-2 pb-4">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-40">
-              <Loader className="w-6 h-6 text-violet-500 animate-spin" />
+              <Loader className="w-6 h-6 text-primary animate-spin" />
             </div>
           ) : songs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <div className="w-16 h-16 rounded-full bg-zinc-800/50 flex items-center justify-center mb-4">
-                <Music className="w-8 h-8 text-zinc-500" />
+                <Music className="w-8 h-8 text-vibra-muted" />
               </div>
               <p className="text-lg font-medium text-zinc-300">
                 No recently played songs
               </p>
-              <p className="text-sm text-zinc-500 mt-1">
+              <p className="text-sm text-vibra-muted mt-1">
                 Songs you listen to will appear here
               </p>
             </div>
@@ -146,7 +146,7 @@ const RecentlyPlayedPage = () => {
                         )}
                         {isCurrentSong && isPlaying && (
                           <div className="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center">
-                            <span className="text-violet-400 text-sm animate-pulse">
+                            <span className="text-primary text-sm animate-pulse">
                               ♫
                             </span>
                           </div>
@@ -157,13 +157,13 @@ const RecentlyPlayedPage = () => {
                           className={cn(
                             "font-medium text-sm line-clamp-1 transition-colors duration-200",
                             isCurrentSong
-                              ? "text-violet-400"
+                              ? "text-primary"
                               : "text-white"
                           )}
                         >
                           {song.title}
                         </p>
-                        <p className="text-xs text-zinc-400 line-clamp-1">
+                        <p className="text-xs text-vibra-secondary line-clamp-1">
                           {song.artist}
                         </p>
                       </div>

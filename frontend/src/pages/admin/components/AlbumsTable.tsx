@@ -133,10 +133,10 @@ const AlbumRow = memo(({
           <h3 className="font-medium text-white truncate text-sm">
             {album.title}
           </h3>
-          <p className="text-xs text-zinc-400 truncate mt-0.5">
+          <p className="text-xs text-vibra-secondary truncate mt-0.5">
             {album.artist}
           </p>
-          <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-500">
+          <div className="flex items-center gap-2 mt-1 text-[11px] text-vibra-muted">
             <span>{album.releaseYear}</span>
             <span>•</span>
             <span>{album.songs?.length ?? 0} songs</span>
@@ -153,7 +153,7 @@ const AlbumRow = memo(({
               e.stopPropagation();
               onEdit();
             }}
-            className="h-9 w-9 text-zinc-400 hover:text-white hover:bg-zinc-700/50"
+            className="h-9 w-9 text-vibra-secondary hover:text-white hover:bg-zinc-700/50"
           >
             <Pencil className="h-4 w-4" />
           </Button>
@@ -165,7 +165,7 @@ const AlbumRow = memo(({
               e.stopPropagation();
               onDelete();
             }}
-            className="h-9 w-9 text-zinc-400 hover:text-red-400 hover:bg-red-400/10"
+            className="h-9 w-9 text-vibra-secondary hover:text-red-400 hover:bg-red-400/10"
           >
             <Trash2 className="h-4 w-4" />
           </Button>
@@ -207,19 +207,19 @@ const AlbumRow = memo(({
 
       {/* Artist */}
       <div className="w-[120px] hidden sm:block">
-        <span className="text-zinc-400 text-sm truncate block">
+        <span className="text-vibra-secondary text-sm truncate block">
           {album.artist}
         </span>
       </div>
 
       {/* Release Year */}
-      <div className="w-[80px] hidden md:flex items-center gap-1.5 text-zinc-500 text-sm">
+      <div className="w-[80px] hidden md:flex items-center gap-1.5 text-vibra-muted text-sm">
         <Calendar className="h-3.5 w-3.5" />
         <span>{album.releaseYear}</span>
       </div>
 
       {/* Songs Count */}
-      <div className="w-[80px] hidden lg:flex items-center gap-1.5 text-zinc-500 text-sm">
+      <div className="w-[80px] hidden lg:flex items-center gap-1.5 text-vibra-muted text-sm">
         <Music className="h-3.5 w-3.5" />
         <span>{album.songs?.length ?? 0}</span>
       </div>
@@ -234,7 +234,7 @@ const AlbumRow = memo(({
             e.stopPropagation();
             onEdit();
           }}
-          className="h-8 w-8 text-zinc-500 hover:text-white hover:bg-zinc-700/50 opacity-0 group-hover:opacity-100 transition-all"
+          className="h-8 w-8 text-vibra-muted hover:text-white hover:bg-zinc-700/50 opacity-0 group-hover:opacity-100 transition-all"
         >
           <Pencil className="h-4 w-4" />
         </Button>
@@ -246,7 +246,7 @@ const AlbumRow = memo(({
             e.stopPropagation();
             onDelete();
           }}
-          className="h-8 w-8 text-zinc-500 hover:text-red-400 hover:bg-red-400/10 opacity-0 group-hover:opacity-100 transition-all"
+          className="h-8 w-8 text-vibra-muted hover:text-red-400 hover:bg-red-400/10 opacity-0 group-hover:opacity-100 transition-all"
         >
           <Trash2 className="h-4 w-4" />
         </Button>
@@ -279,7 +279,7 @@ const AlbumsTable = () => {
   if (isLoading && albums.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader className="w-6 h-6 text-violet-500 animate-spin" />
+        <Loader className="w-6 h-6 text-primary animate-spin" />
       </div>
     );
   }
@@ -288,10 +288,10 @@ const AlbumsTable = () => {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <div className="p-4 rounded-full bg-zinc-800/50 mb-4">
-          <Disc3 className="w-8 h-8 text-zinc-500" />
+          <Disc3 className="w-8 h-8 text-vibra-muted" />
         </div>
         <h3 className="text-lg font-medium text-zinc-300 mb-1">No albums yet</h3>
-        <p className="text-sm text-zinc-500">Create your first album to get started</p>
+        <p className="text-sm text-vibra-muted">Create your first album to get started</p>
       </div>
     );
   }
@@ -307,7 +307,7 @@ const AlbumsTable = () => {
       >
         {/* Header - Desktop only */}
         {!isMobile && (
-          <div className="flex items-center gap-4 px-4 py-2.5 text-xs font-medium text-zinc-500 uppercase tracking-wider border-b border-zinc-800/80 sticky top-0 bg-zinc-900/95 backdrop-blur-sm z-10">
+          <div className="flex items-center gap-4 px-4 py-2.5 text-xs font-medium text-vibra-muted uppercase tracking-wider border-b border-zinc-800/80 sticky top-0 bg-zinc-900/95 backdrop-blur-sm z-10">
             <div className="w-12"></div>
             <div className="flex-1">Title</div>
             <div className="w-[120px] hidden sm:block">Artist</div>

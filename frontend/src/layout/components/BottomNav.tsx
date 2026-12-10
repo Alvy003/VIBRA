@@ -103,7 +103,7 @@ function NavItem({
         
         {/* Numeric badge for unread counts */}
         {!!badge && badge > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-violet-500 text-[10px] leading-4 text-white text-center font-medium">
+          <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-[10px] leading-4 text-white text-center font-medium">
             {badge > 99 ? "99+" : badge}
           </span>
         )}
@@ -114,13 +114,13 @@ function NavItem({
             {/* Outer ring - slow, calm animation */}
             <span 
               className={cn(
-                "absolute size-3 rounded-full bg-violet-500/30",
+                "absolute size-3 rounded-full bg-primary/30",
                 "animate-ping motion-reduce:animate-none"
               )}
               style={{ animationDuration: "2s" }}
             />
             {/* Inner dot - static */}
-            <span className="relative size-2 rounded-full bg-violet-500" />
+            <span className="relative size-2 rounded-full bg-primary" />
           </span>
         )}
       </div>

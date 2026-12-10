@@ -61,7 +61,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
         <motion.div
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="bg-violet-600/90 text-white px-4 py-2 rounded-full shadow-lg border border-violet-500/20"
+          className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20"
         >
           <span className="text-sm">Playlist artwork updated</span>
         </motion.div>,
@@ -132,7 +132,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
         <motion.div
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="bg-violet-600/90 text-white px-4 py-2 rounded-full shadow-lg border border-violet-500/20"
+          className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20"
         >
           <span className="text-sm">Playlist updated successfully</span>
         </motion.div>,
@@ -180,13 +180,13 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <h3 className="text-lg font-semibold text-white">Edit Playlist</h3>
-                <p className="text-sm text-zinc-400 line-clamp-1">{album.title}</p>
+                <p className="text-sm text-vibra-secondary line-clamp-1">{album.title}</p>
               </div>
               <button
                 onClick={handleClose}
                 className="p-2 hover:bg-zinc-800 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-zinc-400" />
+                <X className="w-5 h-5 text-vibra-secondary" />
               </button>
             </div>
           </div>
@@ -208,7 +208,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
               <div className="relative shrink-0">
                 <div className="w-24 h-24 rounded-xl bg-zinc-800 flex items-center justify-center overflow-hidden">
                   {isImageLoading ? (
-                    <Loader className="w-6 h-6 text-violet-500 animate-spin" />
+                    <Loader className="w-6 h-6 text-primary animate-spin" />
                   ) : album.imageUrl ? (
                     <img
                       src={album.imageUrl}
@@ -234,7 +234,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
                   disabled={isImageLoading}
                   className="flex items-center gap-2 px-3 py-2 rounded-lg bg-zinc-800/70 hover:bg-zinc-800 text-white text-sm transition-colors disabled:opacity-50"
                 >
-                  <ImagePlus className="w-4 h-4 text-violet-400" />
+                  <ImagePlus className="w-4 h-4 text-primary" />
                   {album.imageUrl ? "Replace Artwork" : "Add Artwork"}
                 </button>
                 
@@ -242,7 +242,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
                   <button
                     onClick={handleRemoveImage}
                     disabled={isImageLoading}
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-zinc-800/50 hover:bg-red-500/10 text-zinc-400 hover:text-red-400 text-sm transition-colors disabled:opacity-50"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-zinc-800/50 hover:bg-red-500/10 text-vibra-secondary hover:text-red-400 text-sm transition-colors disabled:opacity-50"
                   >
                     <Trash2 className="w-4 h-4" />
                     Remove Artwork
@@ -253,7 +253,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
               <div className="flex items-center justify-between px-1 py-2">
                 <div>
                   <p className="text-sm text-white">Visible in Library</p>
-                  <p className="text-xs text-zinc-500">Toggle this playlist on/off for users</p>
+                  <p className="text-xs text-vibra-muted">Toggle this playlist on/off for users</p>
                 </div>
                 <button
                   onClick={async () => {
@@ -263,7 +263,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
                   }}
                   className={cn(
                     "relative w-11 h-6 rounded-full transition-colors",
-                    album.isActive !== false ? "bg-violet-600" : "bg-zinc-700"
+                    album.isActive !== false ? "bg-primary" : "bg-zinc-700"
                   )}
                 >
                   <div className={cn(
@@ -278,14 +278,14 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
                   onClick={handleToggleMosaic}
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                     album.useMosaicCover
-                      ? "bg-violet-500/20 text-violet-400"
-                      : "bg-zinc-800/50 text-zinc-400 hover:bg-zinc-800"
+                      ? "bg-primary/20 text-primary"
+                      : "bg-zinc-800/50 text-vibra-secondary hover:bg-zinc-800"
                   }`}
                 >
                   <Grid2X2 className="w-4 h-4" />
                   Mosaic Cover
                   {album.useMosaicCover && (
-                    <span className="ml-auto text-[10px] bg-violet-500/30 px-1.5 py-0.5 rounded">ON</span>
+                    <span className="ml-auto text-[10px] bg-primary/30 px-1.5 py-0.5 rounded">ON</span>
                   )}
                 </button>
               </div>
@@ -298,7 +298,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
             <div className="space-y-3">
               {/* Title */}
               <div className="space-y-1.5">
-                <label htmlFor="album-title" className="text-xs text-zinc-400 flex items-center gap-1.5 px-1">
+                <label htmlFor="album-title" className="text-xs text-vibra-secondary flex items-center gap-1.5 px-1">
                   <Music className="w-3.5 h-3.5" />
                   Title
                 </label>
@@ -308,14 +308,14 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, title: e.target.value }))
                   }
-                  className="w-full bg-zinc-800/70 border border-zinc-700/50 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-transparent transition-all"
+                  className="w-full bg-zinc-800/70 border border-zinc-700/50 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
                   placeholder="Album title"
                 />
               </div>
 
               {/* Artist */}
               <div className="space-y-1.5">
-                <label htmlFor="album-artist" className="text-xs text-zinc-400 flex items-center gap-1.5 px-1">
+                <label htmlFor="album-artist" className="text-xs text-vibra-secondary flex items-center gap-1.5 px-1">
                   <User className="w-3.5 h-3.5" />
                   Artist
                 </label>
@@ -325,14 +325,14 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, artist: e.target.value }))
                   }
-                  className="w-full bg-zinc-800/70 border border-zinc-700/50 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-transparent transition-all"
+                  className="w-full bg-zinc-800/70 border border-zinc-700/50 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
                   placeholder="Artist name"
                 />
               </div>
 
               {/* Release Year */}
               <div className="space-y-1.5">
-                <label htmlFor="album-year" className="text-xs text-zinc-400 flex items-center gap-1.5 px-1">
+                <label htmlFor="album-year" className="text-xs text-vibra-secondary flex items-center gap-1.5 px-1">
                   <Calendar className="w-3.5 h-3.5" />
                   Release Year
                 </label>
@@ -346,7 +346,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
                       releaseYear: parseInt(e.target.value) || new Date().getFullYear(),
                     }))
                   }
-                  className="w-full bg-zinc-800/70 border border-zinc-700/50 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-transparent transition-all"
+                  className="w-full bg-zinc-800/70 border border-zinc-700/50 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
                   placeholder="Release year"
                   min="1900"
                   max={new Date().getFullYear() + 1}
@@ -367,7 +367,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
             <button
               onClick={handleSubmit}
               disabled={isLoading || !formData.title.trim() || !formData.artist.trim()}
-              className="flex-1 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition-colors flex items-center justify-center gap-2"
+              className="flex-1 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition-colors flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 <>

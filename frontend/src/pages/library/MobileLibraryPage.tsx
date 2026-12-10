@@ -47,7 +47,7 @@ const FilterChip = ({
       <span
         className={cn(
           "text-xs px-1.5 py-0.5 rounded-full min-w-[20px] text-center",
-          isActive ? "bg-black/10 text-black/70" : "bg-zinc-700 text-zinc-400"
+          isActive ? "bg-black/10 text-black/70" : "bg-zinc-700 text-vibra-secondary"
         )}
       >
         {count}
@@ -88,8 +88,8 @@ const MosaicThumbnail = ({
   if (covers.length === 0) {
     const gradientClass =
       type === "playlist"
-        ? "from-violet-600/30 to-fuchsia-600/30"
-        : "from-violet-500/30 to-purple-600/30";
+        ? "from-primary/30 to-fuchsia-600/30"
+        : "from-primary/30 to-primary/30";
 
     return (
       <div
@@ -98,7 +98,7 @@ const MosaicThumbnail = ({
           gradientClass
         )}
       >
-        <Icon className="size-6 text-violet-400/70" />
+        <Icon className="size-6 text-primary/70" />
       </div>
     );
   }
@@ -143,10 +143,10 @@ const EmptyState = ({
 }) => (
   <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
     <div className="relative bg-zinc-800/50 rounded-full mb-1 p-4">
-      <Icon className="size-7 text-zinc-400" />
+      <Icon className="size-7 text-vibra-secondary" />
     </div>
     <h3 className="text-lg font-medium mb-1 text-zinc-300">{title}</h3>
-    <p className="text-xs text-zinc-500 leading-relaxed">{description}</p>
+    <p className="text-xs text-vibra-muted leading-relaxed">{description}</p>
     {actionLabel && actionLink && (
       <Link
         to={actionLink}
@@ -328,14 +328,14 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                           to="/favorites"
                           className="flex items-center gap-3 p-2 -mx-2 rounded-xl active:bg-white/5 transition-colors"
                         >
-                          <div className="size-12 rounded-md bg-gradient-to-br from-violet-600 to-violet-800 flex items-center justify-center shrink-0">
+                          <div className="size-12 rounded-md bg-gradient-to-br from-primary to-primary flex items-center justify-center shrink-0">
                             <Heart className="size-6 text-white" fill="white" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-sm text-white line-clamp-1">
                               Liked Songs
                             </p>
-                            <p className="text-xs text-zinc-400 line-clamp-1">
+                            <p className="text-xs text-vibra-secondary line-clamp-1">
                               {likedSongs?.length || 0} songs
                             </p>
                           </div>
@@ -368,7 +368,7 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                                 <p className="font-medium text-sm text-white line-clamp-1">
                                   {playlist.name}
                                 </p>
-                                <p className="text-xs text-zinc-400 line-clamp-1">
+                                <p className="text-xs text-vibra-secondary line-clamp-1">
                                   Playlist • {playlist.songs?.length || 0} songs
                                 </p>
                               </div>
@@ -398,14 +398,14 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                                 {item.imageUrl ? (
                                   <img src={item.imageUrl} alt={item.title} loading="lazy" className="w-full h-full object-cover" />
                                 ) : (
-                                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-600/30 to-fuchsia-600/30">
-                                    <ListMusic className="size-6 text-violet-400/70" />
+                                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/30 to-fuchsia-600/30">
+                                    <ListMusic className="size-6 text-primary/70" />
                                   </div>
                                 )}
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p className="font-medium text-sm text-white line-clamp-1">{item.title}</p>
-                                <div className="flex items-center gap-1.5 text-xs text-zinc-400">
+                                <div className="flex items-center gap-1.5 text-xs text-vibra-secondary">
                                   <span className="line-clamp-1">
                                     Playlist{item.songCount ? ` • ${item.songCount} songs` : ""}
                                   </span>
@@ -434,7 +434,7 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                             <p className="font-medium text-sm text-white line-clamp-1">
                               {album.title}
                             </p>
-                            <p className="text-xs text-zinc-400 line-clamp-1">
+                            <p className="text-xs text-vibra-secondary line-clamp-1">
                               Playlist • Vibra
                             </p>
                           </div>
@@ -483,14 +483,14 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                             {item.imageUrl ? (
                               <img src={item.imageUrl} alt={item.title} loading="lazy" className="w-full h-full object-cover" />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-500/30 to-purple-600/30">
-                                <Disc3 className="size-6 text-violet-400/70" />
+                              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/30 to-primary/30">
+                                <Disc3 className="size-6 text-primary/70" />
                               </div>
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-sm text-white line-clamp-1">{item.title}</p>
-                            <div className="flex items-center gap-1.5 text-xs text-zinc-400">
+                            <div className="flex items-center gap-1.5 text-xs text-vibra-secondary">
                               <span className="line-clamp-1">
                                 Album{item.artist ? ` • ${item.artist}` : ""}
                               </span>

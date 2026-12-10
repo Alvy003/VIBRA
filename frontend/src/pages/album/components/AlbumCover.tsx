@@ -30,10 +30,10 @@ export const AlbumCover = ({ songs = [], imageUrl, className }: AlbumCoverProps)
   if (covers.length === 0) {
     return (
       <div className={cn(
-        "w-full h-full rounded-lg bg-gradient-to-br from-violet-500/30 to-purple-600/30 flex items-center justify-center",
+        "w-full h-full rounded-lg bg-gradient-to-br from-primary/30 to-primary/30 flex items-center justify-center",
         className
       )}>
-        <Disc3 className="w-12 h-12 text-violet-400/70" />
+        <Disc3 className="w-12 h-12 text-primary/70" />
       </div>
     );
   }

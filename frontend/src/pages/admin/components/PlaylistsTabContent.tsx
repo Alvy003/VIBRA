@@ -19,7 +19,7 @@
 //         <div className="flex items-center justify-between">
 //           <div>
 //             <CardTitle className="flex items-center gap-2">
-//               <ListMusic className="h-5 w-5 text-violet-500" />
+//               <ListMusic className="h-5 w-5 text-primary" />
 //               Playlists
 //             </CardTitle>
 //             <CardDescription>Manage your playlists</CardDescription>
@@ -30,7 +30,7 @@
 
 //       <CardContent>
 //         {loading ? (
-//           <p className="text-zinc-400">Loading playlists...</p>
+//           <p className="text-vibra-secondary">Loading playlists...</p>
 //         ) : (
 //           <PlaylistsTable />
 //         )}

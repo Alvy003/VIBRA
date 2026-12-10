@@ -1,12 +1,11 @@
 // src/pages/external/ExternalAlbumPage.tsx
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import { SharpPlay, SharpPause } from "@/components/SharpIcons";
 import { useParams, useNavigate } from "react-router-dom";
 import { useStreamStore } from "@/stores/useStreamStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { Button } from "@/components/ui/button";
 import {
-  Play,
-  Pause,
   ChevronLeft,
   Music,
   Clock,
@@ -154,7 +153,7 @@ const ExternalSongRow = ({
         "group flex items-center gap-3 rounded-lg cursor-pointer transition-all",
         isCompact ? "px-2 py-2" : "px-2 py-2.5",
         isCurrentSong
-          ? "bg-violet-500/10 hover:bg-violet-500/15"
+          ? "bg-primary/10 hover:bg-primary/15"
           : "hover:bg-white/[0.04] active:bg-white/[0.06]"
       )}
     >
@@ -163,14 +162,14 @@ const ExternalSongRow = ({
         <div className="w-6 text-center shrink-0">
           {isCurrentSong && isPlaying ? (
             <div className="flex items-center justify-center gap-[2px]">
-              <span className="w-[3px] h-3 bg-violet-400 rounded-full animate-pulse" />
-              <span className="w-[3px] h-4 bg-violet-400 rounded-full animate-pulse" style={{ animationDelay: "0.15s" }} />
-              <span className="w-[3px] h-2.5 bg-violet-400 rounded-full animate-pulse" style={{ animationDelay: "0.3s" }} />
+              <span className="w-[3px] h-3 bg-primary rounded-full animate-pulse" />
+              <span className="w-[3px] h-4 bg-primary rounded-full animate-pulse" style={{ animationDelay: "0.15s" }} />
+              <span className="w-[3px] h-2.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: "0.3s" }} />
             </div>
           ) : (
             <>
-              <span className={cn("text-xs tabular-nums group-hover:hidden", isCurrentSong ? "text-violet-400 font-semibold" : "text-zinc-500")}>{index + 1}</span>
-              <Play className="w-3.5 h-3.5 text-white hidden group-hover:block mx-auto" />
+              <span className={cn("text-xs tabular-nums group-hover:hidden", isCurrentSong ? "text-primary font-semibold" : "text-zinc-500")}>{index + 1}</span>
+              <SharpPlay className="w-3.5 h-3.5 text-white hidden group-hover:block mx-auto"  />
             </>
           )}
         </div>
@@ -203,7 +202,7 @@ const ExternalSongRow = ({
           className={cn(
             "font-medium line-clamp-1 leading-tight",
             isCompact ? "text-[13px]" : "text-sm",
-            isCurrentSong ? "text-violet-300" : "text-white"
+            isCurrentSong ? "text-primary" : "text-white"
           )}
         >
           {song.title}
@@ -442,7 +441,7 @@ const ExternalAlbumPage = () => {
         <p className="text-zinc-400">Album not found</p>
         <button
           onClick={() => navigate(-1)}
-          className="text-sm text-violet-400 hover:text-violet-300"
+          className="text-sm text-primary hover:text-primary"
         >
           Go back
         </button>
@@ -523,7 +522,7 @@ const ExternalAlbumPage = () => {
               className={cn(
                 "rounded-full shrink-0 transition-all duration-300",
                 isShuffle
-                  ? "border border-violet-500/50 text-violet-400 bg-violet-500/20"
+                  ? "border border-primary/50 text-primary bg-primary/20"
                   : "border border-white/20 text-white/70 hover:text-white",
                 isCompact ? "w-8 h-8" : "w-9 h-9"
               )}
@@ -540,27 +539,27 @@ const ExternalAlbumPage = () => {
               onClick={handlePlayPauseAlbum}
               size="icon"
               className={cn(
-                "rounded-full bg-violet-600/90 hover:bg-violet-500 flex items-center justify-center shadow-xl shrink-0",
+                "rounded-full bg-primary/90 hover:bg-primary flex items-center justify-center shadow-xl shrink-0",
                 "transition-all duration-300 hover:scale-105 active:scale-95",
                 isCompact ? "w-9 h-9" : "w-10 h-10"
               )}
             >
               {isAlbumPlaying ? (
-                <Pause
+                <SharpPause
                   className={cn(
                     "text-black",
                     isCompact ? "h-4 w-4" : "h-5 w-5"
                   )}
                   fill="black"
-                />
+                 />
               ) : (
-                <Play
+                <SharpPlay
                   className={cn(
                     "text-black ml-0.5",
                     isCompact ? "h-4 w-4" : "h-5 w-5"
                   )}
                   fill="black"
-                />
+                 />
               )}
             </Button>
 
@@ -665,7 +664,7 @@ const ExternalAlbumPage = () => {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-800 to-purple-900">
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary to-primary">
                       <Disc3 className="w-16 h-16 text-white/30" />
                     </div>
                   )}
@@ -760,7 +759,7 @@ const ExternalAlbumPage = () => {
                 className={cn(
                   "rounded-full border transition-all duration-300 ease-out",
                   isShuffle
-                    ? "border-violet-500/50 text-violet-400 bg-violet-500/20"
+                    ? "border-primary/50 text-primary bg-primary/20"
                     : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
                   isCompact ? "w-10 h-10" : "w-12 h-12"
                 )}
@@ -778,27 +777,27 @@ const ExternalAlbumPage = () => {
                 onClick={handlePlayPauseAlbum}
                 size="icon"
                 className={cn(
-                  "rounded-full bg-violet-600 hover:bg-violet-500 flex items-center justify-center shadow-xl",
+                  "rounded-full bg-primary hover:bg-primary flex items-center justify-center shadow-xl",
                   "transition-all duration-300 ease-out hover:scale-105 active:scale-95",
                   isCompact ? "w-12 h-12" : "w-14 h-14"
                 )}
               >
                 {isAlbumPlaying ? (
-                  <Pause
+                  <SharpPause
                     className={cn(
                       "text-black",
                       isCompact ? "h-5 w-5" : "h-7 w-7"
                     )}
                     fill="black"
-                  />
+                   />
                 ) : (
-                  <Play
+                  <SharpPlay
                     className={cn(
                       "text-black ml-0.5",
                       isCompact ? "h-5 w-5" : "h-7 w-7"
                     )}
                     fill="black"
-                  />
+                   />
                 )}
               </Button>
               <SaveToLibraryButton

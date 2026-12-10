@@ -51,10 +51,10 @@ export function getUserPreview({
 
     return {
       content: (
-        <div className="flex items-center gap-1.5 text-zinc-400">
-          <Headphones className="w-3 h-3 text-violet-400 shrink-0" />
+        <div className="flex items-center gap-1.5 text-vibra-secondary">
+          <Headphones className="w-3 h-3 text-primary shrink-0" />
           <span className="line-clamp-1">
-            <span className="text-zinc-400">{displayText}</span>
+            <span className="text-vibra-secondary">{displayText}</span>
           </span>
         </div>
       ),

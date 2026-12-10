@@ -175,7 +175,7 @@ const DownloadOptionsMenu = ({
               onClick={() => { onPlayNext(); onClose(); }}
               className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 flex items-center gap-2.5 text-sm text-zinc-200 transition-colors"
             >
-              <ListStart className="h-4 w-4 text-zinc-400" />
+              <ListStart className="h-4 w-4 text-vibra-secondary" />
               <span>Play next</span>
             </button>
 
@@ -183,7 +183,7 @@ const DownloadOptionsMenu = ({
               onClick={() => { onAddToQueue(); onClose(); }}
               className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 flex items-center gap-2.5 text-sm text-zinc-200 transition-colors"
             >
-              <ListEnd className="h-4 w-4 text-zinc-400" />
+              <ListEnd className="h-4 w-4 text-vibra-secondary" />
               <span>Add to queue</span>
             </button>
 
@@ -191,7 +191,7 @@ const DownloadOptionsMenu = ({
               onClick={() => { onToggleLike(); onClose(); }}
               className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 flex items-center gap-2.5 text-sm text-zinc-200 transition-colors"
             >
-              <Heart className={cn("h-4 w-4", isLiked ? "fill-violet-500 text-violet-500" : "text-zinc-400")} />
+              <Heart className={cn("h-4 w-4", isLiked ? "fill-primary text-primary" : "text-vibra-secondary")} />
               <span>{isLiked ? "Unlike" : "Like"}</span>
             </button>
 
@@ -311,7 +311,7 @@ const DownloadsPage = () => {
           animate={{ y: 0, opacity: 1 }}
           className="bg-zinc-900/95 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-white/10"
         >
-          <ListStart className="h-4 w-4 text-violet-400" />
+          <ListStart className="h-4 w-4 text-primary" />
           <span className="text-sm">Playing next</span>
         </motion.div>,
         { duration: 1500 }
@@ -338,7 +338,7 @@ const DownloadsPage = () => {
           animate={{ y: 0, opacity: 1 }}
           className="bg-zinc-900/95 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-white/10"
         >
-          <ListEnd className="h-4 w-4 text-violet-400" />
+          <ListEnd className="h-4 w-4 text-primary" />
           <span className="text-sm">Added to queue</span>
         </motion.div>,
         { duration: 1500 }
@@ -370,7 +370,7 @@ const DownloadsPage = () => {
       } else {
         await likeSong(song._id);
         toast.custom(
-          <div className="bg-violet-600/90 text-white px-4 py-2 rounded-full shadow-lg border border-violet-500/20">
+          <div className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20">
             <span className="text-sm">Added to Liked Songs</span>
           </div>,
           { duration: 1300 }
@@ -403,14 +403,14 @@ const DownloadsPage = () => {
           {/* ========== Downloads List ========== */}
           <div className="mt-2">
             {offlineSongs.length === 0 ? (
-              <div className="flex flex-col items-center justify-center text-zinc-400 py-16">
+              <div className="flex flex-col items-center justify-center text-vibra-secondary py-16">
                 <div className="relative bg-zinc-800/50 rounded-full mb-4 p-5">
-                  <Music className="size-10 text-zinc-500" />
+                  <Music className="size-10 text-vibra-muted" />
                 </div>
                 <h3 className="text-lg font-medium mb-1 text-zinc-300">
                   No downloads yet
                 </h3>
-                <p className="text-sm text-zinc-500 leading-relaxed text-center max-w-xs">
+                <p className="text-sm text-vibra-muted leading-relaxed text-center max-w-xs">
                   Songs you download will be available offline here
                 </p>             
               </div>
@@ -441,11 +441,11 @@ const DownloadsPage = () => {
                           />
                           {isCurrentPlaying && (
                             <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-lg">
-                              <span className="text-violet-400 text-sm animate-pulse">♫</span>
+                              <span className="text-primary text-sm animate-pulse">♫</span>
                             </div>
                           )}
                           {/* Offline badge */}
-                          <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-violet-600 rounded-full flex items-center justify-center border-2 border-zinc-900">
+                          <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center border-2 border-zinc-900">
                             <Download className="w-2.5 h-2.5 text-white" />
                           </div>
                         </div>
@@ -453,11 +453,11 @@ const DownloadsPage = () => {
                         <div className="flex-1 min-w-0">
                           <p className={cn(
                             "font-medium text-sm line-clamp-1 transition-colors duration-200",
-                            isCurrent ? "text-violet-400" : "text-white"
+                            isCurrent ? "text-primary" : "text-white"
                           )}>
                             {song.title}
                           </p>
-                          <p className="text-xs text-zinc-400 line-clamp-1">
+                          <p className="text-xs text-vibra-secondary line-clamp-1">
                             {song.artist}
                           </p>
                         </div>
@@ -473,9 +473,9 @@ const DownloadsPage = () => {
                           className="h-8 w-8 rounded-full hover:bg-white/10"
                         >
                         {!isTouch ? (
-                          <MoreHorizontal className="h-5 w-5 text-zinc-400" />
+                          <MoreHorizontal className="h-5 w-5 text-vibra-secondary" />
                         ) : (
-                          <MoreVertical className="h-5 w-5 text-zinc-400" />
+                          <MoreVertical className="h-5 w-5 text-vibra-secondary" />
                         )}
                         </Button>
                       </div>
@@ -507,12 +507,12 @@ const DownloadsPage = () => {
                   <p className="font-semibold text-white truncate">
                     {selectedSong?.title}
                   </p>
-                  <p className="text-sm text-zinc-400 truncate">
+                  <p className="text-sm text-vibra-secondary truncate">
                     {selectedSong?.artist}
                   </p>
                 </div>
-                <div className="px-2 py-1 bg-violet-500/20 rounded-full">
-                  <span className="text-xs text-violet-300">Offline</span>
+                <div className="px-2 py-1 bg-primary/20 rounded-full">
+                  <span className="text-xs text-primary">Offline</span>
                 </div>
               </div>
             )
@@ -528,7 +528,7 @@ const DownloadsPage = () => {
                 active:bg-white/10 flex items-center gap-3 
                 text-[15px] text-zinc-200 transition-colors"
             >
-              <ListStart className="h-5 w-5 text-zinc-400" />
+              <ListStart className="h-5 w-5 text-vibra-secondary" />
               <span>Play next</span>
             </button>
 
@@ -541,7 +541,7 @@ const DownloadsPage = () => {
                 active:bg-white/10 flex items-center gap-3 
                 text-[15px] text-zinc-200 transition-colors"
             >
-              <ListEnd className="h-5 w-5 text-zinc-400" />
+              <ListEnd className="h-5 w-5 text-vibra-secondary" />
               <span>Add to queue</span>
             </button>
 
@@ -558,8 +558,8 @@ const DownloadsPage = () => {
                 className={cn(
                   "h-5 w-5",
                   selectedSong && isLiked(selectedSong._id)
-                    ? "fill-violet-500 text-violet-500"
-                    : "text-zinc-400"
+                    ? "fill-primary text-primary"
+                    : "text-vibra-secondary"
                 )}
               />
               <span>

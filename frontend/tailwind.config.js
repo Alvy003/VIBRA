@@ -46,6 +46,13 @@ export default {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
+  			vibra: {
+  				accent: 'var(--vibra-accent)',
+  				primary: 'var(--vibra-primary)',
+  				'primary-dark': 'var(--vibra-primary-dark)',
+  				secondary: 'var(--vibra-text-secondary)',
+  				muted: 'var(--vibra-text-muted)'
+  			},
   			chart: {
   				'1': 'hsl(var(--chart-1))',
   				'2': 'hsl(var(--chart-2))',

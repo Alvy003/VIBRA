@@ -919,7 +919,7 @@ const AddSongDialog = () => {
     return (
       <Dialog open={songDialogOpen} onOpenChange={handleOpenChange}>
         <DialogTrigger asChild>
-          <Button className="bg-violet-500 hover:bg-violet-600 text-white font-medium">
+          <Button className="bg-primary hover:bg-primary text-white font-medium">
             <Plus className="mr-2 h-4 w-4" />
             Add Song
           </Button>
@@ -938,7 +938,7 @@ const AddSongDialog = () => {
   return (
     <Dialog open={songDialogOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="bg-violet-500 hover:bg-violet-600 text-white font-medium">
+        <Button className="bg-primary hover:bg-primary text-white font-medium">
           <Plus className="mr-2 h-4 w-4" />
           Add Song
         </Button>
@@ -959,14 +959,14 @@ const AddSongDialog = () => {
           <div className="flex items-center justify-between mb-2">
             <div>
               <DialogTitle className="text-white text-lg">Add Songs</DialogTitle>
-              <DialogDescription className="text-zinc-400 text-sm">
+              <DialogDescription className="text-vibra-secondary text-sm">
                 Select folder or drop files
               </DialogDescription>
             </div>
 
             {isProcessing && processingProgress.total > 0 && (
               <div className="space-y-1 flex-1 mx-4">
-                <div className="flex items-center justify-between text-xs text-zinc-400">
+                <div className="flex items-center justify-between text-xs text-vibra-secondary">
                   <span className="flex items-center gap-2">
                     <Loader2 className="w-3 h-3 animate-spin" />
                     Processing files...
@@ -1011,7 +1011,7 @@ const AddSongDialog = () => {
             <div className="space-y-2">
               <Progress value={progressPercent} className="h-1" />
               <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-3 text-zinc-400">
+                <div className="flex items-center gap-3 text-vibra-secondary">
                   <span>{stats.pending} pending</span>
                   {stats.success > 0 && <span className="text-green-400">{stats.success} done</span>}
                   {stats.duplicates > 0 && <span className="text-amber-400">{stats.duplicates} duplicates</span>}
@@ -1020,7 +1020,7 @@ const AddSongDialog = () => {
 
                 <div className="flex items-center gap-2">
                   {undoStack.length > 0 && (
-                    <Button variant="ghost" size="sm" onClick={undo} className="h-6 px-2 text-xs text-zinc-400">
+                    <Button variant="ghost" size="sm" onClick={undo} className="h-6 px-2 text-xs text-vibra-secondary">
                       <Undo2 className="w-3 h-3 mr-1" />
                       Undo
                     </Button>
@@ -1054,7 +1054,7 @@ const AddSongDialog = () => {
             <div className="shrink-0 border-r border-zinc-800 flex flex-col w-52">
               {totalPages > 1 && (
                 <div className="p-2 border-b border-zinc-800 shrink-0">
-                  <div className="flex items-center justify-between text-[10px] text-zinc-500 mb-1">
+                  <div className="flex items-center justify-between text-[10px] text-vibra-muted mb-1">
                     <span>Page {currentPage + 1}/{totalPages}</span>
                     <span>{currentPageStats.start}-{currentPageStats.end} of {queue.length}</span>
                   </div>
@@ -1069,7 +1069,7 @@ const AddSongDialog = () => {
                   </div>
 
                   {currentPageStats.pending > 0 && (
-                    <Button size="sm" onClick={() => uploadPage(currentPage)} disabled={isLoading} className="w-full mt-2 h-7 text-xs bg-violet-600 hover:bg-violet-700">
+                    <Button size="sm" onClick={() => uploadPage(currentPage)} disabled={isLoading} className="w-full mt-2 h-7 text-xs bg-primary hover:bg-primary">
                       <Upload className="w-3 h-3 mr-1" /> Upload Page ({currentPageStats.pending})
                     </Button>
                   )}
@@ -1161,18 +1161,18 @@ const AddSongDialog = () => {
               {/* Duration */}
               {currentSong && currentSong.metadata.duration > 0 && (
                 <div className="flex items-center gap-2 px-2.5 py-1.5 bg-zinc-800/50 rounded-lg">
-                  <Clock className="w-3.5 h-3.5 text-violet-400" />
+                  <Clock className="w-3.5 h-3.5 text-primary" />
                   <span className="text-xs text-zinc-300">{formatDuration(currentSong.metadata.duration)}</span>
-                  <span className="text-xs text-zinc-500">•</span>
-                  <span className="text-[10px] text-zinc-500 line-clamp-1 flex-1">{currentSong.originalFilename}</span>
+                  <span className="text-xs text-vibra-muted">•</span>
+                  <span className="text-[10px] text-vibra-muted line-clamp-1 flex-1">{currentSong.originalFilename}</span>
                 </div>
               )}
 
               {/* Searching Metadata */}
               {isSearchingMetadata && (
                 <div className="flex items-center gap-2 p-2.5 bg-zinc-800/30 rounded-lg">
-                  <Loader2 className="w-4 h-4 text-violet-400 animate-spin" />
-                  <span className="text-sm text-zinc-400">Searching music databases...</span>
+                  <Loader2 className="w-4 h-4 text-primary animate-spin" />
+                  <span className="text-sm text-vibra-secondary">Searching music databases...</span>
                 </div>
               )}
 
@@ -1180,7 +1180,7 @@ const AddSongDialog = () => {
               {currentSong && currentSong.metadataResults.length > 0 && !isSearchingMetadata && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-medium text-zinc-500 uppercase tracking-wide flex items-center gap-1">
+                    <p className="text-[10px] font-medium text-vibra-muted uppercase tracking-wide flex items-center gap-1">
                       <Globe className="w-3 h-3" />
                       Results ({currentSong.metadataResults.length})
                     </p>
@@ -1196,7 +1196,7 @@ const AddSongDialog = () => {
                         className={cn(
                           "w-full text-left p-3 rounded-lg border transition-all",
                           currentSong.selectedMetadataIndex === index
-                            ? "border-violet-500 bg-violet-500/10"
+                            ? "border-primary bg-primary/10"
                             : result.warnings.length > 0 && result.confidence < 0.5
                             ? "border-red-500/30 bg-red-500/5 hover:bg-red-500/10"
                             : "border-zinc-700 bg-zinc-800/50 hover:border-zinc-600"
@@ -1206,7 +1206,7 @@ const AddSongDialog = () => {
                           <div className={cn(
                             "w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5",
                             currentSong.selectedMetadataIndex === index
-                              ? "border-violet-500 bg-violet-500"
+                              ? "border-primary bg-primary"
                               : "border-zinc-600"
                           )}>
                             {currentSong.selectedMetadataIndex === index && (
@@ -1216,7 +1216,7 @@ const AddSongDialog = () => {
 
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap mb-1">
-                              <span className="text-[10px] text-zinc-500 font-mono">#{index + 1}</span>
+                              <span className="text-[10px] text-vibra-muted font-mono">#{index + 1}</span>
                               <ConfidenceBadge confidence={result.confidence} />
                               <SourceBadge source={result.source} />
                               {result.matchesFilename && (
@@ -1228,16 +1228,16 @@ const AddSongDialog = () => {
                             </div>
 
                             <p className="font-medium text-sm text-white line-clamp-1">{result.title}</p>
-                            <p className="text-xs text-zinc-400 line-clamp-1">{result.artist}</p>
+                            <p className="text-xs text-vibra-secondary line-clamp-1">{result.artist}</p>
 
                             {result.originalArtist && (
-                              <p className="text-[10px] text-zinc-500 line-clamp-1 mt-0.5">
+                              <p className="text-[10px] text-vibra-muted line-clamp-1 mt-0.5">
                                 Original: {result.originalArtist}
                               </p>
                             )}
 
                             {result.album && (
-                              <p className="text-[10px] text-zinc-500 line-clamp-1 mt-0.5">
+                              <p className="text-[10px] text-vibra-muted line-clamp-1 mt-0.5">
                                 Album: {result.album}
                               </p>
                             )}
@@ -1273,7 +1273,7 @@ const AddSongDialog = () => {
                     value={currentSong.metadata.title}
                     onChange={(e) => updateMetadata("title", e.target.value)}
                     placeholder="Song title"
-                    className="h-9 bg-zinc-800 border-zinc-700 focus:border-violet-500 text-sm"
+                    className="h-9 bg-zinc-800 border-zinc-700 focus:border-primary text-sm"
                   />
                 </div>
               )}
@@ -1287,7 +1287,7 @@ const AddSongDialog = () => {
                       type="button"
                       onClick={handleManualSearch}
                       disabled={isSearchingMetadata || (!currentSong.metadata.title && !currentSong.metadata.artist)}
-                      className="text-[10px] text-violet-400 hover:text-violet-300 flex items-center gap-1 disabled:opacity-50"
+                      className="text-[10px] text-primary hover:text-primary flex items-center gap-1 disabled:opacity-50"
                     >
                       {isSearchingMetadata ? <Loader2 className="w-3 h-3 animate-spin" /> : <Search className="w-3 h-3" />}
                       Search
@@ -1297,7 +1297,7 @@ const AddSongDialog = () => {
                     value={currentSong.metadata.artist}
                     onChange={(e) => updateMetadata("artist", e.target.value)}
                     placeholder="Artist name"
-                    className="h-9 bg-zinc-800 border-zinc-700 focus:border-violet-500 text-sm"
+                    className="h-9 bg-zinc-800 border-zinc-700 focus:border-primary text-sm"
                   />
                 </div>
               )}
@@ -1307,7 +1307,7 @@ const AddSongDialog = () => {
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1">
                     <label className="text-xs font-medium text-zinc-300 flex items-center gap-1">
-                      <Music className="w-3 h-3 text-violet-400" />
+                      <Music className="w-3 h-3 text-primary" />
                       Genre
                     </label>
                     <Select value={currentSong.metadata.genre || "none"} onValueChange={(value) => updateMetadata("genre", value === "none" ? "" : value)}>
@@ -1315,7 +1315,7 @@ const AddSongDialog = () => {
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
                       <SelectContent className="bg-zinc-800 border-zinc-700 max-h-[200px]">
-                        <SelectItem value="none"><span className="text-zinc-400">None</span></SelectItem>
+                        <SelectItem value="none"><span className="text-vibra-secondary">None</span></SelectItem>
                         {GENRE_OPTIONS.map((genre) => (
                           <SelectItem key={genre} value={genre}>{genre}</SelectItem>
                         ))}
@@ -1333,7 +1333,7 @@ const AddSongDialog = () => {
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
                       <SelectContent className="bg-zinc-800 border-zinc-700 max-h-[200px]">
-                        <SelectItem value="none"><span className="text-zinc-400">None</span></SelectItem>
+                        <SelectItem value="none"><span className="text-vibra-secondary">None</span></SelectItem>
                         {MOOD_OPTIONS.map((mood) => (
                           <SelectItem key={mood} value={mood}>{mood}</SelectItem>
                         ))}
@@ -1351,7 +1351,7 @@ const AddSongDialog = () => {
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
                       <SelectContent className="bg-zinc-800 border-zinc-700 max-h-[200px]">
-                        <SelectItem value="none"><span className="text-zinc-400">None</span></SelectItem>
+                        <SelectItem value="none"><span className="text-vibra-secondary">None</span></SelectItem>
                         {LANGUAGE_OPTIONS.map((lang) => (
                           <SelectItem key={lang} value={lang}>{lang}</SelectItem>
                         ))}
@@ -1375,7 +1375,7 @@ const AddSongDialog = () => {
               )}
 
                 <label className="text-xs font-medium text-zinc-300">
-                  Album <span className="text-zinc-500 font-normal">(Optional)</span>
+                  Album <span className="text-vibra-muted font-normal">(Optional)</span>
                 </label>
 
                 {/* Recent Albums */}
@@ -1394,7 +1394,7 @@ const AddSongDialog = () => {
                         className={cn(
                           "inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium transition-all",
                           currentSong?.metadata.album === album._id
-                            ? "bg-violet-500 text-white"
+                            ? "bg-primary text-white"
                             : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
                         )}
                       >
@@ -1423,7 +1423,7 @@ const AddSongDialog = () => {
                   </SelectTrigger>
                   <SelectContent className="bg-zinc-800 border-zinc-700 max-h-[180px]">
                     <SelectItem value="none">
-                      <span className="text-zinc-400">No Album (Single)</span>
+                      <span className="text-vibra-secondary">No Album (Single)</span>
                     </SelectItem>
                     {albums.map((album) => (
                       <SelectItem key={album._id} value={album._id}>
@@ -1432,7 +1432,7 @@ const AddSongDialog = () => {
                             <img src={album.imageUrl} alt="" className="w-4 h-4 rounded object-cover" />
                           )}
                           <span className="line-clamp-1">{album.title}</span>
-                          <span className="text-zinc-500 text-xs line-clamp-1">• {album.artist}</span>
+                          <span className="text-vibra-muted text-xs line-clamp-1">• {album.artist}</span>
                         </div>
                       </SelectItem>
                     ))}
@@ -1479,8 +1479,8 @@ const AddSongDialog = () => {
               {/* Skipped Display */}
               {currentSong?.status === "skipped" && (
                 <div className="bg-zinc-700/30 border border-zinc-700/50 rounded-lg p-3 text-center">
-                  <Ban className="w-8 h-8 text-zinc-500 mx-auto mb-2" />
-                  <p className="text-sm font-medium text-zinc-400">Skipped</p>
+                  <Ban className="w-8 h-8 text-vibra-muted mx-auto mb-2" />
+                  <p className="text-sm font-medium text-vibra-secondary">Skipped</p>
                   <Button
                     size="sm"
                     variant="outline"
@@ -1491,7 +1491,7 @@ const AddSongDialog = () => {
                         )
                       );
                     }}
-                    className="mt-2 h-7 text-xs border-zinc-600 text-zinc-400 hover:bg-zinc-700"
+                    className="mt-2 h-7 text-xs border-zinc-600 text-vibra-secondary hover:bg-zinc-700"
                   >
                     <Undo2 className="w-3 h-3 mr-1" />
                     Restore
@@ -1524,7 +1524,7 @@ const AddSongDialog = () => {
               size="sm"
               onClick={uploadAll}
               disabled={isLoading}
-              className="border-violet-500/50 text-violet-400 hover:bg-violet-500/20"
+              className="border-primary/50 text-primary hover:bg-primary/20"
             >
               <Zap className="w-4 h-4 mr-1" />
               Upload All ({stats.pending - stats.duplicates})
@@ -1547,7 +1547,7 @@ const AddSongDialog = () => {
                 disabled={isLoading || !isFormValid}
                 className={cn(
                   "min-w-[100px]",
-                  isFormValid ? "bg-violet-500 hover:bg-violet-600" : "bg-zinc-700 text-zinc-400"
+                  isFormValid ? "bg-primary hover:bg-primary" : "bg-zinc-700 text-vibra-secondary"
                 )}
               >
                 {isLoading ? (

@@ -339,7 +339,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
                 onClick={onClose}
                 className="p-2 hover:bg-zinc-800 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-zinc-400" />
+                <X className="w-5 h-5 text-vibra-secondary" />
               </button>
             </div>
           </div>
@@ -426,7 +426,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, title: e.target.value }))
                 }
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500"
+                className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
                 placeholder="Song title"
               />
             </div>
@@ -442,7 +442,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, artist: e.target.value }))
                 }
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500"
+                className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
                 placeholder="Artist name"
               />
             </div>
@@ -463,10 +463,10 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
                       duration: parseInt(e.target.value) || 0,
                     }))
                   }
-                  className="flex-1 bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500"
+                  className="flex-1 bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
                   placeholder="Duration in seconds"
                 />
-                <span className="text-zinc-400 text-sm whitespace-nowrap">
+                <span className="text-vibra-secondary text-sm whitespace-nowrap">
                   ({formatDuration(formData.duration)})
                 </span>
               </div>
@@ -478,7 +478,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-medium text-zinc-300 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-violet-400" />
+                  <Sparkles className="w-4 h-4 text-primary" />
                   Tags
                 </h4>
                 <div className="flex items-center gap-2">
@@ -486,7 +486,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
                     type="button"
                     onClick={handleAutoDetect}
                     disabled={isAutoDetecting || (!formData.title && !formData.artist)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-500/20 text-violet-400 hover:bg-violet-500/30 text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/20 text-primary hover:bg-primary/30 text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isAutoDetecting ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -516,8 +516,8 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
 
               {/* Genre */}
               <div className="space-y-1.5">
-                <label className="text-xs text-zinc-400 flex items-center gap-1.5">
-                  <Music className="w-3 h-3 text-violet-400" />
+                <label className="text-xs text-vibra-secondary flex items-center gap-1.5">
+                  <Music className="w-3 h-3 text-primary" />
                   Genre
                   {!formData.genre && (
                     <span className="text-amber-400/70 text-[10px]">(missing)</span>
@@ -528,7 +528,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, genre: e.target.value }))
                   }
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 appearance-none cursor-pointer"
+                  className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary appearance-none cursor-pointer"
                 >
                   <option value="">No Genre</option>
                   {GENRE_OPTIONS.map((genre) => (
@@ -541,7 +541,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
 
               {/* Mood */}
               <div className="space-y-1.5">
-                <label className="text-xs text-zinc-400 flex items-center gap-1.5">
+                <label className="text-xs text-vibra-secondary flex items-center gap-1.5">
                   <Sparkles className="w-3 h-3 text-amber-400" />
                   Mood
                   {!formData.mood && (
@@ -553,7 +553,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, mood: e.target.value }))
                   }
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 appearance-none cursor-pointer"
+                  className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary appearance-none cursor-pointer"
                 >
                   <option value="">No Mood</option>
                   {MOOD_OPTIONS.map((mood) => (
@@ -566,7 +566,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
 
               {/* Language */}
               <div className="space-y-1.5">
-                <label className="text-xs text-zinc-400 flex items-center gap-1.5">
+                <label className="text-xs text-vibra-secondary flex items-center gap-1.5">
                   <Languages className="w-3 h-3 text-cyan-400" />
                   Language
                   {!formData.language && (
@@ -578,7 +578,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, language: e.target.value }))
                   }
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 appearance-none cursor-pointer"
+                  className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary appearance-none cursor-pointer"
                 >
                   <option value="">No Language</option>
                   {LANGUAGE_OPTIONS.map((lang) => (
@@ -593,7 +593,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
               {(formData.genre || formData.mood || formData.language) && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {formData.genre && (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 bg-violet-500/20 text-violet-400 text-[10px] font-medium rounded-full">
+                    <span className="inline-flex items-center gap-1 px-2 py-1 bg-primary/20 text-primary text-[10px] font-medium rounded-full">
                       <Music className="w-2.5 h-2.5" />
                       {formData.genre}
                       <button
@@ -641,19 +641,19 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
             <div className="px-5 pb-3">
               <div className="space-y-2">
                 {uploadProgress.metadata && (
-                  <div className="flex items-center gap-2 text-xs text-violet-400">
+                  <div className="flex items-center gap-2 text-xs text-primary">
                     <Loader2 className="w-3 h-3 animate-spin" />
                     Updating song details...
                   </div>
                 )}
                 {uploadProgress.image && (
-                  <div className="flex items-center gap-2 text-xs text-violet-400">
+                  <div className="flex items-center gap-2 text-xs text-primary">
                     <Loader2 className="w-3 h-3 animate-spin" />
                     Uploading new image...
                   </div>
                 )}
                 {uploadProgress.audio && (
-                  <div className="flex items-center gap-2 text-xs text-violet-400">
+                  <div className="flex items-center gap-2 text-xs text-primary">
                     <Loader2 className="w-3 h-3 animate-spin" />
                     Uploading new audio file...
                   </div>
@@ -679,7 +679,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
                 !formData.title.trim() ||
                 !formData.artist.trim()
               }
-              className="flex-1 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition-colors flex items-center justify-center gap-2"
+              className="flex-1 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition-colors flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 <>

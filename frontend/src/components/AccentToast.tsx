@@ -43,7 +43,7 @@ export const AccentToastProvider: React.FC<{ children: React.ReactNode }> = ({ c
                       className="pointer-events-auto"
                     >
                       <div
-                        className="flex items-center gap-3 max-w-[90vw] sm:max-w-[420px] bg-violet-500/95 text-white rounded-full px-4 py-2 shadow-lg"
+                        className="flex items-center gap-3 max-w-[90vw] sm:max-w-[420px] bg-primary/95 text-white rounded-full px-4 py-2 shadow-lg"
                       >
                         <div className="flex-none">
                           {toast.kind === "like" ? (

@@ -13,7 +13,7 @@ const HeroSkeleton = () => (
   <div className="relative h-[320px] sm:h-[360px] md:h-[380px]">
     {/* Background */}
     <div className="absolute inset-0 bg-gradient-to-b from-zinc-800 via-zinc-800/80 to-zinc-900">
-      <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-violet-900/10 via-zinc-800/50 to-zinc-900" />
+      <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-primary/10 via-zinc-800/50 to-zinc-900" />
     </div>
     
     {/* Gradient overlays */}

@@ -23,7 +23,6 @@ import { useDownloads } from "@/hooks/useDownloads";
 import MoveToAlbumDialog from "@/components/MoveToAlbumDialog";
 import EditSongDialog from "@/components/EditSongDialog";
 import AddToPlaylistDialog from "@/components/AddToPlaylistDialog";
-import { Timer } from "lucide-react";
 
 type Props = {
   song: any;
@@ -31,7 +30,6 @@ type Props = {
   variant: "desktop" | "mobile-sheet";
   onToggleFullscreen?: () => void;
   isFullscreen?: boolean;
-  onOpenSleepTimer?: () => void;
 };
 
 // Delete Confirmation Dialog
@@ -75,7 +73,7 @@ const DeleteConfirmDialog = ({
                   </div>
                   <h3 className="text-lg font-semibold text-white">Delete Song</h3>
                 </div>
-                <p className="text-zinc-400 text-sm leading-relaxed">
+                <p className="text-vibra-secondary text-sm leading-relaxed">
                   Are you sure you want to delete{" "}
                   <span className="text-white font-medium">"{songTitle}"</span>?
                   This action cannot be undone.
@@ -105,7 +103,7 @@ const DeleteConfirmDialog = ({
   );
 };
 
-const PlaybackControlsSongOptions: React.FC<Props> = ({ song, onClose, variant, onToggleFullscreen, isFullscreen = false, onOpenSleepTimer }) => {
+const PlaybackControlsSongOptions: React.FC<Props> = ({ song, onClose, variant, onToggleFullscreen, isFullscreen = false }) => {
   const { isSignedIn } = useAuth();
   const { likedSongs, likeSong, unlikeSong, deleteSong } = useMusicStore();
   const { isAdmin } = useAuthStore();
@@ -152,7 +150,7 @@ const PlaybackControlsSongOptions: React.FC<Props> = ({ song, onClose, variant, 
           animate={{ y: 0, opacity: 1 }}
           className="bg-zinc-900/95 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-white/10"
         >
-          <ListStart className="h-4 w-4 text-violet-400" />
+          <ListStart className="h-4 w-4 text-primary" />
           <span className="text-sm">Added to queue</span>
         </motion.div>,
         { duration: 1500 }
@@ -187,7 +185,7 @@ const toggleLike = async () => {
       } else {
         await likeSong(songId, song);
         toast.custom(
-          <div className="bg-violet-600/90 text-white px-4 py-2 rounded-full shadow-lg border border-violet-500/20">
+          <div className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20">
             <span className="text-sm">Added to Liked Songs</span>
           </div>,
           { duration: 1300 }
@@ -199,10 +197,7 @@ const toggleLike = async () => {
     onClose();
   };
 
-  const handleSleepTimer = () => {
-    onClose();
-    onOpenSleepTimer?.();
-  };  
+  
 
   const handleDownload = async () => {
     if (!isSignedIn) {
@@ -227,7 +222,7 @@ const toggleLike = async () => {
       } else if (downloadState === "idle") {
         await start();
         toast.custom(
-          <div className="bg-violet-600/90 text-white px-4 py-2 rounded-full shadow-lg border border-violet-500/30">
+          <div className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/30">
             <span className="text-sm">Download completed</span>
           </div>,
           { duration: 1500 }
@@ -273,21 +268,21 @@ const toggleLike = async () => {
       <div className="flex flex-col">
 
         <button className={buttonClass} onClick={addToQueue}>
-          <ListEnd className={`${iconClass} text-zinc-400`} />
+          <ListEnd className={`${iconClass} text-vibra-secondary`} />
           <span>Add to queue</span>
         </button>
 
         <button className={buttonClass} onClick={toggleLike}>
           <Heart
             className={`${iconClass} ${
-              isLiked ? "fill-violet-500 text-violet-500" : "text-zinc-400"
+              isLiked ? "fill-primary text-primary" : "text-vibra-secondary"
             }`}
           />
           <span>{isLiked ? "Unlike" : "Like"}</span>
         </button>
 
           <button className={buttonClass} onClick={() => openDialog(setAddToPlaylistOpen)}>
-            <ListPlus className={`${iconClass} text-zinc-400`} />
+            <ListPlus className={`${iconClass} text-vibra-secondary`} />
             <span>Add to Playlist</span>
           </button>
 
@@ -297,12 +292,12 @@ const toggleLike = async () => {
               animate={{ rotate: 360 }}
               transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
             >
-              <Download className={`${iconClass} text-zinc-400`} />
+              <Download className={`${iconClass} text-vibra-secondary`} />
             </motion.div>
           ) : downloadState === "completed" ? (
-            <Check className={`${iconClass} text-violet-300`} />
+            <Check className={`${iconClass} text-primary`} />
           ) : (
-            <Download className={`${iconClass} text-zinc-400`} />
+            <Download className={`${iconClass} text-vibra-secondary`} />
           )}
           <span>
             {downloadState === "completed"
@@ -312,14 +307,6 @@ const toggleLike = async () => {
               : "Download"}
           </span>
         </button>
-
-          {variant === "mobile-sheet" && (
-            <button className={buttonClass} onClick={handleSleepTimer}>
-              <Timer className={`${iconClass} text-zinc-400`} />
-              <span>Sleep Timer</span>
-            </button>
-          )}
-
 
           {/* Fullscreen Option - Only show for mobile-sheet variant */}
           {variant === "mobile-sheet" && onToggleFullscreen && (
@@ -332,9 +319,9 @@ const toggleLike = async () => {
               }}
             >
               {isFullscreen ? (
-                <Minimize className={`${iconClass} text-zinc-400`} />
+                <Minimize className={`${iconClass} text-vibra-secondary`} />
               ) : (
-                <Maximize className={`${iconClass} text-zinc-400`} />
+                <Maximize className={`${iconClass} text-vibra-secondary`} />
               )}
               <span>{isFullscreen ? "Exit Fullscreen" : "Fullscreen"}</span>
             </button>
@@ -347,12 +334,12 @@ const toggleLike = async () => {
             <div className="border-t border-white/10 my-2" />
 
             <button className={buttonClass} onClick={() => openDialog(setEditDialogOpen)}>
-              <Pencil className={`${iconClass} text-zinc-400`} />
+              <Pencil className={`${iconClass} text-vibra-secondary`} />
               <span>Edit Song</span>
             </button>
 
             <button className={buttonClass} onClick={() => openDialog(setMoveDialogOpen)}>
-              <FolderOpen className={`${iconClass} text-zinc-400`} />
+              <FolderOpen className={`${iconClass} text-vibra-secondary`} />
               <span>Add to Album</span>
             </button>
 
@@ -360,7 +347,7 @@ const toggleLike = async () => {
               className={`${buttonClass} text-red-400 hover:bg-red-900/10`}
               onClick={() => openDialog(setDeleteDialogOpen)}
             >
-              <Trash2 className={`${iconClass} text-zinc-400`} />
+              <Trash2 className={`${iconClass} text-vibra-secondary`} />
               <span>Delete Song</span>
             </button>
           </>

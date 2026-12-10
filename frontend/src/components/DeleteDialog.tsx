@@ -47,7 +47,7 @@ export function DeleteDialog({
                   </div>
                   <h3 className="text-xl font-semibold text-white">{title}</h3>
                 </div>
-                <p className="text-zinc-400 text-sm leading-relaxed">
+                <p className="text-vibra-secondary text-sm leading-relaxed">
                   {message}
                 </p>
               </div>

@@ -1,8 +1,9 @@
 // components/chat/MessageBubble.tsx
 import { useRef, useCallback, useState, useEffect } from "react";
+import { SharpPlay, SharpPause } from "@/components/SharpIcons";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Play, Pause, Reply, Check, CheckCheck, Smile,
+  Reply, Check, CheckCheck, Smile,
   PhoneIncoming, PhoneOutgoing, PhoneMissed,
   FileText, Image as ImageIcon, Film, Music, Download
 } from "lucide-react";
@@ -425,9 +426,9 @@ function VoiceMessage({
         {loading ? (
           <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
         ) : playing ? (
-          <Pause className="w-5 h-5 text-black" fill="black" />
+          <SharpPause className="w-5 h-5 text-black" fill="black"  />
         ) : (
-          <Play className="w-5 h-5 text-black ml-0.5" fill="black" />
+          <SharpPlay className="w-5 h-5 text-black ml-0.5" fill="black"  />
         )}
       </button>
 
@@ -771,7 +772,7 @@ export function MessageBubble({
         <div
           ref={bubbleRef}
           className={`relative ${isMediaOnly ? 'p-[3px]' : 'px-[9px] py-[6px]'} ${
-            isSelected ? 'ring-2 ring-violet-900 ring-offset-2 ring-offset-[#0a0a0f]' : ''
+            isSelected ? 'ring-2 ring-primary ring-offset-2 ring-offset-[#0a0a0f]' : ''
           }`}
           style={{
             backgroundColor: colors.bg,

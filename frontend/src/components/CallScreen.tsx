@@ -109,8 +109,8 @@ export function CallScreen() {
         <div className="absolute inset-0 bg-zinc-950">
            <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black opacity-90" />
            {/* Static Blobs - much lighter on GPU than animated ones */}
-           <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-violet-900/20 blur-[60px]" />
-           <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-violet-900/10 blur-[60px]" />
+           <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-primary/20 blur-[60px]" />
+           <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-primary/10 blur-[60px]" />
         </div>
 
         {/* Top bar */}
@@ -118,7 +118,7 @@ export function CallScreen() {
           {status === "connected" && (
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-800/50 backdrop-blur-sm border border-white/5">
               <Signal className="w-4 h-4 text-emerald-400" />
-              <span className="text-xs text-zinc-400">HD</span>
+              <span className="text-xs text-vibra-secondary">HD</span>
             </div>
           )}
           {status !== "connected" && <div />}
@@ -139,15 +139,15 @@ export function CallScreen() {
           <div className="relative mb-8">
             {/* Simple static glow instead of pulsing animation */}
             <div className={`absolute inset-0 -m-4 rounded-full blur-2xl opacity-40 ${
-                isIncoming ? "bg-violet-500" : 
-                status === "connected" ? "bg-violet-900" : "bg-yellow-600"
+                isIncoming ? "bg-primary" : 
+                status === "connected" ? "bg-primary" : "bg-yellow-600"
               }`} 
             />
 
             {/* Avatar */}
             <Avatar className={`size-36 mx-auto ring-4 ${
-              isIncoming ? "ring-violet-500/60" :
-              status === "connected" ? "ring-violet-500/60" : "ring-yellow-500/40"
+              isIncoming ? "ring-primary/60" :
+              status === "connected" ? "ring-primary/60" : "ring-yellow-500/40"
             } shadow-2xl relative bg-zinc-900`}>
               <AvatarImage src={avatar} className="object-cover" />
               <AvatarFallback className="text-4xl bg-zinc-800">{name?.[0] || "U"}</AvatarFallback>
@@ -155,8 +155,8 @@ export function CallScreen() {
 
             {/* Simple Status Badge */}
             <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-medium border border-white/10 ${
-              isIncoming ? "bg-violet-600 text-white" :
-              status === "connected" ? "bg-violet-950 text-violet-200" : "bg-yellow-900 text-yellow-200"
+              isIncoming ? "bg-primary text-white" :
+              status === "connected" ? "bg-primary text-white" : "bg-yellow-900 text-yellow-200"
             }`}>
               {isIncoming ? "Incoming" : status === "connected" ? "Connected" : "Calling"}
             </div>
@@ -167,8 +167,8 @@ export function CallScreen() {
             <h2 className="text-2xl font-bold mb-2 tracking-tight">{name}</h2>
             <div className="flex items-center justify-center gap-2">
               <p className={`text-lg font-medium ${
-                status === "connected" ? "text-violet-400 font-mono" : 
-                isIncoming ? "text-violet-300" : "text-yellow-400"
+                status === "connected" ? "text-primary font-mono" : 
+                isIncoming ? "text-primary" : "text-yellow-400"
               }`}>
                 {getStatusText()}
               </p>
@@ -185,7 +185,7 @@ export function CallScreen() {
                 </div>
               )}
               {(!speakerMode) && (
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-800 text-zinc-400">
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-800 text-vibra-secondary">
                   <VolumeX className="w-3.5 h-3.5" />
                   <span className="text-xs font-medium">Earpiece</span>
                 </div>
@@ -204,7 +204,7 @@ export function CallScreen() {
                   >
                     <PhoneOff className="w-8 h-8" />
                   </button>
-                  <span className="text-xs text-zinc-400">Decline</span>
+                  <span className="text-xs text-vibra-secondary">Decline</span>
                 </div>
 
                 <div className="flex flex-col items-center gap-2">
@@ -217,7 +217,7 @@ export function CallScreen() {
                   >
                     <PhoneIncoming className="w-8 h-8" />
                   </button>
-                  <span className="text-xs text-zinc-400">Accept</span>
+                  <span className="text-xs text-vibra-secondary">Accept</span>
                 </div>
               </div>
             ) : status === "connected" ? (
@@ -228,13 +228,13 @@ export function CallScreen() {
                     onClick={toggleSpeaker}
                     className={`p-4 rounded-full transition-colors ${
                       speakerMode 
-                        ? "bg-violet-600 text-white" 
-                        : "bg-zinc-800 text-zinc-400"
+                        ? "bg-primary text-white" 
+                        : "bg-zinc-800 text-vibra-secondary"
                     }`}
                   >
                     {speakerMode ? <Volume2 className="w-6 h-6" /> : <VolumeX className="w-6 h-6" />}
                   </button>
-                  <span className="text-xs text-zinc-500">Speaker</span>
+                  <span className="text-xs text-vibra-muted">Speaker</span>
                 </div>
 
                 {/* Mute */}
@@ -244,12 +244,12 @@ export function CallScreen() {
                     className={`p-4 rounded-full transition-colors ${
                       isMuted 
                         ? "bg-white text-black" 
-                        : "bg-zinc-800 text-zinc-400"
+                        : "bg-zinc-800 text-vibra-secondary"
                     }`}
                   >
                     {isMuted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
                   </button>
-                  <span className="text-xs text-zinc-500">Mute</span>
+                  <span className="text-xs text-vibra-muted">Mute</span>
                 </div>
 
                 {/* End Call */}
@@ -260,7 +260,7 @@ export function CallScreen() {
                   >
                     <PhoneOff className="w-6 h-6" />
                   </button>
-                  <span className="text-xs text-zinc-500">End</span>
+                  <span className="text-xs text-vibra-muted">End</span>
                 </div>
               </div>
             ) : (
@@ -272,7 +272,7 @@ export function CallScreen() {
                 >
                   <PhoneOff className="w-8 h-8" />
                 </button>
-                <span className="text-sm text-zinc-400">Cancel</span>
+                <span className="text-sm text-vibra-secondary">Cancel</span>
               </div>
             )}
           </div>

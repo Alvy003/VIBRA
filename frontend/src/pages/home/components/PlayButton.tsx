@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { Song } from "@/types";
-import { Pause, Play } from "lucide-react";
+import { SharpPause, SharpPlay } from "@/components/SharpIcons";
 
 const PlayButton = ({ song }: { song: Song }) => {
 	const { currentSong, isPlaying, setCurrentSong, togglePlay } = usePlayerStore();
@@ -16,15 +16,15 @@ const PlayButton = ({ song }: { song: Song }) => {
 		<Button
 			size={"icon"}
 			onClick={handlePlay}
-			className={`absolute bottom-3 right-2 bg-violet-500 hover:bg-violet-400 hover:scale-105 transition-all 
+			className={`absolute bottom-3 right-2 bg-primary hover:bg-primary hover:scale-105 transition-all 
 				opacity-0 translate-y-2 group-hover:translate-y-0 ${
 					isCurrentSong ? "opacity-100" : "opacity-0 group-hover:opacity-100"
 				}`}
 		>
 			{isCurrentSong && isPlaying ? (
-				<Pause className='size-5 text-black' />
+				<SharpPause size={20} color="black" />
 			) : (
-				<Play className='size-5 text-black' />
+				<SharpPlay size={20} color="black" className="ml-0.5" />
 			)}
 		</Button>
 	);

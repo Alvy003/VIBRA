@@ -40,7 +40,7 @@ const Topbar = ({ className }: TopbarProps) => {
       <div className="flex items-center gap-3">
         <Link to="/" className="flex items-center gap-1 hover:opacity-90 transition-opacity duration-300">
           <img src="/vibra.png" className="md:w-8 md:h-8 w-7 h-7" alt="Vibra logo" />
-          <span className="md:text-base text-sm font-semibold font-[Poppins,sans-serif] hover:text-violet-100 transition-colors duration-300">
+          <span className="md:text-base text-sm font-semibold font-[Poppins,sans-serif] hover:text-primary/80 transition-colors duration-300">
             VIBRA
           </span>
         </Link>
@@ -77,21 +77,21 @@ const Topbar = ({ className }: TopbarProps) => {
         <SignedIn>
           <Link
             to="/profile"
-            className="relative rounded-full hover:ring-2 hover:ring-violet-500/50 transition-all duration-200 active:scale-95"
+            className="relative rounded-full hover:ring-2 hover:ring-primary/50 transition-all duration-200 active:scale-95"
           >
             <Avatar className="w-8 h-8">
               <AvatarImage src={user?.imageUrl} alt={user?.fullName || "User"} />
-              <AvatarFallback className="bg-zinc-800 text-zinc-400 text-sm">
+              <AvatarFallback className="bg-zinc-800 text-vibra-secondary text-sm">
                 {user?.fullName?.[0] || "U"}
               </AvatarFallback>
             </Avatar>
             {updateAvailable && (
               <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center">
                 <span
-                  className="absolute size-3 rounded-full bg-violet-500/30 animate-ping"
+                  className="absolute size-3 rounded-full bg-primary/30 animate-ping"
                   style={{ animationDuration: "2s" }}
                 />
-                <span className="relative size-2 rounded-full bg-violet-500" />
+                <span className="relative size-2 rounded-full bg-primary" />
               </span>
             )}
           </Link>

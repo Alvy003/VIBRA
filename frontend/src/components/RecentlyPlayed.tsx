@@ -2,8 +2,7 @@
 // import { Song } from "@/types";
 // import { usePlayerStore } from "@/stores/usePlayerStore";
 // import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-// import { Play } from "lucide-react";
-
+// 
 // interface RecentlyPlayedProps {
 //   songs: Song[];
 // }
@@ -32,8 +31,8 @@
 //                   className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
 //                 />
 //                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-//                   <div className="bg-violet-500 rounded-full p-2 shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
-//                     <Play className="w-5 h-5 text-white fill-current pl-0.5" />
+//                   <div className="bg-primary rounded-full p-2 shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
+//                     <SharpPlay className="w-5 h-5 text-white fill-current pl-0.5"  />
 //                   </div>
 //                 </div>
 //               </div>

@@ -1,4 +1,4 @@
-// src/pages/home/HomePage.tsx
+import { SharpPlay } from "@/components/SharpIcons";
 import Topbar from "@/components/Topbar";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { useStreamStore } from "@/stores/useStreamStore";
@@ -7,7 +7,6 @@ import { usePlayerStore } from "@/stores/usePlayerStore";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Play,
   Sparkles,
   TrendingUp,
   Music2,
@@ -19,7 +18,6 @@ import {
   ListMusic,
   Star,
   BarChart3,
-  WifiOff,
   // Trophy,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -33,7 +31,6 @@ import GeneratedAlbumCover from "@/components/GeneratedAlbumCover";
 import { SignedIn, useUser } from "@clerk/clerk-react";
 import { axiosInstance } from "@/lib/axios";
 import OnboardingModal from "@/components/OnboardingModal";
-import { Button } from "@/components/ui/button.tsx";
 
 // ─── Session-level flags to prevent re-animation ───
 let hasAnimatedThisSession = false;
@@ -100,17 +97,17 @@ const HeroBackground = ({ imageUrl, isLoaded }: { imageUrl: string; isLoaded: bo
         animate={{ opacity: isLoaded ? 1 : 0, scale: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="absolute inset-0 scale-[1.01]"
+        className="absolute inset-0 will-change-transform transform-gpu"
       >
-        <img src={imageUrl} alt="" className="w-full h-full object-cover" />
+        <img src={imageUrl} alt="" className="w-full h-full object-cover md:object-[center_20%]" />
       </motion.div>
     </AnimatePresence>
-    <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/30 to-zinc-900" />
-    <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/70 to-transparent" />
+    <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/30 to-zinc-900/70" />
+    <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/80 via-zinc-900/40 to-transparent" />
     <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-zinc-900/30 via-transparent to-zinc-900/30" />
-    <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-zinc-900 via-zinc-900/95 to-transparent" />
+    <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-zinc-900/80 via-zinc-900/50 to-transparent" />
     <div className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none">
-      <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/90 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/80 via-zinc-900/45 to-transparent" />
     </div>
     <div
       className="absolute inset-0 opacity-40"
@@ -143,7 +140,7 @@ const FeaturedSongPill = ({
       <p className="text-xs text-white/60 truncate">{song.artist}</p>
     </div>
     <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0">
-      <Play className="w-4 h-4 text-white ml-0.5" fill="white" />
+      <SharpPlay className="w-4 h-4 text-white ml-0.5"  />
     </div>
   </motion.button>
 );
@@ -168,7 +165,7 @@ const QuickPickCard = ({
 }) => (
   <motion.div
     whileTap={{ scale: 0.98 }}
-    className="flex items-center gap-3 bg-zinc-800/60 hover:bg-zinc-800/90 active:bg-zinc-800/90 rounded-xl overflow-hidden cursor-pointer transition-all group border border-white/5"
+    className="flex items-center gap-3 bg-zinc-800/60 hover:bg-zinc-800/90 active:bg-zinc-800/90 rounded-xl overflow-hidden cursor-pointer transition-all group border border-white/10 hover:border-white/15"
     onClick={onClick}
     onContextMenu={onContextMenu}
     onTouchStart={onTouchStart}
@@ -180,14 +177,14 @@ const QuickPickCard = ({
       <p className={cn("font-medium text-sm truncate text-white", !isTouchDevice && "group-hover:max-w-[calc(100%-2.5rem)]")}>
         {song.title}
       </p>
-      <p className={cn("text-xs text-zinc-400 truncate", !isTouchDevice && "group-hover:max-w-[calc(100%-2.5rem)]")}>
+      <p className={cn("text-xs text-vibra-secondary truncate", !isTouchDevice && "group-hover:max-w-[calc(100%-2.5rem)]")}>
         {song.artist}
       </p>
     </div>
     {!isTouchDevice && (
       <div className="opacity-0 group-hover:opacity-100 transition-opacity pr-3">
-        <div className="w-8 h-8 rounded-full bg-violet-600 flex items-center justify-center shadow-lg">
-          <Play className="w-4 h-4 text-black ml-0.5" fill="black" />
+        <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-lg">
+          <SharpPlay size={16} color="black" className="ml-0.5" />
         </div>
       </div>
     )}
@@ -295,18 +292,18 @@ const PullToRefreshIndicator = ({
     <div className="flex items-center justify-center overflow-hidden transition-[height] duration-150" style={{ height: isRefreshing ? 52 : Math.min(pullDistance * 0.55, 52) }}>
       {isRefreshing ? (
         <div className="flex items-center gap-2.5">
-          <Loader2 className="w-[18px] h-[18px] text-violet-400 animate-spin" />
-          <span className="text-[13px] text-zinc-400 font-medium">Refreshing</span>
+          <Loader2 className="w-[18px] h-[18px] text-primary animate-spin" />
+          <span className="text-[13px] text-vibra-secondary font-medium">Refreshing</span>
         </div>
       ) : (
         <div className="flex items-center gap-2.5">
           <motion.div animate={{ rotate: isReady ? 180 : progress * 180 }} transition={{ type: "spring", stiffness: 300, damping: 25 }}>
-            <svg className={cn("w-[18px] h-[18px] transition-colors", isReady ? "text-violet-400" : "text-zinc-500")} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg className={cn("w-[18px] h-[18px] transition-colors", isReady ? "text-primary" : "text-vibra-muted")} viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="7 13 12 18 17 13" />
               <line x1="12" y1="6" x2="12" y2="18" />
             </svg>
           </motion.div>
-          <span className={cn("text-[13px] font-medium", isReady ? "text-violet-400" : "text-zinc-500")}>
+          <span className={cn("text-[13px] font-medium", isReady ? "text-primary" : "text-vibra-muted")}>
             {isReady ? "Release to refresh" : "Pull to refresh"}
           </span>
         </div>
@@ -330,15 +327,15 @@ const _AlbumCard = ({ album, isTouchDevice }: { album: Album; isTouchDevice: boo
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           {!isTouchDevice && (
             <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
-              <div className="w-11 h-11 rounded-full bg-violet-600 flex items-center justify-center shadow-xl">
-                <Play className="w-5 h-5 text-black ml-0.5" fill="black" />
+              <div className="w-11 h-11 rounded-full bg-primary flex items-center justify-center shadow-xl">
+                <SharpPlay className="w-5 h-5 text-black ml-0.5"  />
               </div>
             </div>
           )}
         </div>
         <div className="space-y-0.5 px-0.5">
           <h3 className="font-semibold text-[15px] text-white truncate leading-tight">{album.title}</h3>
-          <p className="text-sm text-zinc-400 truncate group-hover:text-zinc-300 transition-colors">{album.artist}</p>
+          <p className="text-sm text-vibra-secondary truncate group-hover:text-zinc-300 transition-colors">{album.artist}</p>
         </div>
       </motion.div>
     </Link>
@@ -369,20 +366,20 @@ const SongCard = ({
         <LazyImage src={song.imageUrl} alt={song.title} className="w-full h-full object-cover" />
       ) : (
         <div className="w-full h-full flex items-center justify-center bg-zinc-700">
-          <Music2 className="w-8 h-8 text-zinc-500" />
+          <Music2 className="w-8 h-8 text-vibra-muted" />
         </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       {!isTouchDevice && (
         <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
-          <div className="w-10 h-10 rounded-full bg-violet-600 flex items-center justify-center shadow-xl">
-            <Play className="w-5 h-5 text-black ml-0.5" fill="black" />
+          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-xl">
+            <SharpPlay className="w-5 h-5 text-black ml-0.5"  />
           </div>
         </div>
       )}
     </div>
     <h3 className="font-semibold text-sm truncate text-white">{song.title}</h3>
-    <p className="text-xs text-zinc-400 truncate">{song.artist}</p>
+    <p className="text-xs text-vibra-secondary truncate">{song.artist}</p>
   </motion.div>
 );
 
@@ -407,22 +404,22 @@ const ExternalCard = ({
       {imageUrl ? (
         <LazyImage src={imageUrl} alt={title} className="w-full h-full object-cover" />
       ) : (
-        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-800 to-purple-900">
+        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary to-primary">
           <FallbackIcon className="w-10 h-10 text-white/30" />
         </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       {!isTouchDevice && (
         <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
-          <div className="w-10 h-10 rounded-full bg-violet-600 flex items-center justify-center shadow-xl">
-            <Play className="w-5 h-5 text-black ml-0.5" fill="black" />
+          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-xl">
+            <SharpPlay className="w-5 h-5 text-black ml-0.5"  />
           </div>
         </div>
       )}
     </div>
     <div className="space-y-0.5 px-0.5">
       <h3 className="font-semibold text-sm text-white line-clamp-1">{title}</h3>
-      {subtitle && <p className="text-xs text-zinc-400 line-clamp-1">{subtitle}</p>}
+      {subtitle && <p className="text-xs text-vibra-secondary line-clamp-1">{subtitle}</p>}
     </div>
   </motion.div>
 );
@@ -636,19 +633,6 @@ const HomePage = () => {
     // If we already have data cached, it's settled
     !!homepageData
   );
-
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-
-  useEffect(() => {
-    const goOnline = () => setIsOnline(true);
-    const goOffline = () => setIsOnline(false);
-    window.addEventListener("online", goOnline);
-    window.addEventListener("offline", goOffline);
-    return () => {
-      window.removeEventListener("online", goOnline);
-      window.removeEventListener("offline", goOffline);
-    };
-  }, []);
 
   // Shuffled weighted favorites/recently played for Quick Picks — session-stable
   const quickPickSongs = useMemo(() => {
@@ -1001,28 +985,6 @@ const HomePage = () => {
         <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} threshold={PULL_THRESHOLD} />
       )}
 
-      {!isOnline && (
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 p-4 rounded-2xl bg-gradient-to-br from-zinc-800 to-zinc-900 border border-zinc-700/50 flex flex-col items-center text-center"
-        >
-          <div className="w-12 h-12 rounded-full bg-violet-500/10 flex items-center justify-center mb-3">
-            <WifiOff className="w-6 h-6 text-violet-400" />
-          </div>
-          <h3 className="text-lg font-bold text-white">You're Offline</h3>
-          <p className="text-sm text-zinc-400 mb-4 max-w-[250px]">
-            Don't worry! Your downloaded songs are ready for playback.
-          </p>
-          <Button 
-            onClick={() => navigate("/downloads")}
-            className="bg-violet-600 hover:bg-violet-500 text-white rounded-full px-6"
-          >
-            Go to Downloads
-          </Button>
-        </motion.div>
-      )}
-
       {/* Hero Section */}
       {heroSong && (
         <div
@@ -1055,17 +1017,31 @@ const HomePage = () => {
       )}
 
       {/* Content Sections */}
-      <div className="px-4 sm:px-6 pb-6 space-y-8 bg-zinc-900 relative z-10 -mt-8">
-        <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-transparent to-zinc-900 -translate-y-full pointer-events-none" />
+      <div className="px-4 sm:px-6 pb-6 space-y-8 relative z-10 pt-0">
 
         {/* Quick Picks */}
         {quickPickSongs.length > 0 && (
           <motion.section
             {...sectionAnimation}
             transition={isFirstMount.current ? { delay: 0.3 } : { duration: 0 }}
-            className="pt-0 md:pt-2"
+            className="pt-0 md:pt-2 relative"
           >
-            <SectionHeader icon={Sparkles} title="Quick Picks" gradient="bg-gradient-to-br from-violet-500/20 to-fuchsia-500/20" />
+            {heroSong?.imageUrl && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-6 -top-24 -bottom-10 overflow-hidden -z-10 transform-gpu"
+                style={{
+                  maskImage: "linear-gradient(to bottom, transparent 0%, black 35%, transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 35%, transparent 100%)",
+                }}
+              >
+                <img
+                  src={heroSong.imageUrl}
+                  alt=""
+                  className="w-full h-full object-cover blur-3xl opacity-15 scale-125 transition-opacity duration-700"
+                />
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {quickPickSongs.map((song) => (
                 <QuickPickCard
@@ -1091,7 +1067,7 @@ const HomePage = () => {
                 <h2 className="text-lg sm:text-xl text-white/95">
                   {becauseYouPlayed.artistName ? (
                     <>
-                      <span className="font-semibold text-zinc-400">Because you played </span>
+                      <span className="font-semibold text-vibra-secondary">Because you played </span>
                       <span className="font-bold text-white">{becauseYouPlayed.artistName}</span>
                     </>
                   ) : (
@@ -1198,7 +1174,7 @@ const HomePage = () => {
                   />
                 )}
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 leading-tight">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-vibra-secondary leading-tight">
                     Discover more from
                   </p>
                   <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
@@ -1303,7 +1279,7 @@ const HomePage = () => {
         {/* Loading indicator while waiting for homepage data (no fallback shown yet) */}
         {!homepageData && !showFallbackSections && !isInitialLoading && (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
+            <Loader2 className="w-5 h-5 text-vibra-muted animate-spin" />
           </div>
         )}
 

@@ -118,7 +118,7 @@ export function CallMiniBar() {
           {/* Glow effect based on status */}
           <div 
             className={`absolute inset-0 opacity-20 ${
-              status === 'connected' ? 'bg-gradient-to-br from-violet-500 to-transparent' : 
+              status === 'connected' ? 'bg-gradient-to-br from-primary to-transparent' : 
               'bg-gradient-to-br from-yellow-500 to-transparent'
             }`} 
           />
@@ -137,13 +137,13 @@ export function CallMiniBar() {
                   <div className="relative">
                     <motion.div
                       className={`absolute -inset-1 rounded-full ${
-                        status === 'connected' ? 'bg-violet-500/30' : 'bg-yellow-500/30'
+                        status === 'connected' ? 'bg-primary/30' : 'bg-yellow-500/30'
                       }`}
                       animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0.2, 0.5] }}
                       transition={{ duration: 2, repeat: Infinity }}
                     />
                     <Avatar className={`size-10 ring-2 ${
-                      status === 'connected' ? 'ring-violet-500/60' : 'ring-yellow-500/60'
+                      status === 'connected' ? 'ring-primary/60' : 'ring-yellow-500/60'
                     }`}>
                       <AvatarImage src={avatar} />
                       <AvatarFallback className="bg-zinc-700 text-xs">{name?.[0] || "U"}</AvatarFallback>
@@ -155,13 +155,13 @@ export function CallMiniBar() {
                     <div className="flex items-center gap-1.5">
                       <motion.span 
                         className={`size-1.5 rounded-full ${
-                          status === 'connected' ? 'bg-violet-400' : 'bg-yellow-400'
+                          status === 'connected' ? 'bg-primary' : 'bg-yellow-400'
                         }`}
                         animate={{ opacity: [1, 0.4, 1] }}
                         transition={{ duration: 1, repeat: Infinity }}
                       />
                       <span className={`text-xs font-mono ${
-                        status === 'connected' ? 'text-violet-400' : 'text-yellow-400'
+                        status === 'connected' ? 'text-primary' : 'text-yellow-400'
                       }`}>
                         {status === 'connected' ? formatTime(elapsed) : 
                          status === 'calling' ? 'Calling' : 'Connecting'}
@@ -179,7 +179,7 @@ export function CallMiniBar() {
                         onClick={(e) => { e.stopPropagation(); toggleSpeaker(); }}
                         className={`p-2 rounded-full transition-all ${
                           speakerMode 
-                            ? 'bg-violet-600 hover:bg-violet-500' 
+                            ? 'bg-primary hover:bg-primary' 
                             : 'bg-zinc-700 hover:bg-zinc-600'
                         }`}
                       >
@@ -203,7 +203,7 @@ export function CallMiniBar() {
                   <motion.button
                     whileTap={{ scale: 0.9 }}
                     onClick={(e) => { e.stopPropagation(); actions.setMinimized(false); }}
-                    className="p-2 rounded-full bg-violet-600 hover:bg-violet-500 transition-all"
+                    className="p-2 rounded-full bg-primary hover:bg-primary transition-all"
                   >
                     <Phone className="w-3.5 h-3.5 text-white" />
                   </motion.button>
@@ -227,7 +227,7 @@ export function CallMiniBar() {
                 <div className="relative">
                   <motion.div
                     className={`absolute -inset-0.5 rounded-full ${
-                      status === 'connected' ? 'bg-violet-500' : 'bg-yellow-500'
+                      status === 'connected' ? 'bg-primary' : 'bg-yellow-500'
                     }`}
                     animate={{ scale: [1, 1.15, 1], opacity: [0.6, 0.2, 0.6] }}
                     transition={{ duration: 1.5, repeat: Infinity }}
@@ -240,7 +240,7 @@ export function CallMiniBar() {
                   {/* Timer badge */}
                   <div className={`absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
                     status === 'connected' 
-                      ? 'bg-violet-600 text-white' 
+                      ? 'bg-primary text-white' 
                       : 'bg-yellow-600 text-black'
                   }`}>
                     {status === 'connected' ? formatTime(elapsed) : '...'}

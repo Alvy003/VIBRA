@@ -70,7 +70,7 @@
 //   return (
 //     <Dialog open={playlistDialogOpen} onOpenChange={setPlaylistDialogOpen}>
 //       <DialogTrigger asChild>
-//         <Button className="bg-violet-500 hover:bg-violet-600 text-white">
+//         <Button className="bg-primary hover:bg-primary text-white">
 //           <Plus className="mr-2 h-4 w-4" />
 //           Add Playlist
 //         </Button>
@@ -100,9 +100,9 @@
 //           >
 //             <div className="text-center">
 //               <div className="p-3 bg-zinc-800 rounded-full inline-block mb-2">
-//                 <Upload className="h-6 w-6 text-zinc-400" />
+//                 <Upload className="h-6 w-6 text-vibra-secondary" />
 //               </div>
-//               <div className="text-sm text-zinc-400 mb-2">
+//               <div className="text-sm text-vibra-secondary mb-2">
 //                 {imageFile ? imageFile.name : "Upload playlist cover"}
 //               </div>
 //               <Button variant="outline" size="sm" className="text-xs">
@@ -148,7 +148,7 @@
 //           </Button>
 //           <Button
 //             onClick={handleSubmit}
-//             className="bg-violet-500 hover:bg-violet-600"
+//             className="bg-primary hover:bg-primary"
 //             disabled={isLoading || !newPlaylist.name}
 //           >
 //             {isLoading ? "Creating..." : "Add Playlist"}

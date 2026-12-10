@@ -75,7 +75,7 @@ function getMessagePreview(
       return (
         <span className="flex items-center gap-1">
           <span>{latestReaction.emoji}</span>
-          <span className="text-zinc-500">Reacted to your message</span>
+          <span className="text-vibra-muted">Reacted to your message</span>
         </span>
       );
     }
@@ -86,7 +86,7 @@ function getMessagePreview(
       return (
         <span className="flex items-center gap-1">
           <span>{myReaction.emoji}</span>
-          <span className="text-zinc-400/90">You reacted</span>
+          <span className="text-vibra-secondary">You reacted</span>
         </span>
       );
     }
@@ -128,7 +128,7 @@ function getMessagePreview(
   if (messageType === "audio") {
     return (
       <span className="flex items-center gap-1.5">
-        <Mic className="w-3 h-3 text-violet-400" />
+        <Mic className="w-3 h-3 text-primary" />
         <span>Voice message</span>
       </span>
     );
@@ -151,7 +151,7 @@ function getMessagePreview(
       const Icon = hasImages ? ImageIcon : hasVideos ? Film : Paperclip;
       return (
         <span className="flex items-center gap-1.5">
-          <Icon className="w-3 h-3 text-zinc-400 shrink-0" />
+          <Icon className="w-3 h-3 text-vibra-secondary shrink-0" />
           <span className="truncate">{lastMessage.content}</span>
         </span>
       );
@@ -160,7 +160,7 @@ function getMessagePreview(
     if (hasImages) {
       return (
         <span className="flex items-center gap-1.5">
-          <ImageIcon className="w-3 h-3 text-violet-400" />
+          <ImageIcon className="w-3 h-3 text-primary" />
           <span>{fileCount === 1 ? "Photo" : `${fileCount} Photos`}</span>
         </span>
       );
@@ -169,7 +169,7 @@ function getMessagePreview(
     if (hasVideos) {
       return (
         <span className="flex items-center gap-1.5">
-          <Film className="w-3 h-3 text-violet-400" />
+          <Film className="w-3 h-3 text-primary" />
           <span>{fileCount === 1 ? "Video" : `${fileCount} Videos`}</span>
         </span>
       );
@@ -178,7 +178,7 @@ function getMessagePreview(
     if (hasAudio) {
       return (
         <span className="flex items-center gap-1.5">
-          <Music className="w-3 h-3 text-violet-400" />
+          <Music className="w-3 h-3 text-primary" />
           <span>Audio file</span>
         </span>
       );
@@ -187,7 +187,7 @@ function getMessagePreview(
     if (hasDocs) {
       return (
         <span className="flex items-center gap-1.5">
-          <FileText className="w-3 h-3 text-violet-400" />
+          <FileText className="w-3 h-3 text-primary" />
           <span>{fileCount === 1 ? "Document" : `${fileCount} Documents`}</span>
         </span>
       );
@@ -195,7 +195,7 @@ function getMessagePreview(
 
     return (
       <span className="flex items-center gap-1.5">
-        <Paperclip className="w-3 h-3 text-violet-400" />
+        <Paperclip className="w-3 h-3 text-primary" />
         <span>{fileCount === 1 ? "File" : `${fileCount} Files`}</span>
       </span>
     );
@@ -287,17 +287,17 @@ const UsersList = () => {
         <div className="flex flex-col h-full">
           <div className="p-2">
             <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400/80" size={18} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-vibra-secondary" size={18} />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search"
-                className="w-full bg-[#1c1c24]/90 text-1.5sm placeholder:text-zinc-400/80 text-white py-2.5 lg:py-2 pl-10 pr-3 rounded-full border border-[#2a2a35]/60 shadow-none focus:outline-none"
+                className="w-full bg-[#1c1c24]/90 text-1.5sm placeholder:text-vibra-secondary text-white py-2.5 lg:py-2 pl-10 pr-3 rounded-full border border-[#2a2a35]/60 shadow-none focus:outline-none"
               />
                 {q.length > 0 && (
                 <button
                   onClick={clearSearch}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-zinc-400 active:text-zinc-200 active:bg-zinc-600/50 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-vibra-secondary active:text-zinc-200 active:bg-zinc-600/50 transition-colors"
                   aria-label="Clear search"
                 >
                   <X size={16} />
@@ -373,13 +373,13 @@ const UsersList = () => {
                         <div className="relative shrink-0">
                           <Avatar className="size-10 sm:size-10">
                             <AvatarImage src={user.imageUrl || undefined} />
-                            <AvatarFallback className="bg-zinc-800 text-zinc-400">
+                            <AvatarFallback className="bg-zinc-800 text-vibra-secondary">
                               {user.fullName?.[0] || 'U'}
                             </AvatarFallback>
                           </Avatar>
                           <div
                             className={`absolute bottom-0 right-0 h-2 w-2 rounded-full ring-2 ring-[#0f0f13] ${
-                              isOnline ? "bg-violet-500" : "bg-zinc-600"
+                              isOnline ? "bg-primary" : "bg-zinc-600"
                             }`}
                           />
                         </div>
@@ -391,14 +391,14 @@ const UsersList = () => {
                             </p>
                             
                             {/* Message preview - NO animation to prevent jump */}
-                            <div className="text-[12.5px] text-zinc-400/95 max-w-[200px] md:max-w-[150px] h-[20px] relative overflow-hidden">
+                            <div className="text-[12.5px] text-vibra-secondary max-w-[200px] md:max-w-[150px] h-[20px] relative overflow-hidden">
                               <div className="flex items-center gap-1 truncate">
                                 {/* Read tick for sent messages */}
                                 {isLastMessageMine && lastMessage && (
                                   isLastMessageRead ? (
-                                    <CheckCheck className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                                    <CheckCheck className="w-3.5 h-3.5 text-primary shrink-0" />
                                   ) : (
-                                    <Check className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                                    <Check className="w-3.5 h-3.5 text-vibra-muted shrink-0" />
                                   )
                                 )}
                                 
@@ -426,12 +426,12 @@ const UsersList = () => {
                           {/* Time and unread badge section unchanged */}
                           <div className="flex flex-col items-end ml-2 lg:ml-1 shrink-0">
                             {timeLabel && (
-                              <span className="text-[11px] text-zinc-400/95 whitespace-nowrap">
+                              <span className="text-[11px] text-vibra-secondary whitespace-nowrap">
                                 {timeLabel}
                               </span>
                             )}
                             {unreadCount > 0 && (
-                              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] text-[10px] font-semibold leading-none text-black bg-violet-600 rounded-full px-1 py-1 mt-1">
+                              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] text-[10px] font-semibold leading-none text-black bg-primary rounded-full px-1 py-1 mt-1">
                                 {unreadCount}
                               </span>
                             )}

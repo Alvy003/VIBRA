@@ -34,16 +34,16 @@ const LibraryEmptyState = ({
   title: string;
   description: string;
 }) => (
-  <div className="flex flex-col items-center justify-center text-zinc-400 py-10 px-4 text-center">
+  <div className="flex flex-col items-center justify-center text-vibra-secondary py-10 px-4 text-center">
     <div className="relative bg-zinc-800/50 rounded-full mb-2 p-4">
-      <Icon className="size-6 text-zinc-400" />
+      <Icon className="size-6 text-vibra-secondary" />
     </div>
 
     <h3 className="text-sm font-medium mb-1 text-zinc-300">
       {title}
     </h3>
 
-    <p className="text-xs text-zinc-500 leading-relaxed max-w-[240px]">
+    <p className="text-xs text-vibra-muted leading-relaxed max-w-[240px]">
       {description}
     </p>
   </div>
@@ -84,12 +84,12 @@ const MosaicThumbnail = ({
 
   if (covers.length === 0) {
     const gradientClass = type === 'playlist' 
-      ? 'from-violet-600/30 to-fuchsia-600/30' 
-      : 'from-violet-500/30 to-purple-600/30';
+      ? 'from-primary/30 to-fuchsia-600/30' 
+      : 'from-primary/30 to-primary/30';
     
     return (
       <div className={cn("size-10 rounded-sm flex-shrink-0 bg-gradient-to-br flex items-center justify-center", gradientClass)}>
-        <Icon className="size-5 text-violet-400/70" />
+        <Icon className="size-5 text-primary/70" />
       </div>
     );
   }
@@ -139,7 +139,7 @@ const FilterChip = ({
     {count !== undefined && count > 0 && (
       <span className={cn(
         "text-[10px] px-1.5 py-0.5 rounded-full min-w-[18px] text-center",
-        isActive ? "bg-black/10 text-black/70" : "bg-zinc-700 text-zinc-400"
+        isActive ? "bg-black/10 text-black/70" : "bg-zinc-700 text-vibra-secondary"
       )}>
         {count}
       </span>
@@ -211,7 +211,7 @@ useEffect(() => {
             className={({ isActive }) =>
               cn(
                 "flex items-center justify-center size-10 rounded-lg transition-colors",
-                "text-zinc-400 hover:text-white hover:bg-zinc-800/60",
+                "text-vibra-secondary hover:text-white hover:bg-zinc-800/60",
                 isActive && "bg-zinc-800/60 text-white"
               )
             }
@@ -221,8 +221,8 @@ useEffect(() => {
                 className={cn(
                   "size-4 flex-shrink-0",
                   isActive && "text-white",
-                  badge && !isActive && "text-violet-400",
-                  !isActive && !badge && "text-zinc-400 hover:text-white/95"
+                  badge && !isActive && "text-primary",
+                  !isActive && !badge && "text-vibra-secondary hover:text-white/95"
                 )} 
               />
             )}
@@ -257,7 +257,7 @@ useEffect(() => {
       </TooltipTrigger>
       <TooltipContent side="right" sideOffset={12} className="bg-zinc-900 text-white border-zinc-800">
         <p className="font-medium">{title}</p>
-        <p className="text-xs text-zinc-400">{subtitle}</p>
+        <p className="text-xs text-vibra-secondary">{subtitle}</p>
       </TooltipContent>
     </Tooltip>
   );
@@ -291,9 +291,9 @@ useEffect(() => {
                   className="flex items-center justify-center size-10 pl-2 rounded-lg hover:bg-zinc-800/60 transition-colors mb-2"
                 >
                   {isTouch || isHovered ? (
-                    <PanelLeftOpen className="size-5 text-zinc-400 hover:text-white transition-colors" />
+                    <PanelLeftOpen className="size-5 text-vibra-secondary hover:text-white transition-colors" />
                   ) : (
-                    <Library className="size-5 text-zinc-400" />
+                    <Library className="size-5 text-vibra-secondary" />
                   )}
                 </button>
               </TooltipTrigger>
@@ -326,7 +326,7 @@ useEffect(() => {
                   <CollapsedLibraryItem
                     to="/favorites"
                     imageComponent={
-                      <div className="size-10 rounded-sm bg-gradient-to-br from-violet-600 to-violet-800 flex items-center justify-center">
+                      <div className="size-10 rounded-sm bg-gradient-to-br from-primary to-primary flex items-center justify-center">
                         <Heart className="size-5 text-white" fill="white" />
                       </div>
                     }
@@ -367,8 +367,8 @@ useEffect(() => {
                           <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
                         </div>
                       ) : (
-                        <div className="size-10 rounded-sm bg-gradient-to-br from-violet-600/30 to-fuchsia-600/30 flex items-center justify-center">
-                          <ListMusic className="size-5 text-violet-400/70" />
+                        <div className="size-10 rounded-sm bg-gradient-to-br from-primary/30 to-fuchsia-600/30 flex items-center justify-center">
+                          <ListMusic className="size-5 text-primary/70" />
                         </div>
                       )
                     }
@@ -389,8 +389,8 @@ useEffect(() => {
                           <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
                         </div>
                       ) : (
-                        <div className="size-10 rounded-sm bg-gradient-to-br from-violet-500/30 to-purple-600/30 flex items-center justify-center">
-                          <Disc3 className="size-5 text-violet-400/70" />
+                        <div className="size-10 rounded-sm bg-gradient-to-br from-primary/30 to-primary/30 flex items-center justify-center">
+                          <Disc3 className="size-5 text-primary/70" />
                         </div>
                       )
                     }
@@ -424,7 +424,7 @@ useEffect(() => {
               className={({ isActive }) =>
                 cn(
                   "flex items-center gap-4 px-3 py-2.5 rounded-lg transition-colors",
-                  "text-zinc-400 hover:text-white/90 hover:bg-zinc-800/60",
+                  "text-vibra-secondary hover:text-white/90 hover:bg-zinc-800/60",
                   isActive && "bg-zinc-800/60 text-white"
                 )
               }
@@ -443,7 +443,7 @@ useEffect(() => {
                 className={({ isActive }) =>
                   cn(
                     "flex items-center gap-4 px-3 py-2.5 rounded-lg transition-colors",
-                    "text-zinc-400 hover:text-white/90 hover:bg-zinc-800/60",
+                    "text-vibra-secondary hover:text-white/90 hover:bg-zinc-800/60",
                     isActive && "bg-zinc-800/60 text-white"
                   )
                 }
@@ -452,7 +452,7 @@ useEffect(() => {
                   <>
                     <MessageCircle className={cn(
                       "size-4",
-                      isActive ? "text-white" : totalUnread > 0 ? "text-violet-400" : ""
+                      isActive ? "text-white" : totalUnread > 0 ? "text-primary" : ""
                     )} />
                     <span className="font-medium text-sm">Messages</span>
                   </>
@@ -465,7 +465,7 @@ useEffect(() => {
               className={({ isActive }) =>
                 cn(
                   "flex items-center gap-4 px-3 py-2.5 rounded-lg transition-colors",
-                  "text-zinc-400 hover:text-white/90 hover:bg-zinc-800/60",
+                  "text-vibra-secondary hover:text-white/90 hover:bg-zinc-800/60",
                   isActive && "bg-zinc-800/60 text-white"
                 )
               }
@@ -483,7 +483,7 @@ useEffect(() => {
               className={({ isActive }) =>
                 cn(
                   "flex items-center gap-4 px-3 py-2.5 rounded-lg transition-colors",
-                  "text-zinc-400 hover:text-white/90 hover:bg-zinc-800/60",
+                  "text-vibra-secondary hover:text-white/90 hover:bg-zinc-800/60",
                   isActive && "bg-zinc-800/60 text-white"
                 )
               }
@@ -507,9 +507,9 @@ useEffect(() => {
               className="flex items-center gap-3 group"
             >
               {isTouch || isHovered ? (
-                <PanelLeftClose className="size-5 text-zinc-400 group-hover:text-white transition-colors" />
+                <PanelLeftClose className="size-5 text-vibra-secondary group-hover:text-white transition-colors" />
               ) : (
-                <Library className="size-5 text-zinc-400" />
+                <Library className="size-5 text-vibra-secondary" />
               )}
               <span className="font-semibold text-sm text-zinc-200">Your Library</span>
             </button>
@@ -560,7 +560,7 @@ useEffect(() => {
         <SignedIn>
           {/* {libraryFilter === "all" && (
             <div className="px-2 pt-1 pb-2">
-              <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
+              <p className="text-[11px] font-semibold text-vibra-muted uppercase tracking-wider">
                 Playlists
               </p>
             </div>
@@ -573,12 +573,12 @@ useEffect(() => {
               "hover:bg-zinc-800/70",
               location.pathname === "/favorites" && "bg-zinc-800/60"
             )}>
-              <div className="size-10 rounded-sm bg-gradient-to-br from-violet-600 to-violet-800 flex items-center justify-center flex-shrink-0">
+              <div className="size-10 rounded-sm bg-gradient-to-br from-primary to-primary flex items-center justify-center flex-shrink-0">
                 <Heart className="size-5 text-white" fill="white" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-normal truncate text-sm text-white">Liked Songs</p>
-                <p className="text-xs text-zinc-400/90 truncate">
+                <p className="text-xs text-vibra-secondary truncate">
                   Playlist • {likedSongs?.length || 0} songs
                 </p>
               </div>
@@ -601,7 +601,7 @@ useEffect(() => {
                 />
                 <div className="flex-1 min-w-0">
                   <p className="font-normal truncate text-sm text-white">{playlist.name}</p>
-                  <p className="text-xs text-zinc-400/90 truncate">
+                  <p className="text-xs text-vibra-secondary truncate">
                     Playlist • {playlist.songs?.length || 0} songs
                   </p>
                 </div>
@@ -627,14 +627,14 @@ useEffect(() => {
                   {item.imageUrl ? (
                     <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-600/30 to-fuchsia-600/30">
-                      <ListMusic className="size-5 text-violet-400/70" />
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/30 to-fuchsia-600/30">
+                      <ListMusic className="size-5 text-primary/70" />
                     </div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-normal truncate text-sm text-white">{item.title}</p>
-                  <div className="flex items-center gap-1 text-xs text-zinc-400/90">
+                  <div className="flex items-center gap-1 text-xs text-vibra-secondary">
                     <span className="truncate">
                       Playlist{item.songCount ? ` • ${item.songCount} songs` : ""}
                     </span>
@@ -659,7 +659,7 @@ useEffect(() => {
       <>
         {/* {libraryFilter === "all" && savedAlbums.length > 0 && (
           <div className="px-2 pt-1 pb-2">
-            <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
+            <p className="text-[11px] font-semibold text-vibra-muted uppercase tracking-wider">
               Albums
             </p>
           </div>
@@ -684,14 +684,14 @@ useEffect(() => {
                   {item.imageUrl ? (
                     <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-500/30 to-purple-600/30">
-                      <Disc3 className="size-5 text-violet-400/70" />
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/30 to-primary/30">
+                      <Disc3 className="size-5 text-primary/70" />
                     </div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-normal truncate text-sm text-white">{item.title}</p>
-                  <div className="flex items-center gap-1 text-xs text-zinc-400/90">
+                  <div className="flex items-center gap-1 text-xs text-vibra-secondary">
                     <span className="truncate">
                       Album{item.artist ? ` • ${item.artist}` : ""}
                     </span>

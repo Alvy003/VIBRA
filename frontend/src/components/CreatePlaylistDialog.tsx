@@ -80,8 +80,8 @@ export const CreatePlaylistDialog = () => {
               <div className="p-5 pb-4 border-b border-zinc-800">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    {/* <div className="w-10 h-10 rounded-full bg-violet-500/10 flex items-center justify-center">
-                      <Plus className="w-5 h-5 text-violet-500" />
+                    {/* <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Plus className="w-5 h-5 text-primary" />
                     </div> */}
                     <h3 className="text-base font-normal text-white">Create Playlist</h3>
                   </div>
@@ -90,7 +90,7 @@ export const CreatePlaylistDialog = () => {
                     disabled={isLoading}
                     className="p-2 hover:bg-zinc-800 rounded-lg transition-colors disabled:opacity-50"
                   >
-                    <X className="w-5 h-5 text-zinc-400" />
+                    <X className="w-5 h-5 text-vibra-secondary" />
                   </button>
                 </div>
               </div>
@@ -105,7 +105,7 @@ export const CreatePlaylistDialog = () => {
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 placeholder:text-zinc-500"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary placeholder:text-vibra-muted"
                     placeholder="My Awesome Playlist"
                     autoFocus
                     onKeyDown={(e) => {
@@ -124,7 +124,7 @@ export const CreatePlaylistDialog = () => {
                   <textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 placeholder:text-zinc-500 resize-none h-20"
+                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary placeholder:text-vibra-muted resize-none h-20"
                     placeholder="Add a description..."
                   />
                 </div>
@@ -142,7 +142,7 @@ export const CreatePlaylistDialog = () => {
                 <button
                   onClick={handleSubmit}
                   disabled={isLoading || !name.trim()}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition-colors flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <>

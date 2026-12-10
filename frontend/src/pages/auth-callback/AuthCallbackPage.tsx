@@ -38,8 +38,8 @@ const AuthCallbackPage = () => {
 			<Card className='w-[90%] max-w-md bg-zinc-900 border-zinc-800'>
 				<CardContent className='flex flex-col items-center gap-4 pt-6'>
 					<Loader className='size-6 animate-spin' style={{ color: '#6A0DAD' }} />
-					<h3 className='text-zinc-400 text-xl font-bold'>Logging you in</h3>
-					<p className='text-zinc-400 text-sm'>Redirecting...</p>
+					<h3 className='text-vibra-secondary text-xl font-bold'>Logging you in</h3>
+					<p className='text-vibra-secondary text-sm'>Redirecting...</p>
 				</CardContent>
 			</Card>
 		</div>

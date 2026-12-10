@@ -66,7 +66,7 @@ const OnboardingModal = () => {
                 className={cn(
                   "h-1 rounded-full transition-all duration-300",
                   s <= step
-                    ? "bg-violet-500 flex-[2]"
+                    ? "bg-primary flex-[2]"
                     : "bg-zinc-700/60 flex-1"
                 )}
               />
@@ -90,14 +90,14 @@ const OnboardingModal = () => {
                   transition={{ delay: 0.1, type: "spring", damping: 15 }}
                   className="relative mb-5"
                 >
-                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-600/20 to-fuchsia-600/20 flex items-center justify-center border border-violet-500/10">
-                    <Music className="w-9 h-9 text-violet-400" />
+                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/20 to-fuchsia-600/20 flex items-center justify-center border border-primary/10">
+                    <Music className="w-9 h-9 text-primary" />
                   </div>
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.3, type: "spring", damping: 12 }}
-                    className="absolute -top-1.5 -right-1.5 w-7 h-7 rounded-full bg-violet-500 flex items-center justify-center shadow-lg shadow-violet-500/30"
+                    className="absolute -top-1.5 -right-1.5 w-7 h-7 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/30"
                   >
                     <span className="text-sm">✨</span>
                   </motion.div>
@@ -106,14 +106,14 @@ const OnboardingModal = () => {
                 <h2 className="text-2xl font-bold text-white mb-2 tracking-tight">
                   Welcome to Vibra
                 </h2>
-                <p className="text-sm text-zinc-400 mb-8 leading-relaxed max-w-[280px]">
+                <p className="text-sm text-vibra-secondary mb-8 leading-relaxed max-w-[280px]">
                   Your personal music experience starts here. Let's set things
                   up in just a moment.
                 </p>
 
                 <button
                   onClick={handleContinue}
-                  className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white font-semibold rounded-xl transition-all active:scale-[0.98]"
+                  className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-primary hover:bg-primary active:bg-primary text-white font-semibold rounded-xl transition-all active:scale-[0.98]"
                 >
                   Get Started
                   <ChevronRight className="w-4 h-4" />
@@ -137,14 +137,14 @@ const OnboardingModal = () => {
                 {/* Header */}
                 <div className="px-6 pt-4 pb-3">
                   <div className="flex items-center gap-3 mb-1">
-                    <div className="w-9 h-9 rounded-xl bg-violet-600/15 flex items-center justify-center">
-                      <Globe className="w-4.5 h-4.5 text-violet-400" />
+                    <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center">
+                      <Globe className="w-4.5 h-4.5 text-primary" />
                     </div>
                     <div>
                       <h2 className="text-lg font-bold text-white leading-tight">
                         Music Languages
                       </h2>
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-xs text-vibra-muted">
                         Choose what you'd like to hear
                       </p>
                     </div>
@@ -166,14 +166,14 @@ const OnboardingModal = () => {
                           className={cn(
                             "relative flex items-center gap-2.5 p-3 rounded-xl border transition-all duration-200 text-left",
                             isSelected
-                              ? "bg-violet-600/15 border-violet-500/40"
+                              ? "bg-primary/15 border-primary/40"
                               : "bg-zinc-800/40 border-zinc-700/30 hover:bg-zinc-800/70 hover:border-zinc-600/40"
                           )}
                         >
                           <span
                             className={cn(
                               "text-sm font-medium flex-1 transition-colors",
-                              isSelected ? "text-white" : "text-zinc-400"
+                              isSelected ? "text-white" : "text-vibra-secondary"
                             )}
                           >
                             {lang.label}
@@ -184,7 +184,7 @@ const OnboardingModal = () => {
                             className={cn(
                               "w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-200",
                               isSelected
-                                ? "bg-violet-500 scale-100"
+                                ? "bg-primary scale-100"
                                 : "bg-zinc-700/50 scale-90"
                             )}
                           >
@@ -209,12 +209,12 @@ const OnboardingModal = () => {
                     >
                       <div className="flex -space-x-1">
                         {selectedCount > 3 && (
-                          <span className="w-6 h-6 rounded-full bg-zinc-800 border-2 border-zinc-900 flex items-center justify-center text-[10px] text-zinc-400 font-medium">
+                          <span className="w-6 h-6 rounded-full bg-zinc-800 border-2 border-zinc-900 flex items-center justify-center text-[10px] text-vibra-secondary font-medium">
                             +{selectedCount - 3}
                           </span>
                         )}
                       </div>
-                      <span className="text-xs text-zinc-400">
+                      <span className="text-xs text-vibra-secondary">
                         {selectedCount} selected
                       </span>
                     </motion.div>
@@ -226,8 +226,8 @@ const OnboardingModal = () => {
                     className={cn(
                       "w-full flex items-center justify-center gap-2 px-6 py-3.5 font-semibold rounded-xl transition-all active:scale-[0.98]",
                       selectedCount > 0
-                        ? "bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white"
-                        : "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                        ? "bg-primary hover:bg-primary active:bg-primary text-white"
+                        : "bg-zinc-800 text-vibra-muted cursor-not-allowed"
                     )}
                   >
                     {selectedCount > 0 ? "Continue" : "Select at least 1"}
@@ -238,7 +238,7 @@ const OnboardingModal = () => {
 
                   <button
                     onClick={handleSkip}
-                    className="w-full text-center text-xs text-zinc-500 hover:text-zinc-400 active:text-zinc-300 mt-2.5 py-1.5 transition-colors"
+                    className="w-full text-center text-xs text-vibra-muted hover:text-vibra-secondary active:text-zinc-300 mt-2.5 py-1.5 transition-colors"
                   >
                     Skip · defaults to Hindi & English
                   </button>

@@ -1,21 +1,12 @@
 // src/layout/components/PlaybackControls.tsx
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { useWebConnectStore } from "@/stores/useWebConnectStore";
-import { WebConnectPicker } from "@/components/WebConnectPicker";
 import { useUIStore } from "@/stores/useUIStore";
 import { cn } from "@/lib/utils";
 import {
-  ListMusic,
-  Pause,
-  Play,
-  Repeat,
-  Shuffle,
-  SkipBack,
-  SkipForward,
   Volume1,
   Volume2,
   VolumeX,
-  Maximize2,
   ChevronDown,
   MoreHorizontal,
   Share2,
@@ -23,13 +14,22 @@ import {
   ListEnd,
   Maximize,
   Minimize,
-  Download,
 } from "lucide-react";
+import {
+  SharpPlay,
+  SharpPause,
+  SharpSkipNext,
+  SharpSkipBack,
+  SharpShuffle,
+  SharpRepeat,
+  QueueIcon,
+  SharpDownload,
+  SharpDevice,
+} from "@/components/SharpIcons";
 import { useEffect, useRef, useState, useCallback } from "react";
 import LikeButton from "@/pages/home/components/LikeButton";
 import { motion, AnimatePresence } from "framer-motion";
 import PlaybackControlsSongOptions from "./PlaybackControlsSongOptions";
-import SleepTimer, { useSleepTimerActive } from "@/components/SleepTimer";
 import { Song } from "@/types";
 import AddToPlaylistDialog from "@/components/AddToPlaylistDialog";
 import { useDownloads } from "@/hooks/useDownloads";
@@ -228,7 +228,7 @@ const SongOptionsMenu = ({
             />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-white truncate">{song.title}</p>
-              <p className="text-xs text-zinc-400 truncate">{song.artist}</p>
+              <p className="text-xs text-vibra-secondary truncate">{song.artist}</p>
             </div>
           </div>
 
@@ -240,7 +240,7 @@ const SongOptionsMenu = ({
                   onClick={item.action}
                   className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
                 >
-                  <item.icon className="w-4 h-4 text-zinc-400" />
+                  <item.icon className="w-4 h-4 text-vibra-secondary" />
                   {item.label}
                 </button>
                 {item.divider && <div className="my-1 border-t border-white/5" />}
@@ -294,7 +294,6 @@ export const PlaybackControls = () => {
   } = usePlayerStore();
 
   const { 
-    toggleSidePanelView, 
     sidePanelView,
     isRightSidebarCollapsed,
     setRightSidebarCollapsed,
@@ -428,7 +427,7 @@ export const PlaybackControls = () => {
 const location = useLocation();
 
 const ActiveDot = () => (
-  <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-violet-400 rounded-full" />
+  <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
 );
 
 const {
@@ -437,7 +436,6 @@ const {
 } = useLyricsStore();
 
 const isOnLyricsPage = location.pathname === "/lyrics";
-const sleepTimerActive = useSleepTimerActive();
 
 useEffect(() => {
   if (!currentSong) return;
@@ -579,7 +577,7 @@ useEffect(() => {
   }, []);
 
   return (
-    <footer className="hidden sm:flex h-24 bg-zinc-900 border-t border-zinc-800 items-center px-4 mx-auto w-full">
+    <footer className="hidden sm:flex h-20 bg-black border-t border-black items-center px-4 mx-auto w-full">
       {/* Left: Song Info + Like */}
       <div
         className="flex items-center gap-4 min-w-[180px] w-[30%]"
@@ -614,7 +612,7 @@ useEffect(() => {
                   }
                 />
               </div>
-              <span className="text-sm text-zinc-400 truncate hover:underline cursor-pointer block">
+              <span className="text-sm text-vibra-secondary truncate hover:underline cursor-pointer block">
                 {displayTrack.artist}
               </span>
             </div>
@@ -623,7 +621,7 @@ useEffect(() => {
           <div className="flex items-center gap-4 opacity-50">
             <div className="w-14 h-14 bg-zinc-800 rounded-md" />
             <div>
-              <div className="font-medium text-zinc-500">No song playing</div>
+              <div className="font-medium text-vibra-muted">No song playing</div>
               <div className="text-sm text-zinc-600">Select a song to play</div>
             </div>
           </div>
@@ -640,16 +638,16 @@ useEffect(() => {
               remoteDevice
                 ? "text-zinc-600 opacity-40 cursor-not-allowed"
                 : isShuffle
-                ? "text-violet-400 hover:text-violet-300"
-                : "text-zinc-400 hover:text-white",
+                ? "text-primary hover:text-primary"
+                : "text-vibra-secondary hover:text-white",
               !currentSong && !remoteDevice && "opacity-40 cursor-not-allowed"
             )}
             onClick={toggleShuffle}
             disabled={!currentSong || Boolean(remoteDevice)}
           >
-            <Shuffle className="h-4 w-4" />
+            <SharpShuffle size={16} />
             {!remoteDevice && isShuffle && (
-              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-violet-400 rounded-full" />
+              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
             )}
           </button>
 
@@ -657,11 +655,11 @@ useEffect(() => {
             onClick={handlePrev}
             disabled={!hasPlayableTrack}
             className={cn(
-              "p-1.5 text-zinc-400 hover:text-white transition-colors",
+              "p-1.5 text-vibra-secondary hover:text-white transition-colors",
               !hasPlayableTrack && "opacity-40 cursor-not-allowed"
             )}
           >
-            <SkipBack className="h-4 w-4" fill="currentColor" />
+            <SharpSkipBack size={16} />
           </button>
 
           <button
@@ -669,15 +667,15 @@ useEffect(() => {
               "h-9 w-9 rounded-full flex items-center justify-center transition-all",
               hasPlayableTrack
                 ? "bg-white hover:bg-white/90 text-black"
-                : "bg-zinc-700 text-zinc-500 cursor-not-allowed"
+                : "bg-zinc-700 text-vibra-muted cursor-not-allowed"
             )}
             onClick={handlePlayPause}
             disabled={!hasPlayableTrack}
           >
             {effectiveIsPlaying ? (
-              <Pause className="h-4 w-4" fill="currentColor" />
+              <SharpPause size={18} />
             ) : (
-              <Play className="h-4 w-4 ml-0.5" fill="currentColor" />
+              <SharpPlay size={18} className="ml-0.5" />
             )}
           </button>
 
@@ -685,11 +683,11 @@ useEffect(() => {
             onClick={handleNext}
             disabled={!hasPlayableTrack}
             className={cn(
-              "p-1.5 text-zinc-400 hover:text-white transition-colors",
+              "p-1.5 text-vibra-secondary hover:text-white transition-colors",
               !hasPlayableTrack && "opacity-40 cursor-not-allowed"
             )}
           >
-            <SkipForward className="h-4 w-4" fill="currentColor" />
+            <SharpSkipNext size={16} />
           </button>
 
           <button
@@ -698,23 +696,23 @@ useEffect(() => {
               remoteDevice
                 ? "text-zinc-600 opacity-40 cursor-not-allowed"
               : isRepeat
-                  ? "text-violet-400 hover:text-violet-300"
-                  : "text-zinc-400 hover:text-white",
+                  ? "text-primary hover:text-primary"
+                  : "text-vibra-secondary hover:text-white",
                 !currentSong && !remoteDevice && "opacity-40 cursor-not-allowed"
             )}
             onClick={toggleRepeat}
             disabled={!currentSong || Boolean(remoteDevice)}
           >
-            <Repeat className="h-4 w-4" />
+            <SharpRepeat size={16} />
             {!remoteDevice && isRepeat && (
-              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-violet-400 rounded-full" />
+              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
             )}
           </button>
         </div>
 
         {/* Progress Bar - Custom Slider */}
         <div className="flex items-center gap-2 w-full">
-          <span className="text-xs text-zinc-400 w-10 text-right tabular-nums">
+          <span className="text-xs text-vibra-secondary w-10 text-right tabular-nums">
             {formatTime(displayTime)}
           </span>
           
@@ -728,14 +726,14 @@ useEffect(() => {
             progressColor="bg-white/95"
           />
           
-          <span className="text-xs text-zinc-400 w-10 tabular-nums">
+          <span className="text-xs text-vibra-secondary w-10 tabular-nums">
             {formatTime(displayDuration)}
           </span>
         </div>
       </div>
 
       {/* Right: Volume & Extra Controls */}
-      <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-3 min-w-[140px] sm:min-w-[160px] lg:min-w-[180px] w-[30%] justify-end">
+      <div className="flex items-center gap-1 min-w-[140px] sm:min-w-[160px] lg:min-w-[180px] w-[30%] justify-end">
         {/* Lyrics Toggle */}
         <button
           onClick={() => {
@@ -749,10 +747,10 @@ useEffect(() => {
           className={cn(
             "p-2 rounded-lg transition-colors relative",
             isOnLyricsPage
-              ? "text-violet-400 hover:text-violet-300"
+              ? "text-primary hover:text-primary"
               : hasLyrics
-                ? "text-zinc-400 hover:text-white"
-                : "text-zinc-400/50 hover:text-white/70"
+                ? "text-vibra-secondary hover:text-white"
+                : "opacity-30"
           )}
           title={hasLyrics ? "Lyrics" : "Lyrics"}
         >
@@ -763,11 +761,11 @@ useEffect(() => {
         {/* Queue Toggle */}
         <button
           onClick={() => {
-            if (isRightSidebarCollapsed) {
+            if (isRightSidebarCollapsed || sidePanelView !== "queue") {
               setRightSidebarCollapsed(false);
               setSidePanelView("queue");
             } else {
-              toggleSidePanelView();
+              setSidePanelView("friends");
             }
           }}
           disabled={Boolean(remoteDevice)}
@@ -776,27 +774,40 @@ useEffect(() => {
             remoteDevice
               ? "text-zinc-600 opacity-40 cursor-not-allowed"
               : sidePanelView === "queue" && !isRightSidebarCollapsed
-              ? "text-violet-400 hover:text-violet-300"
-              : "text-zinc-400 hover:text-white"
+              ? "text-primary hover:text-primary"
+              : "text-vibra-secondary hover:text-white"
           )}
         >
-          <ListMusic className="h-4 w-4" />
+          <QueueIcon size={16} />
           {!remoteDevice && sidePanelView === "queue" && !isRightSidebarCollapsed && <ActiveDot />}
         </button>
 
         {/* Connect Device Picker */}
-        <WebConnectPicker />
-
-        {/* Sleep Timer */}
-        <div className={cn("relative", remoteDevice && "opacity-40 pointer-events-none")}>
-          <SleepTimer />
-          {!remoteDevice && sleepTimerActive && <ActiveDot />}
-        </div>
+        <button
+          onClick={() => {
+            if (isRightSidebarCollapsed || sidePanelView !== "connect") {
+              setRightSidebarCollapsed(false);
+              setSidePanelView("connect");
+            } else {
+              setSidePanelView("friends");
+            }
+          }}
+          className={cn(
+            "p-2 rounded-lg transition-colors relative",
+            (sidePanelView === "connect" && !isRightSidebarCollapsed) || remoteDevice
+              ? "text-primary hover:text-primary"
+              : "text-vibra-secondary hover:text-white"
+          )}
+          aria-label="Connect to a device"
+        >
+          <SharpDevice size={17} />
+          {((sidePanelView === "connect" && !isRightSidebarCollapsed) || Boolean(remoteDevice)) && <ActiveDot />}
+        </button>
 
         {/* Volume Controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <button
-            className="p-2 text-zinc-400 hover:text-white transition-colors"
+            className="p-1 text-vibra-secondary hover:text-white transition-colors"
             onClick={toggleMute}
           >
             {isMuted || volume === 0 ? (
@@ -818,13 +829,13 @@ useEffect(() => {
         {/* Fullscreen */}
         <button
           className={cn(
-            "p-2 text-zinc-400 hover:text-white transition-colors",
+            "p-2 text-vibra-secondary hover:text-white transition-colors",
             !currentSong && "opacity-40 cursor-not-allowed"
           )}
           onClick={openFullscreen}
           disabled={!currentSong}
         >
-          <Maximize2 className="h-4 w-4" />
+          <Maximize className="h-4 w-4" />
         </button>
       </div>
 
@@ -897,7 +908,7 @@ useEffect(() => {
                         : "bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
                     )}
                   >
-                    <ListMusic className="w-4 h-4" />
+                    <QueueIcon size={16} />
                     <span className="hidden sm:inline">Queue</span>
                   </button>
 
@@ -1013,19 +1024,19 @@ useEffect(() => {
                             remoteDevice
                               ? "text-white/25 cursor-not-allowed"
                               : isShuffle 
-                              ? "text-violet-400" 
-                              : "text-white/70 hover:text-white"
+                              ? "text-primary" 
+                              : "text-vibra-secondary hover:text-white"
                           )}
                         >
-                          <Shuffle className="w-5 h-5" />
+                          <SharpShuffle size={20} />
                         </button>
 
                         <button
                           onClick={handlePrev}
                           disabled={!hasPlayableTrack}
-                          className="p-2 text-white/70 hover:text-white transition-colors"
+                          className="p-2 text-vibra-secondary hover:text-white transition-colors"
                         >
-                          <SkipBack className="w-6 h-6" fill="currentColor" />
+                          <SharpSkipBack size={20} />
                         </button>
 
                         <motion.button
@@ -1041,18 +1052,18 @@ useEffect(() => {
                           )}
                         >
                           {effectiveIsPlaying ? (
-                            <Pause className="w-6 h-6" fill="currentColor" />
+                            <SharpPause size={22} />
                           ) : (
-                            <Play className="w-6 h-6 ml-0.5" fill="currentColor" />
+                            <SharpPlay size={22} className="ml-0.5" />
                           )}
                         </motion.button>
 
                         <button
                           onClick={handleNext}
                           disabled={!hasPlayableTrack}
-                          className="p-2 text-white/70 hover:text-white transition-colors"
+                          className="p-2 text-vibra-secondary hover:text-white transition-colors"
                         >
-                          <SkipForward className="w-6 h-6" fill="currentColor" />
+                          <SharpSkipNext size={20} />
                         </button>
 
                         <button
@@ -1063,11 +1074,11 @@ useEffect(() => {
                             remoteDevice
                               ? "text-white/25 cursor-not-allowed"
                               : isRepeat 
-                              ? "text-violet-400" 
-                              : "text-white/70 hover:text-white"
+                              ? "text-primary" 
+                              : "text-vibra-secondary hover:text-white"
                           )}
                         >
-                          <Repeat className="w-5 h-5" />
+                          <SharpRepeat size={20} />
                         </button>
                       </div>
 
@@ -1083,18 +1094,18 @@ useEffect(() => {
                           className={cn(
                             "p-2 transition-colors",
                             state === "completed"
-                              ? "text-violet-400"
-                              : "text-white/70 hover:text-white"
+                              ? "text-primary"
+                              : "text-vibra-secondary hover:text-white"
                           )}
                         >
-                          <Download className="w-5 h-5" />
+                          <SharpDownload size={20} />
                         </button>
                         
                         {/* Volume */}
                         <div className="hidden sm:flex items-center gap-2 ml-auto">
                           <button
                             onClick={toggleMute}
-                            className="text-white/70 hover:text-white transition-colors"
+                            className="text-vibra-secondary hover:text-white transition-colors"
                           >
                             {isMuted || volume === 0 ? (
                               <VolumeX className="w-5 h-5" />

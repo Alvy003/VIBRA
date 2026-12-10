@@ -40,7 +40,7 @@ const LyricsOptionsMenu = ({ variant, className }: LyricsOptionsButtonProps) => 
           "p-2 rounded-full transition-colors",
           variant === "mobile"
             ? "text-white/50 active:bg-white/10 h-10 w-10 flex items-center justify-center"
-            : "text-white/40 hover:text-white/70 hover:bg-white/10"
+            : "text-white/40 hover:text-vibra-secondary hover:bg-white/10"
         )}
       >
         <MoreVertical className="w-5 h-5" />
@@ -92,11 +92,11 @@ const LyricsOptionsMenu = ({ variant, className }: LyricsOptionsButtonProps) => 
                     "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px]",
                     hasSynced || showUnsyncedMode
                     ? "text-zinc-300 hover:bg-white/8"
-                    : "text-zinc-500",
+                    : "text-vibra-muted",
                     "disabled:opacity-50"
                 )}
                 >
-                <AlignLeft className="w-4 h-4 text-zinc-400 shrink-0" />
+                <AlignLeft className="w-4 h-4 text-vibra-secondary shrink-0" />
                     <span>
                     {!hasSynced
                         ? "No synced lyrics"

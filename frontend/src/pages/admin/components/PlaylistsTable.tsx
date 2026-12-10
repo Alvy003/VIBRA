@@ -8,7 +8,7 @@
 //   const { playlists, deletePlaylist } = usePlaylistStore();
 
 //   if (!Array.isArray(playlists) || playlists.length === 0) {
-//     return <p className="text-zinc-400">No playlists found. Create one to get started.</p>;
+//     return <p className="text-vibra-secondary">No playlists found. Create one to get started.</p>;
 //   }
 
 //   return (
@@ -42,7 +42,7 @@
 //             <TableCell className="font-medium">{playlist.name}</TableCell>
 //             <TableCell>{playlist.description || "—"}</TableCell>
 //             <TableCell>
-//               <span className="inline-flex items-center gap-1 text-zinc-400">
+//               <span className="inline-flex items-center gap-1 text-vibra-secondary">
 //                 <Music className="h-4 w-4" />
 //                 {playlist.songs?.length || 0} songs
 //               </span>

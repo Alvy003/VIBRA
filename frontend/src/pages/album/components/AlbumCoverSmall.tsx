@@ -28,8 +28,8 @@ export const AlbumCoverSmall = ({
 
   if (covers.length === 0) {
     return (
-      <div className="w-full h-full rounded bg-gradient-to-br from-violet-500/30 to-purple-600/30 flex items-center justify-center">
-        <Disc3 className="w-4 h-4 text-violet-400/70" />
+      <div className="w-full h-full rounded bg-gradient-to-br from-primary/30 to-primary/30 flex items-center justify-center">
+        <Disc3 className="w-4 h-4 text-primary/70" />
       </div>
     );
   }

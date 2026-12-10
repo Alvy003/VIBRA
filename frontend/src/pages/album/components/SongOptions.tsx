@@ -78,7 +78,7 @@ const DeleteConfirmDialog = ({
                 </div>
                 <h3 className="text-lg font-semibold text-white">Delete Song</h3>
               </div>
-              <p className="text-zinc-400 text-sm leading-relaxed">
+              <p className="text-vibra-secondary text-sm leading-relaxed">
                 Are you sure you want to delete{" "}
                 <span className="text-white font-medium">"{songTitle}"</span>?
                 This action cannot be undone.
@@ -243,19 +243,19 @@ const OptionsContent = ({
   return (
     <div className="flex flex-col">
       <button className={buttonClass} onClick={onAddPlayNext}>
-        <ListStart className={`${iconClass} text-zinc-400`} />
+        <ListStart className={`${iconClass} text-vibra-secondary`} />
         <span>Play next</span>
       </button>
 
       <button className={buttonClass} onClick={onAddToQueue}>
-        <ListEnd className={`${iconClass} text-zinc-400`} />
+        <ListEnd className={`${iconClass} text-vibra-secondary`} />
         <span>Add to queue</span>
       </button>
 
       <button className={buttonClass} onClick={onToggleLike}>
         <Heart
           className={`${iconClass} ${
-            isLiked ? "fill-violet-500 text-violet-500" : "text-zinc-400"
+            isLiked ? "fill-primary text-primary" : "text-vibra-secondary"
           }`}
         />
         <span>{isLiked ? "Unlike" : "Like"}</span>
@@ -263,7 +263,7 @@ const OptionsContent = ({
 
       {isSignedIn && (
         <button className={buttonClass} onClick={onOpenPlaylistDialog}>
-          <ListPlus className={`${iconClass} text-zinc-400`} />
+          <ListPlus className={`${iconClass} text-vibra-secondary`} />
           <span>Add to Playlist</span>
         </button>
       )}
@@ -274,12 +274,12 @@ const OptionsContent = ({
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
           >
-            <Download className={`${iconClass} text-zinc-400`} />
+            <Download className={`${iconClass} text-vibra-secondary`} />
           </motion.div>
         ) : downloadState === "completed" ? (
-          <Check className={`${iconClass} text-violet-400`} />
+          <Check className={`${iconClass} text-primary`} />
         ) : (
-          <Download className={`${iconClass} text-zinc-400`} />
+          <Download className={`${iconClass} text-vibra-secondary`} />
         )}
         <span>
           {downloadState === "completed"
@@ -294,11 +294,11 @@ const OptionsContent = ({
         <>
           <div className="border-t border-white/10 my-1" />
           <button className={buttonClass} onClick={onOpenEditDialog}>
-            <Pencil className={`${iconClass} text-zinc-400`} />
+            <Pencil className={`${iconClass} text-vibra-secondary`} />
             <span>Edit Song</span>
           </button>
           <button className={buttonClass} onClick={onOpenMoveDialog}>
-            <FolderOpen className={`${iconClass} text-zinc-400`} />
+            <FolderOpen className={`${iconClass} text-vibra-secondary`} />
             <span>Add to Album</span>
           </button>
           <button
@@ -408,7 +408,7 @@ const SongOptions: React.FC<Props> = ({
           animate={{ y: 0, opacity: 1 }}
           className="bg-zinc-900/95 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-white/10"
         >
-          <ListStart className="h-4 w-4 text-violet-400" />
+          <ListStart className="h-4 w-4 text-primary" />
           <span className="text-sm">Playing next</span>
         </motion.div>,
         { duration: 1500 }
@@ -434,7 +434,7 @@ const SongOptions: React.FC<Props> = ({
           animate={{ y: 0, opacity: 1 }}
           className="bg-zinc-900/95 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-white/10"
         >
-          <PlusSquare className="h-4 w-4 text-violet-400" />
+          <PlusSquare className="h-4 w-4 text-primary" />
           <span className="text-sm">Added to queue</span>
         </motion.div>,
         { duration: 1500 }
@@ -468,7 +468,7 @@ const toggleLike = async () => {
       } else {
         await likeSong(songId, song);
         toast.custom(
-          <div className="bg-violet-600/90 text-white px-4 py-2 rounded-full shadow-lg border border-violet-500/20">
+          <div className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20">
             <span className="text-sm">Added to Liked Songs</span>
           </div>,
           { duration: 1300 }
@@ -502,7 +502,7 @@ const toggleLike = async () => {
       } else if (downloadState === "idle") {
         await start();
         toast.custom(
-          <div className="bg-violet-600/90 text-white px-4 py-2 rounded-full shadow-lg border border-violet-500/30">
+          <div className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/30">
             <span className="text-sm">Download completed</span>
           </div>,
           { duration: 1500 }
@@ -573,9 +573,9 @@ const toggleLike = async () => {
           aria-label="More options"
         >
         {!isTouch ? (
-          <MoreHorizontal className="h-5 w-5 text-zinc-400" />
+          <MoreHorizontal className="h-5 w-5 text-vibra-secondary" />
         ) : (
-          <MoreVertical className="h-5 w-5 text-zinc-400" />
+          <MoreVertical className="h-5 w-5 text-vibra-secondary" />
         )}
 
         </Button>
@@ -596,7 +596,7 @@ const toggleLike = async () => {
               />
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-white truncate">{song.title}</p>
-                <p className="text-sm text-zinc-400 truncate">{song.artist}</p>
+                <p className="text-sm text-vibra-secondary truncate">{song.artist}</p>
               </div>
             </div>
           }

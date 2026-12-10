@@ -65,7 +65,7 @@ const SaveToLibraryButton = ({
           <motion.div
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="bg-violet-600/90 text-white px-4 py-2 rounded-full shadow-lg border border-violet-500/20"
+            className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20"
           >
             <span className="text-sm">Saved to library</span>
           </motion.div>,
@@ -101,8 +101,8 @@ const SaveToLibraryButton = ({
           "rounded-full border transition-all duration-300 ease-out flex items-center justify-center",
           sizeClasses[size],
           saved
-            ? "border-violet-500/50 text-violet-400 bg-violet-500/20"
-            : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
+            ? "border-primary/50 text-primary bg-primary/20"
+            : "border-white/20 text-vibra-secondary hover:text-white hover:border-white/40",
           isSaving && "opacity-50",
           className
         )}
@@ -132,8 +132,8 @@ const SaveToLibraryButton = ({
         "rounded-full border transition-all duration-300 ease-out flex items-center justify-center",
         sizeClasses[size],
         saved
-          ? "border-violet-500/50 text-violet-400 bg-violet-500/20"
-          : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
+          ? "border-primary/50 text-primary bg-primary/20"
+          : "border-white/20 text-vibra-secondary hover:text-white hover:border-white/40",
         isSaving && "opacity-50",
         className
       )}

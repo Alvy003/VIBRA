@@ -1,7 +1,8 @@
 // src/pages/admin/components/SongsTable.tsx
 import { Button } from "@/components/ui/button";
+import { SharpPlay } from "@/components/SharpIcons";
 import { useMusicStore } from "@/stores/useMusicStore";
-import { Trash2, Play, Loader } from "lucide-react";
+import { Trash2, Loader } from "lucide-react";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import SongOptions from "../../album/components/SongOptions";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -128,14 +129,14 @@ const SongRow = memo(({
           />
           {isCurrentSong && isPlaying && (
             <div className="absolute inset-0 bg-black/50 rounded-md flex items-center justify-center">
-              <span className="text-violet-400 text-sm animate-pulse">♫</span>
+              <span className="text-primary text-sm animate-pulse">♫</span>
             </div>
           )}
         </div>
         <div className="flex flex-col min-w-0 flex-1">
           <div className={cn(
             "text-sm font-medium line-clamp-1 leading-snug",
-            isCurrentSong ? "text-violet-400" : "text-white"
+            isCurrentSong ? "text-primary" : "text-white"
           )}>
             {song.title}
           </div>
@@ -167,11 +168,11 @@ const SongRow = memo(({
       <div className="w-10 flex justify-center shrink-0">
         <div className="relative flex items-center justify-center text-sm text-zinc-500 tabular-nums">
           {isCurrentSong && isPlaying ? (
-            <span className="text-violet-400 animate-pulse">♫</span>
+            <span className="text-primary animate-pulse">♫</span>
           ) : (
             <>
               <span className="group-hover:opacity-0 transition-opacity">{index + 1}</span>
-              <Play className="absolute h-4 w-4 opacity-0 group-hover:opacity-100 text-white" />
+              <SharpPlay className="absolute h-4 w-4 opacity-0 group-hover:opacity-100 text-white"  />
             </>
           )}
         </div>
@@ -189,7 +190,7 @@ const SongRow = memo(({
       {/* Title */}
       <div className={cn(
         "flex-1 min-w-0 text-sm font-medium line-clamp-1",
-        isCurrentSong ? "text-violet-400" : "text-white"
+        isCurrentSong ? "text-primary" : "text-white"
       )}>
         {song.title}
       </div>
@@ -248,7 +249,7 @@ const SongsTable = ({ songs: overrideSongs, hideActions = false }: SongsTablePro
   if (isLoading && !overrideSongs) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader className="w-6 h-6 text-violet-500 animate-spin" />
+        <Loader className="w-6 h-6 text-primary animate-spin" />
       </div>
     );
   }

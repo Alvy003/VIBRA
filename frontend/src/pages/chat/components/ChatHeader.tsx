@@ -132,7 +132,7 @@ const ChatHeader = ({
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <button
               onClick={() => setSelectedUser(null)}
-              className="lg:hidden p-2 -ml-1 text-zinc-400 hover:text-white transition-colors rounded-full hover:bg-[#2a2a35]/50"
+              className="lg:hidden p-2 -ml-1 text-vibra-secondary hover:text-white transition-colors rounded-full hover:bg-[#2a2a35]/50"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -142,12 +142,12 @@ const ChatHeader = ({
               <div className="relative shrink-0">
                 <Avatar className="size-10 ring-2 ring-[#2a2a35]/50">
                   <AvatarImage src={selectedUser.imageUrl || undefined} />
-                  <AvatarFallback className="bg-zinc-800 text-zinc-400">
+                  <AvatarFallback className="bg-zinc-800 text-vibra-secondary">
                     {selectedUser.fullName?.[0] || "U"}
                   </AvatarFallback>
                 </Avatar>
                 <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-[#121318] ${
-                  isOnline ? "bg-violet-500" : "bg-zinc-600"
+                  isOnline ? "bg-primary" : "bg-zinc-600"
                 }`} />
               </div>
 
@@ -157,12 +157,12 @@ const ChatHeader = ({
                 </h2>
                 <p className={`text-xs truncate ${
                   isInCallWithSelected 
-                    ? "text-violet-400" 
+                    ? "text-primary" 
                     : isPlaying 
-                      ? "text-violet-400"
+                      ? "text-primary"
                       : isOnline 
-                        ? "text-zinc-400" 
-                        : "text-zinc-500"
+                        ? "text-vibra-secondary" 
+                        : "text-vibra-muted"
                 }`}>
                   {isInCallWithSelected && (
                     <span className="inline-flex items-center gap-1">
@@ -202,7 +202,7 @@ const ChatHeader = ({
               <>
                 <button
                   onClick={() => actions.setMinimized(false)}
-                  className="p-2.5 rounded-full bg-violet-600 text-white hover:bg-violet-500 shadow-lg shadow-violet-600/20 transition-all active:scale-95"
+                  className="p-2.5 rounded-full bg-primary text-white hover:bg-primary shadow-lg shadow-primary/20 transition-all active:scale-95"
                   title="Open call"
                 >
                   <Phone className="w-5 h-5" />
@@ -222,7 +222,7 @@ const ChatHeader = ({
                     actions.startCall(selectedUser.clerkId);
                     actions.setMinimized(false);
                   }}
-                  className="p-2.5 rounded-full text-zinc-400 hover:text-white hover:bg-[#2a2a35]/50 transition-all active:scale-95"
+                  className="p-2.5 rounded-full text-vibra-secondary hover:text-white hover:bg-[#2a2a35]/50 transition-all active:scale-95"
                   title="Voice call"
                 >
                   <Phone className="w-5 h-5" />

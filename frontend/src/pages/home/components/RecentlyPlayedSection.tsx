@@ -48,7 +48,7 @@ const RecentlyPlayedSection = ({ songs }: Props) => {
             />
             <div className="flex-1 p-4">
               <p className="font-medium max-w-[155px] truncate">{song.title}</p>
-              <p className="text-sm text-zinc-400 max-w-[155px] truncate">{song.artist}</p>
+              <p className="text-sm text-vibra-secondary max-w-[155px] truncate">{song.artist}</p>
             </div>
             <PlayButton song={song} />
           </div>

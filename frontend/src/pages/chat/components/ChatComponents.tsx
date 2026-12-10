@@ -43,7 +43,7 @@ export const shouldShowDateSeparator = (currentMsg: any, prevMsg: any) => {
 export function DateSeparator({ date }: { date: string }) {
   return (
     <div className="flex items-center justify-center py-3">
-      <div className="bg-[#11111a]/90 backdrop-blur-sm text-zinc-400/90 text-[11px] font-medium px-3 py-1.5 rounded-lg border border-[#2a2a35]/40">
+      <div className="bg-[#11111a]/90 backdrop-blur-sm text-vibra-secondary text-[11px] font-medium px-3 py-1.5 rounded-lg border border-[#2a2a35]/40">
         {formatDateSeparator(date)}
       </div>
     </div>
@@ -57,7 +57,7 @@ export function UnreadIndicator({ count, onClick }: { count: number; onClick?: (
     <div className="flex items-center justify-center my-3">
       <button 
         onClick={onClick}
-        className="bg-violet-600 text-white text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg shadow-violet-600/20 hover:bg-violet-500 transition-colors active:scale-95"
+        className="bg-primary text-white text-xs px-4 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg shadow-primary/20 hover:bg-primary transition-colors active:scale-95"
       >
         <ArrowDown className="w-3 h-3" />
         <span>{count} unread message{count > 1 ? "s" : ""}</span>
@@ -77,11 +77,11 @@ export function TypingIndicator({ userName }: { userName: string }) {
     >
       <div className="bg-[#1c1c24] rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-2 border border-[#2a2a35]/50">
         <div className="flex gap-1">
-          <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0 }} className="w-2 h-2 bg-zinc-500 rounded-full" />
-          <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.15 }} className="w-2 h-2 bg-zinc-500 rounded-full" />
-          <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.3 }} className="w-2 h-2 bg-zinc-500 rounded-full" />
+          <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0 }} className="w-2 h-2 bg-vibra-muted rounded-full" />
+          <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.15 }} className="w-2 h-2 bg-vibra-muted rounded-full" />
+          <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.3 }} className="w-2 h-2 bg-vibra-muted rounded-full" />
         </div>
-        <span className="text-xs text-zinc-400">{userName} is typing...</span>
+        <span className="text-xs text-vibra-secondary">{userName} is typing...</span>
       </div>
     </motion.div>
   );
@@ -102,15 +102,15 @@ export function ReplyInputPreview({ replyTo, onCancel }: { replyTo: any; onCance
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 10 }}
-      className="flex items-center gap-2 px-4 py-2 bg-[#1c1c24]/95 backdrop-blur-sm border-l-2 border-violet-500 mx-3 rounded-lg mb-2"
+      className="flex items-center gap-2 px-4 py-2 bg-[#1c1c24]/95 backdrop-blur-sm border-l-2 border-primary mx-3 rounded-lg mb-2"
     >
-      <Reply className="w-4 h-4 text-violet-400 shrink-0" />
+      <Reply className="w-4 h-4 text-primary shrink-0" />
       <div className="flex-1 min-w-0">
-        <p className="text-xs text-violet-400 font-medium">Reply to message</p>
+        <p className="text-xs text-primary font-medium">Reply to message</p>
         <p className="text-sm text-zinc-300 truncate">{getPreviewText()}</p>
       </div>
       <button onClick={onCancel} className="p-1.5 hover:bg-[#2a2a35] rounded-full transition-colors">
-        <X className="w-4 h-4 text-zinc-400" />
+        <X className="w-4 h-4 text-vibra-secondary" />
       </button>
     </motion.div>
   );
@@ -126,7 +126,7 @@ export function EmptyConversation({ user }: { user: any }) {
         transition={{ type: "spring", duration: 0.5 }}
         className="relative"
       >
-        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-600 to-violet-800 flex items-center justify-center mb-6 shadow-xl shadow-violet-600/20">
+        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-primary to-primary flex items-center justify-center mb-6 shadow-xl shadow-primary/20">
           <Avatar className="size-20 ring-4 ring-[#0a0a0f]">
             <AvatarImage src={user.imageUrl || undefined} />
           </Avatar>
@@ -135,7 +135,7 @@ export function EmptyConversation({ user }: { user: any }) {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ delay: 0.3, type: "spring" }}
-          className="absolute -bottom-1 -right-1 w-8 h-8 bg-violet-500 rounded-full flex items-center justify-center text-lg shadow-lg"
+          className="absolute -bottom-1 -right-1 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-lg shadow-lg"
         >
           👋
         </motion.div>
@@ -143,8 +143,8 @@ export function EmptyConversation({ user }: { user: any }) {
       
       <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="text-center">
         <h3 className="text-xl font-semibold text-white mb-2">{user.fullName || "User"}</h3>
-        <p className="text-zinc-400 text-sm max-w-xs leading-relaxed">
-          This is the very beginning of your conversation with <span className="text-violet-400">{(user.fullName || "User").split(' ')[0]}</span>. Send a message to say hi!
+        <p className="text-vibra-secondary text-sm max-w-xs leading-relaxed">
+          This is the very beginning of your conversation with <span className="text-primary">{(user.fullName || "User").split(' ')[0]}</span>. Send a message to say hi!
         </p>
       </motion.div>
     </div>
@@ -160,7 +160,7 @@ export function NoConversationPlaceholder() {
       </motion.div>
       <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="text-center">
         <h3 className="text-zinc-300 text-xl font-medium mb-2">Welcome to Vibra</h3>
-        <p className="text-zinc-500 text-sm max-w-sm">Select a conversation from the left to start chatting with your friends</p>
+        <p className="text-vibra-muted text-sm max-w-sm">Select a conversation from the left to start chatting with your friends</p>
       </motion.div>
     </div>
   );
@@ -206,7 +206,7 @@ export function DeleteDialog({
                   </div>
                   <h3 className="text-xl font-semibold text-white">{title}</h3>
                 </div>
-                <p className="text-zinc-400 text-sm leading-relaxed">{message}</p>
+                <p className="text-vibra-secondary text-sm leading-relaxed">{message}</p>
               </div>
               <div className="flex gap-3 p-6 pt-4">
                 <button 
@@ -323,7 +323,7 @@ export function MessageContextMenu({
           onClick={() => { onReply(); onClose(); }} 
           className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-[#2a2a35] transition-colors text-zinc-200 text-sm"
         >
-          <Reply className="w-4 h-4 text-zinc-400" />
+          <Reply className="w-4 h-4 text-vibra-secondary" />
           <span>Reply</span>
         </button>
         
@@ -332,7 +332,7 @@ export function MessageContextMenu({
             onClick={() => { onCopy(); onClose(); }} 
             className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-[#2a2a35] transition-colors text-zinc-200 text-sm"
           >
-            <Copy className="w-4 h-4 text-zinc-400" />
+            <Copy className="w-4 h-4 text-vibra-secondary" />
             <span>Copy</span>
           </button>
         )}
@@ -435,12 +435,12 @@ export function ImagePreviewModal({
           <div className="flex items-center gap-3">
             <button 
               onClick={onClose}
-              className="p-2 text-white/70 hover:text-white transition-colors rounded-full hover:bg-white/10"
+              className="p-2 text-vibra-secondary hover:text-white transition-colors rounded-full hover:bg-white/10"
             >
               <X className="size-6" />
             </button>
             {imageArray.length > 1 && (
-              <span className="text-white/70 text-sm">
+              <span className="text-vibra-secondary text-sm">
                 {currentIndex + 1} / {imageArray.length}
               </span>
             )}
@@ -448,7 +448,7 @@ export function ImagePreviewModal({
           
           <button 
             onClick={() => downloadFile(currentImage, currentImage.split("/").pop() || "image")}
-            className="p-2 text-white/70 hover:text-white transition-colors rounded-full hover:bg-white/10"
+            className="p-2 text-vibra-secondary hover:text-white transition-colors rounded-full hover:bg-white/10"
           >
             <Download className="size-6" />
           </button>
@@ -463,7 +463,7 @@ export function ImagePreviewModal({
           {imageArray.length > 1 && (
             <button
               onClick={(e) => { e.stopPropagation(); goToPrev(); }}
-              className="absolute left-4 p-3 text-white/70 hover:text-white bg-black/30 hover:bg-black/50 rounded-full transition-all z-10"
+              className="absolute left-4 p-3 text-vibra-secondary hover:text-white bg-black/30 hover:bg-black/50 rounded-full transition-all z-10"
             >
               <ChevronLeft className="size-6" />
             </button>
@@ -486,7 +486,7 @@ export function ImagePreviewModal({
           {imageArray.length > 1 && (
             <button
               onClick={(e) => { e.stopPropagation(); goToNext(); }}
-              className="absolute right-4 p-3 text-white/70 hover:text-white bg-black/30 hover:bg-black/50 rounded-full transition-all z-10"
+              className="absolute right-4 p-3 text-vibra-secondary hover:text-white bg-black/30 hover:bg-black/50 rounded-full transition-all z-10"
             >
               <ChevronRight className="size-6" />
             </button>
@@ -502,7 +502,7 @@ export function ImagePreviewModal({
                 onClick={() => setCurrentIndex(idx)}
                 className={`w-14 h-14 rounded-lg overflow-hidden border-2 transition-all ${
                   idx === currentIndex 
-                    ? "border-violet-500 scale-105" 
+                    ? "border-primary scale-105" 
                     : "border-transparent opacity-60 hover:opacity-100"
                 }`}
               >
@@ -544,7 +544,7 @@ export function SelectionHeader({
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: -60, opacity: 0 }}
       transition={{ type: "spring", damping: 25, stiffness: 300 }}
-      className="absolute inset-x-0 top-0 z-50 bg-violet-600 px-2 py-3 flex items-center gap-2"
+      className="absolute inset-x-0 top-0 z-50 bg-primary px-2 py-3 flex items-center gap-2"
     >
       <button
         onClick={onClose}
