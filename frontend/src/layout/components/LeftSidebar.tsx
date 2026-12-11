@@ -7,10 +7,14 @@ import { usePlaylistStore } from "@/stores/usePlaylistStore";
 import { useUIStore } from "@/stores/useUIStore";
 import { SignedIn, useUser } from "@clerk/clerk-react";
 import { 
-  HomeIcon, Library, MessageCircle, Search, Heart, Download, 
-  ListMusic, Disc3, PanelLeftClose, PanelLeftOpen
+  HomeIcon, Library, MessageCircle, Search, Heart, 
+  ListMusic, Disc3, PanelLeftClose, PanelLeftOpen, X, User as UserIcon,
+  ChevronLeft, ChevronRight, ListFilter
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { SharpDownload } from "@/components/SharpIcons";
+import Colors from "@/constants/Colors";
+import { keys } from "idb-keyval";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useChatStore } from "@/stores/useChatStore";
 import { CreatePlaylistDialog } from "../../components/CreatePlaylistDialog";
@@ -49,7 +53,9 @@ const LibraryEmptyState = ({
   </div>
 );
 
-type LibraryFilter = "all" | "playlists" | "albums";
+type LibraryFilter = "all" | "playlists" | "albums" | "artists" | "downloads";
+type SubFilter = "by-you" | "by-vibra" | null;
+type SortBy = "recents" | "name" | "artist";
 
 // Mosaic Thumbnail
 const MosaicThumbnail = ({ 
@@ -156,6 +162,14 @@ const LeftSidebar = () => {
   
   const { isLeftSidebarCollapsed, toggleLeftSidebar } = useUIStore();
   const [libraryFilter, setLibraryFilter] = useState<LibraryFilter>("all");
+  const [subFilter, setSubFilter] = useState<SubFilter>(null);
+  const [sortBy, setSortBy] = useState<SortBy>("recents");
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [librarySearchQuery, setLibrarySearchQuery] = useState("");
+  const [downloadedCount, setDownloadedCount] = useState(0);
+  const pillsScrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const isTouch = useIsTouchDevice();
 
@@ -164,6 +178,20 @@ const LeftSidebar = () => {
 
   const savedAlbums = savedItems.filter((i) => i.type === "album");
   const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
+  const savedArtists = savedItems.filter((i) => (i.type as string) === "artist");
+
+  useEffect(() => {
+    const checkDownloads = async () => {
+      try {
+        const allKeys = await keys();
+        const songKeys = allKeys.filter((k) => typeof k === "string" && k.startsWith("song-"));
+        setDownloadedCount(songKeys.length);
+      } catch {
+        setDownloadedCount(0);
+      }
+    };
+    checkDownloads();
+  }, [location.pathname]);
 
 // Add to the useEffect that fetches user data:
 useEffect(() => {
@@ -192,7 +220,60 @@ useEffect(() => {
 
   const showPlaylists = libraryFilter === "all" || libraryFilter === "playlists";
   const showAlbums = libraryFilter === "all" || libraryFilter === "albums";
+  const showArtists = libraryFilter === "all" || libraryFilter === "artists";
+  const showDownloads = libraryFilter === "all" || libraryFilter === "downloads";
   const isLoading = isAlbumLoading || isPlaylistLoading;
+
+  const hasPlaylists = isSignedIn && (playlists.length > 0 || savedPlaylists.length > 0 || likedSongs.length > 0);
+  const hasAlbums = isSignedIn && savedAlbums.length > 0;
+  const hasArtists = isSignedIn && savedArtists.length > 0;
+  const hasDownloads = downloadedCount > 0;
+
+  const q = librarySearchQuery.trim().toLowerCase();
+  const matchesQuery = (text?: string | null) => !q || (text || "").toLowerCase().includes(q);
+
+  const updatePillsScroll = () => {
+    const el = pillsScrollRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    updatePillsScroll();
+    const el = pillsScrollRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(updatePillsScroll);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [libraryFilter, subFilter, playlists.length, savedItems.length, downloadedCount, isLeftSidebarCollapsed]);
+
+  const sortByFn = <T extends { name?: string; title?: string; artist?: string; createdAt?: string | number }>(list: T[]) => {
+    if (sortBy === "recents") return list;
+    return [...list].sort((a, b) => {
+      if (sortBy === "name") {
+        return (a.title || a.name || "").localeCompare(b.title || b.name || "");
+      }
+      return (a.artist || "").localeCompare(b.artist || "");
+    });
+  };
+
+  const filteredUserPlaylists = useMemo(
+    () => sortByFn(subFilter === "by-vibra" ? [] : playlists.filter((p) => matchesQuery(p.name))),
+    [playlists, subFilter, q, sortBy]
+  );
+  const filteredSavedPlaylists = useMemo(
+    () => sortByFn(subFilter === "by-you" ? [] : savedPlaylists.filter((i) => matchesQuery(i.title))),
+    [savedPlaylists, subFilter, q, sortBy]
+  );
+  const filteredSavedAlbums = useMemo(
+    () => sortByFn(savedAlbums.filter((i) => matchesQuery(i.title) || matchesQuery(i.artist))),
+    [savedAlbums, q, sortBy]
+  );
+  const filteredSavedArtists = useMemo(
+    () => sortByFn(savedArtists.filter((i) => matchesQuery(i.title))),
+    [savedArtists, q, sortBy]
+  );
 
   // Collapsed Nav Item
   const CollapsedNavItem = ({ to, icon: Icon, label, badge, end }: { 
@@ -278,7 +359,6 @@ useEffect(() => {
               <CollapsedNavItem to="/chat" icon={MessageCircle} label="Messages" badge={totalUnread > 0} />
             </SignedIn>
             <CollapsedNavItem to="/search" icon={Search} label="Search" />
-            <CollapsedNavItem to="/downloads" icon={Download} label="Downloads" />
           </div>
 
           {/* Library */}
@@ -321,12 +401,30 @@ useEffect(() => {
             {/* Library Items */}
             <ScrollArea className="flex-1" type="hover">
               <div className="space-y-1 flex flex-col items-center">
+                {/* Downloads - Collapsed */}
+                {hasDownloads && (
+                  <CollapsedLibraryItem
+                    to="/downloads"
+                    imageComponent={
+                      <div className="size-10 rounded-sm bg-gradient-to-br from-slate-800 to-slate-700 flex items-center justify-center">
+                        <SharpDownload size={20} className="text-white" />
+                      </div>
+                    }
+                    title="Downloads"
+                    subtitle={`${downloadedCount} ${downloadedCount === 1 ? "song" : "songs"} offline`}
+                    isActive={location.pathname === "/downloads"}
+                  />
+                )}
+
                 {/* Liked Songs - Collapsed */}
                 <SignedIn>
                   <CollapsedLibraryItem
                     to="/favorites"
                     imageComponent={
-                      <div className="size-10 rounded-sm bg-gradient-to-br from-primary to-primary flex items-center justify-center">
+                      <div
+                        className="size-10 rounded-sm flex items-center justify-center"
+                        style={{ background: `linear-gradient(135deg, ${Colors.primaryDark}, ${Colors.accent})` }}
+                      >
                         <Heart className="size-5 text-white" fill="white" />
                       </div>
                     }
@@ -477,24 +575,6 @@ useEffect(() => {
                 </>
               )}
             </NavLink>
-
-            <NavLink
-              to="/downloads"
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center gap-4 px-3 py-2.5 rounded-lg transition-colors",
-                  "text-vibra-secondary hover:text-white/90 hover:bg-zinc-800/60",
-                  isActive && "bg-zinc-800/60 text-white"
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Download className={cn("size-4", isActive && "text-white")} />
-                  <span className="font-medium text-sm">Downloads</span>
-                </>
-              )}
-            </NavLink>
           </div>
         </div>
 
@@ -527,66 +607,215 @@ useEffect(() => {
             </SignedIn>
           </div>
 
-          {/* Filter chips */}
-          <div className="flex items-center gap-2 px-3 mb-3 overflow-x-auto scrollbar-none">
-            <FilterChip
-              label="All"
-              isActive={libraryFilter === "all"}
-              onClick={() => setLibraryFilter("all")}
-            />
-            <SignedIn>
-            <FilterChip
-              label="Playlists"
-              isActive={libraryFilter === "playlists"}
-              onClick={() => setLibraryFilter("playlists")}
-              // count={playlists.length + savedPlaylists.length + albums.length + 1}
-            />
-            </SignedIn>
-            <FilterChip
-              label="Albums"
-              isActive={libraryFilter === "albums"}
-              onClick={() => setLibraryFilter("albums")}
-              // count={savedAlbums.length}
-            />
+          {/* Filter chips with overflow arrows */}
+          <div className="relative mb-2">
+            {canScrollLeft && (
+              <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center pl-1 pr-3 bg-gradient-to-r from-zinc-900 via-zinc-900/95 to-transparent">
+                <button
+                  onClick={() => pillsScrollRef.current?.scrollBy({ left: -120, behavior: "smooth" })}
+                  aria-label="Scroll filters left"
+                  className="size-7 rounded-full bg-zinc-800/95 border border-zinc-700/70 text-zinc-200 hover:text-white flex items-center justify-center shadow-md"
+                >
+                  <ChevronLeft className="size-4" />
+                </button>
+              </div>
+            )}
+            <div
+              ref={pillsScrollRef}
+              onScroll={updatePillsScroll}
+              className="flex items-center gap-2 px-3 overflow-x-auto scrollbar-none"
+            >
+            {libraryFilter !== "all" && (
+              <button
+                onClick={() => {
+                  setLibraryFilter("all");
+                  setSubFilter(null);
+                }}
+                aria-label="Clear filter"
+                className="size-7 rounded-full bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700/80 hover:text-white flex items-center justify-center flex-shrink-0 transition-colors"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+
+            {libraryFilter === "all" ? (
+              <>
+                {hasPlaylists && (
+                  <FilterChip
+                    label="Playlists"
+                    isActive={false}
+                    onClick={() => setLibraryFilter("playlists")}
+                  />
+                )}
+                {hasAlbums && (
+                  <FilterChip
+                    label="Albums"
+                    isActive={false}
+                    onClick={() => setLibraryFilter("albums")}
+                  />
+                )}
+                {hasArtists && (
+                  <FilterChip
+                    label="Artists"
+                    isActive={false}
+                    onClick={() => setLibraryFilter("artists")}
+                  />
+                )}
+                {hasDownloads && (
+                  <FilterChip
+                    label="Downloads"
+                    isActive={false}
+                    onClick={() => setLibraryFilter("downloads")}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <FilterChip
+                  label={libraryFilter.charAt(0).toUpperCase() + libraryFilter.slice(1)}
+                  isActive={true}
+                  onClick={() => {
+                    setLibraryFilter("all");
+                    setSubFilter(null);
+                  }}
+                />
+                {libraryFilter === "playlists" && (
+                  <>
+                    <FilterChip
+                      label="By you"
+                      isActive={subFilter === "by-you"}
+                      onClick={() => setSubFilter(subFilter === "by-you" ? null : "by-you")}
+                    />
+                    <FilterChip
+                      label="By Vibra"
+                      isActive={subFilter === "by-vibra"}
+                      onClick={() => setSubFilter(subFilter === "by-vibra" ? null : "by-vibra")}
+                    />
+                  </>
+                )}
+              </>
+            )}
+            </div>
+            {canScrollRight && (
+              <div className="absolute right-0 top-0 bottom-0 z-10 flex items-center pr-1 pl-3 bg-gradient-to-l from-zinc-900 via-zinc-900/95 to-transparent">
+                <button
+                  onClick={() => pillsScrollRef.current?.scrollBy({ left: 120, behavior: "smooth" })}
+                  aria-label="Scroll filters right"
+                  className="size-7 rounded-full bg-zinc-800/95 border border-zinc-700/70 text-zinc-200 hover:text-white flex items-center justify-center shadow-md"
+                >
+                  <ChevronRight className="size-4" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Local Library Search & Sort */}
+          <div className="px-3 mb-2 flex items-center justify-between gap-2">
+            {isSearchOpen ? (
+              <div className="flex-1 flex items-center gap-2 bg-zinc-800/80 rounded-md px-2.5 py-1.5 min-w-0">
+                <Search className="size-3.5 text-zinc-400 flex-shrink-0" />
+                <input
+                  type="text"
+                  value={librarySearchQuery}
+                  onChange={(e) => setLibrarySearchQuery(e.target.value)}
+                  placeholder={
+                    libraryFilter === "all"
+                      ? "Search in Your Library"
+                      : `Search in ${libraryFilter.charAt(0).toUpperCase() + libraryFilter.slice(1)}`
+                  }
+                  autoFocus
+                  className="bg-transparent text-xs text-white placeholder:text-zinc-400 focus:outline-none w-full"
+                />
+                <button
+                  onClick={() => {
+                    setLibrarySearchQuery("");
+                    setIsSearchOpen(false);
+                  }}
+                  aria-label="Close search"
+                  className="text-zinc-400 hover:text-white transition-colors"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setIsSearchOpen(true)}
+                className="flex items-center gap-2 text-zinc-400 hover:text-white p-1.5 rounded-full hover:bg-zinc-800/60 transition-colors"
+                aria-label="Search in Your Library"
+              >
+                <Search className="size-4" />
+              </button>
+            )}
+
+            <button
+              onClick={() => {
+                setSortBy((prev) =>
+                  prev === "recents" ? "name" : prev === "name" ? "artist" : "recents"
+                );
+              }}
+              className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white py-1 px-1.5 rounded transition-colors flex-shrink-0"
+              title="Change sort order"
+            >
+              <span>{sortBy === "recents" ? "Recents" : sortBy === "name" ? "Name" : "Artist"}</span>
+              <ListFilter className="size-3.5" />
+            </button>
           </div>
 
           {/* Library Items */}
           <ScrollArea className="flex-1 px-2" type="hover">
   <div className="space-y-0.5">
     
+    {/* ========== DOWNLOADS SECTION ========== */}
+    {showDownloads && hasDownloads && matchesQuery("Downloads") && (
+      <Link to="/downloads" className="block">
+        <div className={cn(
+          "flex items-center gap-3 px-2 py-1.5 rounded-lg transition-colors",
+          "hover:bg-zinc-800/70",
+          location.pathname === "/downloads" && "bg-zinc-800/60"
+        )}>
+          <div className="size-10 rounded-sm bg-gradient-to-br from-slate-800 to-slate-700 flex items-center justify-center flex-shrink-0">
+            <SharpDownload size={20} className="text-white" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-normal truncate text-sm text-white">Downloads</p>
+            <p className="text-xs text-vibra-secondary truncate">
+              {downloadedCount} {downloadedCount === 1 ? "song" : "songs"} offline
+            </p>
+          </div>
+        </div>
+      </Link>
+    )}
+
     {/* ========== PLAYLISTS SECTION ========== */}
     {showPlaylists && (
       <>
         <SignedIn>
-          {/* {libraryFilter === "all" && (
-            <div className="px-2 pt-1 pb-2">
-              <p className="text-[11px] font-semibold text-vibra-muted uppercase tracking-wider">
-                Playlists
-              </p>
-            </div>
-          )} */}
-          
           {/* Liked Songs Card */}
-          <Link to="/favorites" className="block">
-            <div className={cn(
-              "flex items-center gap-3 px-2 py-1.5 rounded-lg transition-colors",
-              "hover:bg-zinc-800/70",
-              location.pathname === "/favorites" && "bg-zinc-800/60"
-            )}>
-              <div className="size-10 rounded-sm bg-gradient-to-br from-primary to-primary flex items-center justify-center flex-shrink-0">
-                <Heart className="size-5 text-white" fill="white" />
+          {subFilter !== "by-vibra" && matchesQuery("Liked Songs") && (
+            <Link to="/favorites" className="block">
+              <div className={cn(
+                "flex items-center gap-3 px-2 py-1.5 rounded-lg transition-colors",
+                "hover:bg-zinc-800/70",
+                location.pathname === "/favorites" && "bg-zinc-800/60"
+              )}>
+                <div
+                  className="size-10 rounded-sm flex items-center justify-center flex-shrink-0"
+                  style={{ background: `linear-gradient(135deg, ${Colors.primaryDark}, ${Colors.accent})` }}
+                >
+                  <Heart className="size-5 text-white" fill="white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-normal truncate text-sm text-white">Liked Songs</p>
+                  <p className="text-xs text-vibra-secondary truncate">
+                    Playlist • {likedSongs?.length || 0} songs
+                  </p>
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-normal truncate text-sm text-white">Liked Songs</p>
-                <p className="text-xs text-vibra-secondary truncate">
-                  Playlist • {likedSongs?.length || 0} songs
-                </p>
-              </div>
-            </div>
-          </Link>
+            </Link>
+          )}
 
           {/* User Playlists */}
-          {playlists.map((playlist) => (
+          {filteredUserPlaylists.map((playlist) => (
             <Link key={playlist._id} to={`/playlists/${playlist._id}`} className="block">
               <div className={cn(
                 "flex items-center gap-3 px-2 py-1.5 rounded-lg transition-colors",
@@ -610,7 +839,7 @@ useEffect(() => {
           ))}
 
           {/* Saved External Playlists */}
-          {savedPlaylists.map((item) => (
+          {filteredSavedPlaylists.map((item) => (
             <button
               key={item._id}
               onClick={() => {
@@ -667,7 +896,7 @@ useEffect(() => {
 
         {/* Saved External Albums */}
         <SignedIn>
-          {savedAlbums.map((item) => (
+          {filteredSavedAlbums.map((item) => (
             <button
               key={item._id}
               onClick={() => {
@@ -702,6 +931,41 @@ useEffect(() => {
           ))}
         </SignedIn>
       </>
+    )}
+
+    {/* ========== ARTISTS SECTION ========== */}
+    {showArtists && (
+      <SignedIn>
+        {filteredSavedArtists.map((item) => (
+          <button
+            key={item._id}
+            onClick={() => {
+              const cleanId = item.externalId.replace("jiosaavn_artist_", "");
+              navigate(`/artists/external/${item.source}/${cleanId}`);
+            }}
+            className="block w-full text-left"
+          >
+            <div className={cn(
+              "flex items-center gap-3 px-2 py-1.5 rounded-lg transition-colors",
+              "hover:bg-zinc-800/70"
+            )}>
+              <div className="size-10 rounded-full overflow-hidden flex-shrink-0 bg-zinc-800">
+                {item.imageUrl ? (
+                  <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-zinc-800">
+                    <UserIcon className="size-5 text-zinc-400" />
+                  </div>
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-normal truncate text-sm text-white">{item.title}</p>
+                <p className="text-xs text-vibra-secondary truncate">Artist</p>
+              </div>
+            </div>
+          </button>
+        ))}
+      </SignedIn>
     )}
 
     {/* ========== EMPTY STATES ========== */}

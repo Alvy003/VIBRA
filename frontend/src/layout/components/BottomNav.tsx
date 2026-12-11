@@ -1,6 +1,7 @@
 // src/layout/components/BottomNav.tsx
 import { cn } from "@/lib/utils";
-import { Home, Search, Library, Download, MessageCircle } from "lucide-react";
+import { Home, Search, Library, MessageCircle } from "lucide-react";
+import { SharpDownload } from "@/components/SharpIcons";
 import { NavLink, useLocation } from "react-router-dom";
 import { SignedIn } from "@clerk/clerk-react";
 import { useChatStore } from "@/stores/useChatStore";
@@ -57,7 +58,7 @@ const BottomNav = () => {
           </SignedIn>
 
           <NavItem 
-            icon={Download} 
+            icon={SharpDownload} 
             label="Downloads" 
             to="/downloads" 
             active={isActivePath("/downloads")}

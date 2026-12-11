@@ -1,11 +1,11 @@
 // components/chat/MessageBubble.tsx
 import { useRef, useCallback, useState, useEffect } from "react";
-import { SharpPlay, SharpPause } from "@/components/SharpIcons";
+import { SharpPlay, SharpPause, SharpDownload } from "@/components/SharpIcons";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Reply, Check, CheckCheck, Smile,
   PhoneIncoming, PhoneOutgoing, PhoneMissed,
-  FileText, Image as ImageIcon, Film, Music, Download
+  FileText, Image as ImageIcon, Film, Music
 } from "lucide-react";
 import type { Message, MessageReaction } from "@/types";
 
@@ -622,7 +622,7 @@ function FileMessage({
                 {formatFileSize(file.size)} • PDF
               </p>
             </div>
-            <Download className="w-5 h-5" style={{ color: colors.time }} />
+            <SharpDownload className="w-5 h-5" style={{ color: colors.time }} />
           </button>
         );
       })}

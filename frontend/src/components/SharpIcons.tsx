@@ -79,8 +79,10 @@ export const SharpDevice = ({ size = 24, color = 'currentColor', className, styl
 );
 
 export const SharpDownload = ({ size = 24, color = 'currentColor', className, style }: SharpIconProps) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" className={className} style={style}>
-    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" fill={color} />
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 8v8" />
+    <path d="m8 12 4 4 4-4" />
   </svg>
 );
 

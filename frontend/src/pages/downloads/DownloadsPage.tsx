@@ -2,8 +2,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useDownloads } from "@/hooks/useDownloads";
 import { Button } from "@/components/ui/button";
-import { 
-  Download,   
+import {   
   Trash2,
   MoreVertical,
   MoreHorizontal,
@@ -12,6 +11,7 @@ import {
   ListEnd,
   Music,
 } from "lucide-react";
+import { SharpDownload } from "@/components/SharpIcons";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { useAuth } from "@clerk/clerk-react";
@@ -445,8 +445,8 @@ const DownloadsPage = () => {
                             </div>
                           )}
                           {/* Offline badge */}
-                          <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center border-2 border-zinc-900">
-                            <Download className="w-2.5 h-2.5 text-white" />
+                          <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-gradient-to-br from-slate-800 to-slate-700 rounded-full flex items-center justify-center border-2 border-zinc-900">
+                            <SharpDownload size={13} />
                           </div>
                         </div>
                         

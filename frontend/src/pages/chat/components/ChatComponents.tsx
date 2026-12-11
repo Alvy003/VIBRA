@@ -6,13 +6,13 @@ import {
   Trash2, 
   Reply,
   AlertTriangle, 
-  X, 
-  Download,
+  X,
   Copy,
   ChevronLeft,
   ChevronRight
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { SharpDownload } from "@/components/SharpIcons";
 
 // Date separator helper
 export const formatDateSeparator = (date: string) => {
@@ -450,7 +450,7 @@ export function ImagePreviewModal({
             onClick={() => downloadFile(currentImage, currentImage.split("/").pop() || "image")}
             className="p-2 text-vibra-secondary hover:text-white transition-colors rounded-full hover:bg-white/10"
           >
-            <Download className="size-6" />
+            <SharpDownload className="size-6" />
           </button>
         </div>
 

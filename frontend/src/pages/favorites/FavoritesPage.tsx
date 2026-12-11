@@ -2,6 +2,7 @@
 import { useUser } from "@clerk/clerk-react";
 import { SharpPlay, SharpPause } from "@/components/SharpIcons";
 import { Heart, Clock, ChevronLeft, Shuffle } from "lucide-react";
+import Colors from "@/constants/Colors";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -218,10 +219,13 @@ const handlePlaySong = useCallback(async (index: number) => {
             </button>
 
             <div className="flex items-center gap-2 flex-1 min-w-0">
-              <div className={cn(
-                "rounded-md bg-gradient-to-br from-primary to-primary flex items-center justify-center shrink-0 transition-all duration-300",
-                isCompact ? "w-8 h-8" : "w-9 h-9"
-              )}>
+              <div
+                className={cn(
+                  "rounded-md flex items-center justify-center shrink-0 transition-all duration-300",
+                  isCompact ? "w-8 h-8" : "w-9 h-9"
+                )}
+                style={{ background: `linear-gradient(135deg, ${Colors.primaryDark}, ${Colors.accent})` }}
+              >
                 <Heart className={cn(
                   "text-white transition-all duration-300",
                   isCompact ? "w-4 h-4" : "w-5 h-5"
@@ -321,12 +325,15 @@ const handlePlaySong = useCallback(async (index: number) => {
                   boxShadow: `0 25px 50px -12px ${FAVORITES_COLORS.primary}60`,
                 }}
               >
-                <div className={cn(
-                  "rounded-lg bg-gradient-to-br from-primary to-primary flex items-center justify-center shadow-2xl transition-all duration-300 ease-out",
-                  isCompact ? "w-[180px] h-[180px]" :
-                    isMedium ? "w-[180px] h-[180px]" :
-                      "w-[220px] h-[220px] md:w-[200px] md:h-[200px]"
-                )}>
+                <div
+                  className={cn(
+                    "rounded-lg flex items-center justify-center shadow-2xl transition-all duration-300 ease-out",
+                    isCompact ? "w-[180px] h-[180px]" :
+                      isMedium ? "w-[180px] h-[180px]" :
+                        "w-[220px] h-[220px] md:w-[200px] md:h-[200px]"
+                  )}
+                  style={{ background: `linear-gradient(135deg, ${Colors.primaryDark}, ${Colors.accent})` }}
+                >
                   <Heart className={cn(
                     "text-white transition-all duration-300",
                     "w-20 h-20"

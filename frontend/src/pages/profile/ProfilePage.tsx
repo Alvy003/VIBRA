@@ -23,7 +23,8 @@ import { useStreamStore } from "@/stores/useStreamStore";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAppUpdate } from "@/hooks/useAppUpdate";
 import { cn } from "@/lib/utils";
-import { HardDrive, Download } from "lucide-react";
+import { HardDrive } from "lucide-react";
+import { SharpDownload } from "@/components/SharpIcons";
 import { useStorageInfo } from "@/hooks/useStorageInfo";
 import { useDownloads } from "@/hooks/useDownloads";
 
@@ -188,7 +189,7 @@ const StorageRow = () => {
   return (
     <div className="flex items-center gap-3 p-4">
       <div className="p-2 bg-zinc-700/50 rounded-lg shrink-0">
-        <Download className="w-4 h-4 text-vibra-secondary" />
+        <SharpDownload className="size-4 text-vibra-secondary" />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-white">Downloads storage</p>

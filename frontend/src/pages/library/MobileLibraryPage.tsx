@@ -3,9 +3,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { usePlaylistStore } from "@/stores/usePlaylistStore";
 import { SignedIn, SignedOut, useUser } from "@clerk/clerk-react";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Heart, ListMusic, Disc3, Library, Clock } from "lucide-react";
+import { Heart, ListMusic, Disc3, Library, Clock, Search, X, User as UserIcon, ListFilter } from "lucide-react";
+import { SharpDownload } from "@/components/SharpIcons";
+import Colors from "@/constants/Colors";
+import { keys } from "idb-keyval";
 import { cn } from "@/lib/utils";
 import { CreatePlaylistDialog } from "@/components/CreatePlaylistDialog";
 import { AnimatePresence, motion } from "framer-motion";
@@ -18,7 +21,9 @@ import { useSavedItemsStore } from "@/stores/useSavedItemsStore";
 import { useNavigate } from "react-router-dom";
 
 
-type LibraryFilter = "all" | "playlists" | "albums";
+type LibraryFilter = "all" | "playlists" | "albums" | "artists" | "downloads";
+type SubFilter = "by-you" | "by-vibra" | null;
+type SortBy = "recents" | "name" | "artist";
 
 // Filter Chip Component
 const FilterChip = ({
@@ -173,6 +178,11 @@ const MobileLibraryPage = () => {
   } = usePlaylistStore();
   const { isSignedIn, isLoaded } = useUser();
   const [libraryFilter, setLibraryFilter] = useState<LibraryFilter>("all");
+  const [subFilter, setSubFilter] = useState<SubFilter>(null);
+  const [sortBy, setSortBy] = useState<SortBy>("recents");
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [librarySearchQuery, setLibrarySearchQuery] = useState("");
+  const [downloadedCount, setDownloadedCount] = useState(0);
   const { savedItems, fetchSavedItems } = useSavedItemsStore();
   const navigate = useNavigate();
 
@@ -184,9 +194,58 @@ const MobileLibraryPage = () => {
     }
   }, [fetchUserPlaylists, fetchLikedSongs, isLoaded, isSignedIn, fetchSavedItems]);
 
+  useEffect(() => {
+    const checkDownloads = async () => {
+      try {
+        const allKeys = await keys();
+        const songKeys = allKeys.filter((k) => typeof k === "string" && k.startsWith("song-"));
+        setDownloadedCount(songKeys.length);
+      } catch {
+        setDownloadedCount(0);
+      }
+    };
+    checkDownloads();
+  }, []);
+
   // Split saved items by type
 const savedAlbums = savedItems.filter((i) => i.type === "album");
 const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
+const savedArtists = savedItems.filter((i) => (i.type as string) === "artist");
+
+  const hasPlaylists = isSignedIn && (playlists.length > 0 || savedPlaylists.length > 0 || likedSongs.length > 0);
+  const hasAlbums = isSignedIn && savedAlbums.length > 0;
+  const hasArtists = isSignedIn && savedArtists.length > 0;
+  const hasDownloads = downloadedCount > 0;
+
+  const q = librarySearchQuery.trim().toLowerCase();
+  const matchesQuery = (text?: string | null) => !q || (text || "").toLowerCase().includes(q);
+
+  const sortByFn = <T extends { name?: string; title?: string; artist?: string }>(list: T[]) => {
+    if (sortBy === "recents") return list;
+    return [...list].sort((a, b) => {
+      if (sortBy === "name") {
+        return (a.title || a.name || "").localeCompare(b.title || b.name || "");
+      }
+      return (a.artist || "").localeCompare(b.artist || "");
+    });
+  };
+
+  const filteredUserPlaylists = useMemo(
+    () => sortByFn(subFilter === "by-vibra" ? [] : playlists.filter((p) => matchesQuery(p.name))),
+    [playlists, subFilter, q, sortBy]
+  );
+  const filteredSavedPlaylists = useMemo(
+    () => sortByFn(subFilter === "by-you" ? [] : savedPlaylists.filter((i) => matchesQuery(i.title))),
+    [savedPlaylists, subFilter, q, sortBy]
+  );
+  const filteredSavedAlbums = useMemo(
+    () => sortByFn(savedAlbums.filter((i) => matchesQuery(i.title) || matchesQuery(i.artist))),
+    [savedAlbums, q, sortBy]
+  );
+  const filteredSavedArtists = useMemo(
+    () => sortByFn(savedArtists.filter((i) => matchesQuery(i.title))),
+    [savedArtists, q, sortBy]
+  );
 
   // Track if we've done the initial load
   const hasInitiallyLoadedRef = useRef(false);
@@ -220,6 +279,12 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
   const showAlbumsSection =
     libraryFilter === "albums" || (libraryFilter === "all" && savedAlbums.length > 0);
 
+  const showArtistsSection =
+    libraryFilter === "artists" || (libraryFilter === "all" && savedArtists.length > 0);
+
+  const showDownloadsSection =
+    (libraryFilter === "downloads" || libraryFilter === "all") && hasDownloads && matchesQuery("Downloads");
+
   // Show skeleton only on first load when there's no cached data
   const shouldShowSkeleton =
     showSkeleton &&
@@ -244,6 +309,18 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
           rightSlot={
             <SignedIn>
               <div className="flex items-center gap-2 pr-2">
+                {/* Search Button */}
+                <button
+                  onClick={() => setIsSearchOpen((prev) => !prev)}
+                  className={cn(
+                    "flex items-center justify-center size-9 rounded-full",
+                    "bg-zinc-800/80 active:bg-zinc-700 transition-colors"
+                  )}
+                  aria-label="Search library"
+                >
+                  <Search className="size-[18px] text-zinc-300" />
+                </button>
+
                 {/* Recent Button */}
                 <Link
                   to="/library/recently-played"
@@ -270,26 +347,140 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                 flex items-center gap-2 overflow-x-auto scrollbar-none
                 -mx-4 px-4 py-2"
           >
-            <FilterChip
-              label="All"
-              isActive={libraryFilter === "all"}
-              onClick={() => setLibraryFilter("all")}
-            />
-            <SignedIn>
-            <FilterChip
-              label="Playlists"
-              isActive={libraryFilter === "playlists"}
-              onClick={() => setLibraryFilter("playlists")}
-              // count={playlists.length + savedPlaylists.length + albums.filter(a => a.isActive !== false).length + (likedSongs?.length > 0 ? 1 : 0)}
-            />
-            </SignedIn>
-            <FilterChip
-              label="Albums"
-              isActive={libraryFilter === "albums"}
-              onClick={() => setLibraryFilter("albums")}
-              // count={savedAlbums.length}
-            />
+            {libraryFilter !== "all" && (
+              <button
+                onClick={() => {
+                  setLibraryFilter("all");
+                  setSubFilter(null);
+                }}
+                aria-label="Clear filter"
+                className="size-8 rounded-full bg-zinc-800 text-zinc-300 active:bg-zinc-700 flex items-center justify-center shrink-0 transition-colors"
+              >
+                <X className="size-4" />
+              </button>
+            )}
+
+            {libraryFilter === "all" ? (
+              <>
+                {hasPlaylists && (
+                  <FilterChip
+                    label="Playlists"
+                    isActive={false}
+                    onClick={() => setLibraryFilter("playlists")}
+                  />
+                )}
+                {hasAlbums && (
+                  <FilterChip
+                    label="Albums"
+                    isActive={false}
+                    onClick={() => setLibraryFilter("albums")}
+                  />
+                )}
+                {hasArtists && (
+                  <FilterChip
+                    label="Artists"
+                    isActive={false}
+                    onClick={() => setLibraryFilter("artists")}
+                  />
+                )}
+                {hasDownloads && (
+                  <FilterChip
+                    label="Downloads"
+                    isActive={false}
+                    onClick={() => setLibraryFilter("downloads")}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <FilterChip
+                  label={libraryFilter.charAt(0).toUpperCase() + libraryFilter.slice(1)}
+                  isActive={true}
+                  onClick={() => {
+                    setLibraryFilter("all");
+                    setSubFilter(null);
+                  }}
+                />
+                {libraryFilter === "playlists" && (
+                  <>
+                    <FilterChip
+                      label="By you"
+                      isActive={subFilter === "by-you"}
+                      onClick={() => setSubFilter(subFilter === "by-you" ? null : "by-you")}
+                    />
+                    <FilterChip
+                      label="By Vibra"
+                      isActive={subFilter === "by-vibra"}
+                      onClick={() => setSubFilter(subFilter === "by-vibra" ? null : "by-vibra")}
+                    />
+                  </>
+                )}
+              </>
+            )}
           </div>
+
+          {/* Local Library Search Input */}
+          {isSearchOpen && (
+            <div className="mb-3 flex items-center gap-2 bg-zinc-800/80 rounded-lg px-3 py-2">
+              <Search className="size-4 text-zinc-400 shrink-0" />
+              <input
+                type="text"
+                value={librarySearchQuery}
+                onChange={(e) => setLibrarySearchQuery(e.target.value)}
+                placeholder={
+                  libraryFilter === "all"
+                    ? "Search in Your Library"
+                    : `Search in ${libraryFilter.charAt(0).toUpperCase() + libraryFilter.slice(1)}`
+                }
+                autoFocus
+                className="bg-transparent text-sm text-white placeholder:text-zinc-400 focus:outline-none w-full"
+              />
+              {librarySearchQuery && (
+                <button
+                  onClick={() => setLibrarySearchQuery("")}
+                  aria-label="Clear search"
+                  className="text-zinc-400 hover:text-white"
+                >
+                  <X className="size-4" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Sort By Row */}
+          <div className="flex items-center justify-between mb-2">
+            <button
+              onClick={() => {
+                setSortBy((prev) =>
+                  prev === "recents" ? "name" : prev === "name" ? "artist" : "recents"
+                );
+              }}
+              className="flex items-center gap-1.5 text-xs font-medium text-zinc-300 active:text-white py-1"
+            >
+              <ListFilter className="size-3.5" />
+              <span>{sortBy === "recents" ? "Recents" : sortBy === "name" ? "Name" : "Artist"}</span>
+            </button>
+          </div>
+
+          {/* Downloads Section */}
+          {showDownloadsSection && (
+            <div className="space-y-0">
+              <Link
+                to="/downloads"
+                className="flex items-center gap-3 p-2 -mx-2 rounded-xl active:bg-white/5 transition-colors"
+              >
+                <div className="size-12 rounded-md bg-gradient-to-br from-slate-800 to-slate-700 flex items-center justify-center shrink-0">
+                  <SharpDownload size={24} className="text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-sm text-white line-clamp-1">Downloads</p>
+                  <p className="text-xs text-vibra-secondary line-clamp-1">
+                    {downloadedCount} {downloadedCount === 1 ? "song" : "songs"} offline
+                  </p>
+                </div>
+              </Link>
+            </div>
+          )}
 
           {/* Playlists Section (including Liked Songs) */}
           <SignedIn>
@@ -328,7 +519,10 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                           to="/favorites"
                           className="flex items-center gap-3 p-2 -mx-2 rounded-xl active:bg-white/5 transition-colors"
                         >
-                          <div className="size-12 rounded-md bg-gradient-to-br from-primary to-primary flex items-center justify-center shrink-0">
+                          <div
+                            className="size-12 rounded-md flex items-center justify-center shrink-0"
+                            style={{ background: `linear-gradient(135deg, ${Colors.primaryDark}, ${Colors.accent})` }}
+                          >
                             <Heart className="size-6 text-white" fill="white" />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -352,7 +546,7 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                           />
                         </div>
                       ) : (
-                        playlists.map((playlist) => (
+                        filteredUserPlaylists.map((playlist) => (
                           <div key={playlist._id}>
                             <Link
                               to={`/playlists/${playlist._id}`}
@@ -380,12 +574,12 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                   )}
 
                   {/* Saved External Playlists */}
-                    {savedPlaylists.length > 0 && (
+                    {filteredSavedPlaylists.length > 0 && (
                       <>
                         {/* {playlists.length > 0 && (
                           <div className="h-px bg-zinc-800/50 mx-2 my-2" />
                         )} */}
-                        {savedPlaylists.map((item) => (
+                        {filteredSavedPlaylists.map((item) => (
                           <div key={item._id}>
                             <button
                               onClick={() => {
@@ -460,7 +654,7 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                   <SectionHeader title="Albums" />
                 )} */}
 
-                {savedAlbums.length === 0 && libraryFilter === "albums" ? (
+                {filteredSavedAlbums.length === 0 && libraryFilter === "albums" ? (
                   <EmptyState
                     icon={Disc3}
                     title="No albums yet"
@@ -470,7 +664,7 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                   />
                 ) : (
                   <div className="space-y-0">
-                    {savedAlbums.map((item) => (
+                    {filteredSavedAlbums.map((item) => (
                       <div key={item._id}>
                         <button
                           onClick={() => {
@@ -501,6 +695,46 @@ const savedPlaylists = savedItems.filter((i) => i.type === "playlist");
                     ))}
                   </div>
                 )}
+              </motion.section>
+            )}
+          </AnimatePresence>
+
+          {/* Artists Section */}
+          <AnimatePresence>
+            {showArtistsSection && (
+              <motion.section
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="space-y-0"
+              >
+                <SignedIn>
+                  {filteredSavedArtists.map((item) => (
+                    <div key={item._id}>
+                      <button
+                        onClick={() => {
+                          const cleanId = item.externalId.replace("jiosaavn_artist_", "");
+                          navigate(`/artists/external/${item.source}/${cleanId}`);
+                        }}
+                        className="w-full flex items-center gap-3 p-2 -mx-2 rounded-xl active:bg-white/5 transition-colors text-left"
+                      >
+                        <div className="size-12 rounded-full overflow-hidden bg-zinc-800 shrink-0">
+                          {item.imageUrl ? (
+                            <img src={item.imageUrl} alt={item.title} loading="lazy" className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-zinc-800">
+                              <UserIcon className="size-6 text-zinc-400" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm text-white line-clamp-1">{item.title}</p>
+                          <p className="text-xs text-vibra-secondary line-clamp-1">Artist</p>
+                        </div>
+                      </button>
+                    </div>
+                  ))}
+                </SignedIn>
               </motion.section>
             )}
           </AnimatePresence>

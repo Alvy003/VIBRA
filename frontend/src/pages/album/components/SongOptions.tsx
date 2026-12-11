@@ -8,7 +8,6 @@ import {
   ListPlus,
   Heart,
   PlusSquare,
-  Download,
   Check,
   Pencil,
   FolderOpen,
@@ -16,6 +15,7 @@ import {
   ListStart,
   ListEnd,
 } from "lucide-react";
+import { SharpDownload } from "@/components/SharpIcons";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -274,12 +274,12 @@ const OptionsContent = ({
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
           >
-            <Download className={`${iconClass} text-vibra-secondary`} />
+            <SharpDownload className={`${iconClass} text-vibra-secondary`} />
           </motion.div>
         ) : downloadState === "completed" ? (
           <Check className={`${iconClass} text-primary`} />
         ) : (
-          <Download className={`${iconClass} text-vibra-secondary`} />
+          <SharpDownload className={`${iconClass} text-vibra-secondary`} />
         )}
         <span>
           {downloadState === "completed"

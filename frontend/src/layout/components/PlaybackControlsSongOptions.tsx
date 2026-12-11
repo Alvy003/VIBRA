@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Heart,
   ListPlus,
-  Download,
   Check,
   ListStart,
   ListEnd,
@@ -14,6 +13,7 @@ import {
   Maximize,
   Minimize,
 } from "lucide-react";
+import { SharpDownload } from "@/components/SharpIcons";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -292,12 +292,12 @@ const toggleLike = async () => {
               animate={{ rotate: 360 }}
               transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
             >
-              <Download className={`${iconClass} text-vibra-secondary`} />
+              <SharpDownload className={`${iconClass} text-vibra-secondary`} />
             </motion.div>
           ) : downloadState === "completed" ? (
             <Check className={`${iconClass} text-primary`} />
           ) : (
-            <Download className={`${iconClass} text-vibra-secondary`} />
+            <SharpDownload className={`${iconClass} text-vibra-secondary`} />
           )}
           <span>
             {downloadState === "completed"

@@ -3,8 +3,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useConfigStore } from "@/stores/useConfigStore";
 import { useEffect, useState } from "react";
-import { Save, Loader2, Download } from "lucide-react";
+import { Save, Loader2 } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { SharpDownload } from "@/components/SharpIcons";
 
 const SettingsTabContent = () => {
   const { config, fetchConfig, updateConfig, isLoading } = useConfigStore();
@@ -56,7 +57,7 @@ const SettingsTabContent = () => {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Download className="size-5 text-primary" />
+              <SharpDownload className="size-5 text-primary" />
               <CardTitle>App Distribution & Updates</CardTitle>
             </div>
             <Button 
