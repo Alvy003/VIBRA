@@ -17,6 +17,14 @@ interface UIStore {
   toggleRightSidebar: () => void;
   setLeftSidebarCollapsed: (collapsed: boolean) => void;
   setRightSidebarCollapsed: (collapsed: boolean) => void;
+
+  // Fullscreen player states
+  isFullscreen: boolean;
+  setIsFullscreen: (val: boolean) => void;
+  isFullscreenLyrics: boolean;
+  setIsFullscreenLyrics: (val: boolean) => void;
+  isFullscreenControlsVisible: boolean;
+  setIsFullscreenControlsVisible: (val: boolean) => void;
 }
 
 export const useUIStore = create<UIStore>()(
@@ -36,6 +44,13 @@ export const useUIStore = create<UIStore>()(
       toggleRightSidebar: () => set((state) => ({ isRightSidebarCollapsed: !state.isRightSidebarCollapsed })),
       setLeftSidebarCollapsed: (collapsed) => set({ isLeftSidebarCollapsed: collapsed }),
       setRightSidebarCollapsed: (collapsed) => set({ isRightSidebarCollapsed: collapsed }),
+
+      isFullscreen: false,
+      setIsFullscreen: (val) => set({ isFullscreen: val }),
+      isFullscreenLyrics: false,
+      setIsFullscreenLyrics: (val) => set({ isFullscreenLyrics: val }),
+      isFullscreenControlsVisible: true,
+      setIsFullscreenControlsVisible: (val) => set({ isFullscreenControlsVisible: val }),
     }),
     {
       name: "ui-store",

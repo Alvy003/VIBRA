@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence } from "framer-motion";
 import { CallMiniBar } from "@/components/CallMiniBar";
 import { CallScreen } from "@/components/CallScreen";
+import FullscreenPlayer from "./components/FullscreenPlayer";
 
 const LEFT_COLLAPSED_WIDTH = 72;  // 48px image + 24px padding
 const LEFT_EXPANDED_WIDTH = 280;
@@ -20,7 +21,12 @@ const RIGHT_EXPANDED_WIDTH = 280;
 
 const MainLayout = () => {
   const [isMobile, setIsMobile] = useState(false);
-  const { isLeftSidebarCollapsed, isRightSidebarCollapsed } = useUIStore();
+  const {
+    isLeftSidebarCollapsed,
+    isRightSidebarCollapsed,
+    isFullscreen,
+    isFullscreenControlsVisible,
+  } = useUIStore();
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -56,12 +62,19 @@ const MainLayout = () => {
     <div className="h-screen bg-black text-white flex flex-col">
       <AudioPlayer />
       
-      <div className="flex-1 flex overflow-hidden p-2 gap-2">
+      <div className={cn("flex-1 flex overflow-hidden p-2", isFullscreen ? "gap-0" : "gap-2")}>
         {/* Left Sidebar */}
         <div 
-          className="shrink-0 transition-all duration-300 ease-out"
+          className={cn(
+            "shrink-0 transition-[width,opacity] duration-300 ease-out overflow-hidden will-change-[width]",
+            isFullscreen && "opacity-0 pointer-events-none"
+          )}
           style={{ 
-            width: isLeftSidebarCollapsed ? LEFT_COLLAPSED_WIDTH : LEFT_EXPANDED_WIDTH 
+            width: isFullscreen
+              ? 0
+              : isLeftSidebarCollapsed
+              ? LEFT_COLLAPSED_WIDTH
+              : LEFT_EXPANDED_WIDTH 
           }}
         >
           <LeftSidebar />
@@ -69,16 +82,24 @@ const MainLayout = () => {
 
         {/* Main Content */}
         <main className="flex-1 min-w-0 overflow-hidden rounded-lg">
-          <Outlet />
+          {isFullscreen ? <FullscreenPlayer /> : <Outlet />}
         </main>
 
         {/* Right Sidebar */}
         <div 
           className={cn(
-            "shrink-0 transition-all duration-300 ease-out",
+            "shrink-0 transition-[width,opacity] duration-300 ease-out overflow-hidden will-change-[width]",
+            isFullscreen && !isRightSidebarCollapsed && "ml-2",
+            isFullscreen && isRightSidebarCollapsed && "opacity-0 pointer-events-none"
           )}
           style={{ 
-            width: isRightSidebarCollapsed ? RIGHT_COLLAPSED_WIDTH : RIGHT_EXPANDED_WIDTH 
+            width: isFullscreen
+              ? isRightSidebarCollapsed
+                ? 0
+                : RIGHT_EXPANDED_WIDTH
+              : isRightSidebarCollapsed
+              ? RIGHT_COLLAPSED_WIDTH
+              : RIGHT_EXPANDED_WIDTH 
           }}
         >
           <RightSidebar />
@@ -86,7 +107,19 @@ const MainLayout = () => {
       </div>
 
       {/* Desktop Playback Controls */}
-      <div className="bg-black">
+      <div
+        className={cn(
+          "bg-black",
+          isFullscreen
+            ? cn(
+                "fixed bottom-0 inset-x-0 z-30 transition-transform duration-300 ease-out will-change-transform",
+                !isFullscreenControlsVisible && isRightSidebarCollapsed
+                  ? "translate-y-full pointer-events-none"
+                  : "translate-y-0"
+              )
+            : "h-20"
+        )}
+      >
         <PlaybackControls />
       </div>
 

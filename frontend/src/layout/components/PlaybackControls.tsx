@@ -7,11 +7,6 @@ import {
   Volume1,
   Volume2,
   VolumeX,
-  ChevronDown,
-  MoreHorizontal,
-  Share2,
-  ListPlus,
-  ListEnd,
   Maximize,
   Minimize,
 } from "lucide-react";
@@ -23,22 +18,14 @@ import {
   SharpShuffle,
   SharpRepeat,
   QueueIcon,
-  SharpDownload,
   SharpDevice,
 } from "@/components/SharpIcons";
 import { useEffect, useRef, useState, useCallback } from "react";
 import LikeButton from "@/pages/home/components/LikeButton";
-import { motion, AnimatePresence } from "framer-motion";
 import PlaybackControlsSongOptions from "./PlaybackControlsSongOptions";
-import { Song } from "@/types";
-import AddToPlaylistDialog from "@/components/AddToPlaylistDialog";
-import { useDownloads } from "@/hooks/useDownloads";
-import ShareDialog from "@/components/ShareDialog";
 import { useLyricsStore } from "@/stores/useLyricsStore";
 import { useNavigate, useLocation } from "react-router-dom";
 import { MicVocal } from "lucide-react";
-import { lazy, Suspense } from "react";
-const Queue = lazy(() => import("@/pages/home/components/Queue"));
 
 const formatTime = (seconds: number) => {
   if (!seconds || isNaN(seconds)) return "0:00";
@@ -145,136 +132,6 @@ const VolumeSlider = ({ value, onChange, className = "" }: VolumeSliderProps) =>
 };
 
 // ==================== SONG OPTIONS MENU ====================
-const SongOptionsMenu = ({
-  isOpen,
-  onClose,
-  song,
-  position,
-  onToggleFullscreen,
-  isFullscreen,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  song: Song | null;
-  position: { x: number; y: number } | null;
-  onToggleFullscreen: () => void;
-  isFullscreen: boolean;
-}) => {
-  const [showPlaylistDialog, setShowPlaylistDialog] = useState(false);
-  const [showShareDialog, setShowShareDialog] = useState(false);
-
-  if (!isOpen || !song || !position) return null;
-
-  const menuItems = [
-    { 
-      icon: isFullscreen ? Minimize : Maximize, 
-      label: isFullscreen ? "Exit Fullscreen" : "Fullscreen", 
-      action: () => {
-        onToggleFullscreen();
-        onClose();
-      },
-      divider: true,
-    },
-    { 
-      icon: ListPlus, 
-      label: "Add to Playlist", 
-      action: () => {
-        setShowPlaylistDialog(true);
-      }
-    },
-    { 
-      icon: ListEnd, 
-      label: "Add to Queue", 
-      action: () => {
-        usePlayerStore.getState().addSongToQueue(song);
-        onClose();
-      }
-    },
-    { 
-      icon: Share2, 
-      label: "Share", 
-      action: () => {
-        setShowShareDialog(true);
-      }
-    },
-  ];
-
-  return (
-    <>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100]"
-        onClick={onClose}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: -10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          className="absolute bg-zinc-900/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden w-56"
-          style={{
-            top: Math.min(position.y, window.innerHeight - 280),
-            left: Math.min(position.x - 120, window.innerWidth - 240),
-          }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Song Preview */}
-          <div className="flex items-center gap-3 p-3 border-b border-white/5 bg-white/5">
-            <img 
-              src={song.imageUrl} 
-              alt={song.title}
-              className="w-10 h-10 rounded-lg object-cover"
-            />
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-white truncate">{song.title}</p>
-              <p className="text-xs text-vibra-secondary truncate">{song.artist}</p>
-            </div>
-          </div>
-
-          {/* Menu Items */}
-          <div className="p-1.5">
-            {menuItems.map((item, idx) => (
-              <div key={idx}>
-                <button
-                  onClick={item.action}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
-                >
-                  <item.icon className="w-4 h-4 text-vibra-secondary" />
-                  {item.label}
-                </button>
-                {item.divider && <div className="my-1 border-t border-white/5" />}
-              </div>
-            ))}
-          </div>
-        </motion.div>
-      </motion.div>
-
-      <AddToPlaylistDialog
-        isOpen={showPlaylistDialog}
-        onClose={() => {
-          setShowPlaylistDialog(false);
-          onClose();
-        }}
-        song={song}
-      />
-
-      <ShareDialog
-        isOpen={showShareDialog}
-        onClose={() => {
-          setShowShareDialog(false);
-          onClose();
-        }}
-        title={song.title}
-        text={`Listen to ${song.title} by ${song.artist}`}
-        url={`${window.location.origin}/song/${song._id}`}
-        imageUrl={song.imageUrl}
-      />
-    </>
-  );
-};
-
-// ==================== MAIN PLAYBACK CONTROLS ====================
 export const PlaybackControls = () => {
   const {
     currentSong,
@@ -297,7 +154,12 @@ export const PlaybackControls = () => {
     sidePanelView,
     isRightSidebarCollapsed,
     setRightSidebarCollapsed,
-    setSidePanelView
+    setSidePanelView,
+    isFullscreen,
+    setIsFullscreen,
+    isFullscreenLyrics,
+    setIsFullscreenLyrics,
+    setIsFullscreenControlsVisible,
   } = useUIStore();
 
   const {
@@ -389,14 +251,10 @@ export const PlaybackControls = () => {
   };
 
   const [isMuted, setIsMuted] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(false);
-  const [showQueue, setShowQueue] = useState(false);
+  const [, setIsBrowserFullscreen] = useState(false);
   const [showSongOptions, setShowSongOptions] = useState(false);
-  const [optionsPosition, setOptionsPosition] = useState<{ x: number; y: number } | null>(null);
   const [songOptionsOpen, setSongOptionsOpen] = useState(false);
   const [contextMenuPos, setContextMenuPos] = useState<{ x: number; y: number } | null>(null);
-  const { start, state } = useDownloads(currentSong);
 
   const previousVolumeRef = useRef(volume);
 
@@ -461,11 +319,17 @@ useEffect(() => {
   // Listen for fullscreen changes
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsBrowserFullscreen(!!document.fullscreenElement);
+      const isDocFs = !!document.fullscreenElement;
+      setIsBrowserFullscreen(isDocFs);
+      if (!isDocFs && isFullscreen) {
+        setIsFullscreen(false);
+        setIsFullscreenLyrics(false);
+        setIsFullscreenControlsVisible(true);
+      }
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
-  }, []);
+  }, [isFullscreen, setIsFullscreen, setIsFullscreenLyrics, setIsFullscreenControlsVisible]);
 
   // Update muted state when volume changes externally
   useEffect(() => {
@@ -487,14 +351,16 @@ useEffect(() => {
   // Fullscreen handlers
   const openFullscreen = useCallback(() => {
     setIsFullscreen(true);
-    setShowQueue(false);
-  }, []);
+    setIsFullscreenLyrics(false);
+    setIsFullscreenControlsVisible(true);
+  }, [setIsFullscreen, setIsFullscreenLyrics, setIsFullscreenControlsVisible]);
 
   const closeFullscreen = useCallback(() => {
     setIsFullscreen(false);
-    setShowQueue(false);
+    setIsFullscreenLyrics(false);
     setShowSongOptions(false);
-  }, []);
+    setIsFullscreenControlsVisible(true);
+  }, [setIsFullscreen, setIsFullscreenLyrics, setIsFullscreenControlsVisible]);
 
   // ESC key to exit fullscreen
   useEffect(() => {
@@ -502,8 +368,6 @@ useEffect(() => {
       if (e.key === "Escape") {
         if (showSongOptions) {
           setShowSongOptions(false);
-        } else if (showQueue) {
-          setShowQueue(false);
         } else if (isFullscreen) {
           closeFullscreen();
         }
@@ -515,7 +379,7 @@ useEffect(() => {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isFullscreen, showQueue, showSongOptions, closeFullscreen, toggleBrowserFullscreen]);
+  }, [isFullscreen, showSongOptions, closeFullscreen, toggleBrowserFullscreen]);
 
   // Lock body scroll when fullscreen
   useEffect(() => {
@@ -569,15 +433,12 @@ useEffect(() => {
     setSongOptionsOpen(true);
   }, [currentSong]);
 
-  // Options menu in fullscreen
-  const handleOptionsClick = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    setOptionsPosition({ x: e.clientX, y: e.clientY });
-    setShowSongOptions(true);
-  }, []);
-
   return (
-    <footer className="hidden sm:flex h-20 bg-black border-t border-black items-center px-4 mx-auto w-full">
+    <>
+    <footer
+      onMouseMove={() => isFullscreen && setIsFullscreenControlsVisible(true)}
+      className="hidden sm:flex h-20 bg-black items-center px-4 mx-auto w-full"
+    >
       {/* Left: Song Info + Like */}
       <div
         className="flex items-center gap-4 min-w-[180px] w-[30%]"
@@ -737,6 +598,10 @@ useEffect(() => {
         {/* Lyrics Toggle */}
         <button
           onClick={() => {
+            if (isFullscreen) {
+              setIsFullscreenLyrics(!isFullscreenLyrics);
+              return;
+            }
             if (isOnLyricsPage) {
               navigate(-1);
             } else {
@@ -746,16 +611,16 @@ useEffect(() => {
           disabled={!currentSong}
           className={cn(
             "p-2 rounded-lg transition-colors relative",
-            isOnLyricsPage
+            (isFullscreen ? isFullscreenLyrics : isOnLyricsPage)
               ? "text-primary hover:text-primary"
               : hasLyrics
                 ? "text-vibra-secondary hover:text-white"
                 : "opacity-30"
           )}
-          title={hasLyrics ? "Lyrics" : "Lyrics"}
+          title="Lyrics"
         >
           <MicVocal className="h-4 w-4" />
-          {isOnLyricsPage && <ActiveDot />}
+          {(isFullscreen ? isFullscreenLyrics : isOnLyricsPage) && <ActiveDot />}
         </button>
 
         {/* Queue Toggle */}
@@ -765,7 +630,11 @@ useEffect(() => {
               setRightSidebarCollapsed(false);
               setSidePanelView("queue");
             } else {
-              setSidePanelView("friends");
+              if (isFullscreen) {
+                setRightSidebarCollapsed(true);
+              } else {
+                setSidePanelView("friends");
+              }
             }
           }}
           disabled={Boolean(remoteDevice)}
@@ -789,7 +658,11 @@ useEffect(() => {
               setRightSidebarCollapsed(false);
               setSidePanelView("connect");
             } else {
-              setSidePanelView("friends");
+              if (isFullscreen) {
+                setRightSidebarCollapsed(true);
+              } else {
+                setSidePanelView("friends");
+              }
             }
           }}
           className={cn(
@@ -832,366 +705,18 @@ useEffect(() => {
             "p-2 text-vibra-secondary hover:text-white transition-colors",
             !currentSong && "opacity-40 cursor-not-allowed"
           )}
-          onClick={openFullscreen}
+          onClick={isFullscreen ? closeFullscreen : openFullscreen}
           disabled={!currentSong}
+          aria-label={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
         >
-          <Maximize className="h-4 w-4" />
+          {isFullscreen ? (
+            <Minimize className="h-4 w-4" />
+          ) : (
+            <Maximize className="h-4 w-4" />
+          )}
         </button>
       </div>
-
-      {/* ==================== PREMIUM FULLSCREEN PLAYER ==================== */}
-      <AnimatePresence>
-        {isFullscreen && currentSong && (
-          <motion.div
-            key="fullscreen-player"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[9999] overflow-hidden"
-          >
-            {/* Background — dominant color */}
-            <div className="absolute inset-0">
-  <AnimatePresence mode="wait">
-    <motion.img
-      key={(displayTrack as any)?._id || (displayTrack as any)?.id || "remote"}
-      src={displayTrack?.imageUrl || undefined}
-      alt=""
-      className="w-full h-full object-cover"
-      initial={{ scale: 1.05, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-    />
-  </AnimatePresence>
-
-  {/* Darkening layers */}
-  <div className="absolute inset-0 bg-black/50" />
-  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/60 to-black/30" />
-  <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/70" />
-</div>
-
-
-            {/* Main Content */}
-            <div className="relative h-full flex flex-col z-[2]">
-              {/* Top Bar */}
-              <motion.header 
-                initial={{ y: -20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.1 }}
-                className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4"
-              >
-                <button
-                  onClick={closeFullscreen}
-                  className="flex items-center gap-2 text-white/60 hover:text-white transition-colors group"
-                >
-                  <ChevronDown className="w-5 h-5 group-hover:translate-y-0.5 transition-transform" />
-                  <span className="text-sm font-medium hidden sm:inline">Back</span>
-                </button>
-
-                <div className="absolute left-1/2 -translate-x-1/2 text-center hidden sm:block">
-                  <p className="text-[10px] uppercase tracking-widest text-white/40 font-medium">
-                    Now Playing
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setShowQueue(!showQueue)}
-                    disabled={Boolean(remoteDevice)}
-                    className={cn(
-                      "flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-full text-sm font-medium transition-all",
-                      remoteDevice
-                        ? "bg-white/5 text-white/30 cursor-not-allowed"
-                        : showQueue 
-                        ? "bg-white text-black" 
-                        : "bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
-                    )}
-                  >
-                    <QueueIcon size={16} />
-                    <span className="hidden sm:inline">Queue</span>
-                  </button>
-
-                  <button
-                    onClick={handleOptionsClick}
-                    className="p-2 sm:p-2.5 rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white transition-colors"
-                  >
-                    <MoreHorizontal className="w-5 h-5" />
-                  </button>
-                </div>
-              </motion.header>
-
-              {/* Main Area */}
-              <div className="flex-1 flex overflow-hidden">
-                <motion.div 
-                  className={cn(
-                    "flex-1 flex items-center justify-center px-4 sm:px-8 lg:px-16 pb-6 sm:pb-8",
-                    "transition-all duration-300"
-                  )}
-                >
-                  <div className={cn(
-                    "flex items-center w-full transition-all duration-300",
-                    showQueue 
-                      ? "flex-col xl:flex-row gap-6 xl:gap-8 max-w-lg xl:max-w-none" 
-                      : "flex-col lg:flex-row gap-6 lg:gap-10 xl:gap-11 max-w-5xl",
-                    "mx-auto"
-                  )}>
-                    {/* Album Art */}
-                    <motion.div
-                      layout
-                      className={cn(
-                        "relative shrink-0 transition-all duration-300",
-                        showQueue 
-                          ? "w-44 h-44 lg:w-56 lg:h-56" 
-                          : "w-56 h-56 lg:w-64 lg:h-64"
-                      )}
-                    >
-                      <div className="w-full h-full rounded-xl overflow-hidden shadow-[0_10px_60px_rgba(0,0,0,0.55)]">
-                        <img
-                          src={displayTrack?.imageUrl || undefined}
-                          alt={displayTrack?.title || ""}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    </motion.div>
-
-                    {/* Song Info & Controls */}
-                    <motion.div 
-                      layout
-                      className={cn(
-                        "flex-1 min-w-0 space-y-4 sm:space-y-5 transition-all duration-300",
-                        showQueue 
-                          ? "text-center xl:text-left w-full xl:w-auto" 
-                          : "text-center lg:text-left w-full lg:w-auto",
-                        showQueue ? "max-w-md xl:max-w-md" : "max-w-lg xl:max-w-lg"
-                      )}
-                    >
-                      {/* Song Details */}
-                      <div className="space-y-1">
-                        <motion.h1 
-                          layout="position"
-                          className={cn(
-                            "truncate max-w-full font-bold text-white leading-tight",
-                            showQueue 
-                              ? "text-lg sm:text-xl xl:text-xl" 
-                              : "text-xl sm:text-xl md:text-xl lg:text-2xl"
-                          )}
-                        >
-                          {displayTrack?.title}
-                        </motion.h1>
-                        <motion.p 
-                          layout="position"
-                          className={cn(
-                            "truncate max-w-full text-white/50 font-medium",
-                            showQueue 
-                              ? "text-sm xl:text-base" 
-                              : "text-sm sm:text-base md:text-base"
-                          )}
-                        >
-                          {displayTrack?.artist}
-                        </motion.p>
-                      </div>
-
-                      {/* Progress Bar - Fullscreen */}
-                      <div className={cn(
-                        "space-y-2 w-full",
-                        showQueue ? "max-w-sm xl:max-w-md mx-auto xl:mx-0" : "max-w-md lg:max-w-lg mx-auto lg:mx-0"
-                      )}>
-                        <ProgressSlider
-                          value={displayTime}
-                          max={displayDuration || 100}
-                          onChange={handleSeek}
-                          className="h-1.5"
-                          trackColor="bg-white/25"
-                          progressColor="bg-white/95"
-                        />
-                        <div className="flex justify-between text-xs text-white/40 tabular-nums">
-                          <span>{formatTime(displayTime)}</span>
-                          <span>{formatTime(displayDuration)}</span>
-                        </div>
-                      </div>
-
-                      {/* Controls */}
-                      <div className={cn(
-                        "flex items-center gap-4 sm:gap-5 lg:gap-8",
-                        "justify-center"
-                      )}>
-                        <button
-                          onClick={toggleShuffle}
-                          disabled={Boolean(remoteDevice)}
-                          className={cn(
-                            "p-2 rounded-full transition-all relative",
-                            remoteDevice
-                              ? "text-white/25 cursor-not-allowed"
-                              : isShuffle 
-                              ? "text-primary" 
-                              : "text-vibra-secondary hover:text-white"
-                          )}
-                        >
-                          <SharpShuffle size={20} />
-                        </button>
-
-                        <button
-                          onClick={handlePrev}
-                          disabled={!hasPlayableTrack}
-                          className="p-2 text-vibra-secondary hover:text-white transition-colors"
-                        >
-                          <SharpSkipBack size={20} />
-                        </button>
-
-                        <motion.button
-                          whileHover={{ scale: 1 }}
-                          whileTap={{ scale: 0.95 }}
-                          onClick={handlePlayPause}
-                          disabled={!hasPlayableTrack}
-                          className={cn(
-                            "rounded-full bg-white text-black flex items-center justify-center shadow-xl",
-                            showQueue 
-                              ? "w-14 h-14" 
-                              : "w-14 h-14 lg:w-16 lg:h-16"
-                          )}
-                        >
-                          {effectiveIsPlaying ? (
-                            <SharpPause size={22} />
-                          ) : (
-                            <SharpPlay size={22} className="ml-0.5" />
-                          )}
-                        </motion.button>
-
-                        <button
-                          onClick={handleNext}
-                          disabled={!hasPlayableTrack}
-                          className="p-2 text-vibra-secondary hover:text-white transition-colors"
-                        >
-                          <SharpSkipNext size={20} />
-                        </button>
-
-                        <button
-                          onClick={toggleRepeat}
-                          disabled={Boolean(remoteDevice)}
-                          className={cn(
-                            "p-2 rounded-full transition-all relative",
-                            remoteDevice
-                              ? "text-white/25 cursor-not-allowed"
-                              : isRepeat 
-                              ? "text-primary" 
-                              : "text-vibra-secondary hover:text-white"
-                          )}
-                        >
-                          <SharpRepeat size={20} />
-                        </button>
-                      </div>
-
-                      {/* Extra Actions */}
-                      <div className={cn(
-                        "flex items-center gap-3 pt-1",
-                        "justify-center lg:justify-start"
-                      )}>
-                        <LikeButton song={currentSong} />
-                        <button
-                          onClick={start}
-                          disabled={state === "downloading" || state === "completed"}
-                          className={cn(
-                            "p-2 transition-colors",
-                            state === "completed"
-                              ? "text-primary"
-                              : "text-vibra-secondary hover:text-white"
-                          )}
-                        >
-                          <SharpDownload size={20} />
-                        </button>
-                        
-                        {/* Volume */}
-                        <div className="hidden sm:flex items-center gap-2 ml-auto">
-                          <button
-                            onClick={toggleMute}
-                            className="text-vibra-secondary hover:text-white transition-colors"
-                          >
-                            {isMuted || volume === 0 ? (
-                              <VolumeX className="w-5 h-5" />
-                            ) : volume < 50 ? (
-                              <Volume1 className="w-5 h-5" />
-                            ) : (
-                              <Volume2 className="w-5 h-5" />
-                            )}
-                          </button>
-                          
-                          <div className="w-20 lg:w-24">
-                            <VolumeSlider
-                              value={volume}
-                              onChange={handleVolumeChange}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  </div>
-                </motion.div>
-
-                {/* Queue Panel */}
-                <AnimatePresence>
-                  {showQueue && (
-                    <motion.div
-                      initial={{ width: 0, opacity: 0 }}
-                      animate={{ width: 350, opacity: 1 }}
-                      exit={{ width: 0, opacity: 0 }}
-                      transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                      className="h-full border-l border-white/5 overflow-hidden rounded-sm  backdrop-blur-xl bg-black/10 shrink-0 hidden lg:block"
-                    >
-                      <div className="w-[350px] h-full">
-                        <Suspense fallback={null}>
-                          <Queue />
-                        </Suspense>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
-
-            {/* Mobile Queue */}
-            <AnimatePresence>
-              {showQueue && (
-                <motion.div
-                  initial={{ y: "100%" }}
-                  animate={{ y: 0 }}
-                  exit={{ y: "100%" }}
-                  transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                  className="fixed inset-x-0 bottom-0 top-16 z-[10] backdrop-blur-xl bg-black/50 lg:hidden"
-                >
-                  <Suspense fallback={null}>
-                    <Queue />
-                  </Suspense>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Song Options Menu */}
-            <AnimatePresence>
-              {showSongOptions && (
-                <SongOptionsMenu
-                  isOpen={showSongOptions}
-                  onClose={() => setShowSongOptions(false)}
-                  song={
-                    remoteDevice && remoteDevice.track
-                      ? ({
-                          _id: remoteDevice.track.id,
-                          title: remoteDevice.track.title,
-                          artist: remoteDevice.track.artist,
-                          imageUrl: remoteDevice.track.imageUrl || "",
-                        } as any)
-                      : currentSong
-                  }
-                  position={optionsPosition}
-                  onToggleFullscreen={toggleBrowserFullscreen}
-                  isFullscreen={isBrowserFullscreen}
-                />
-              )}
-            </AnimatePresence>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
+    </footer>
       {/* Desktop Context Menu */}
       {songOptionsOpen && currentSong && contextMenuPos && (
         <div
@@ -1235,7 +760,7 @@ useEffect(() => {
           </div>
         </div>
       )}
-    </footer>
+    </>
   );
 };
 
