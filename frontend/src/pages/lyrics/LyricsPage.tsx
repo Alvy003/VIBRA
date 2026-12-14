@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useLyricsStore } from "@/stores/useLyricsStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import LyricsContainer from "@/components/LyricsContainer";
-import { MicVocal, Music } from "lucide-react";
+import { Music } from "lucide-react";
 import Topbar from "@/components/Topbar";
 import { useDominantColor, prefetchDominantColor } from "@/hooks/useDominantColor";
 import LyricsOptionsMenu from "@/components/LyricsOptionsMenu";
@@ -113,16 +113,6 @@ const LyricsPage = () => {
                 {currentSong.artist}
               </p>
             </div>
-
-            {/* Message */}
-            <div className="text-center space-y-1.5 max-w-xs">
-              <p className="text-base text-vibra-secondary font-medium">
-                No lyrics available
-              </p>
-              <p className="text-sm text-white/35">
-                Lyrics for this song couldn't be found
-              </p>
-            </div>
           </div>
         ) : (
           /* ── Lyrics Container ── */
@@ -131,13 +121,6 @@ const LyricsPage = () => {
             dominantColor={dominantColor}
           />
         )}
-      </div>
-
-      <div className="relative z-10 flex items-center justify-center gap-1.5 py-3 shrink-0">
-        <MicVocal className="w-3 h-3 text-white/15" />
-        <span className="text-[10px] text-white/15 font-medium uppercase tracking-widest">
-          Lyrics
-        </span>
       </div>
     </div>
   );

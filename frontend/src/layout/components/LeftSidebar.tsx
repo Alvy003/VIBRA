@@ -7,7 +7,7 @@ import { usePlaylistStore } from "@/stores/usePlaylistStore";
 import { useUIStore } from "@/stores/useUIStore";
 import { SignedIn, useUser } from "@clerk/clerk-react";
 import { 
-  HomeIcon, Library, MessageCircle, Search, Heart, 
+  Library, Search, Heart, 
   ListMusic, Disc3, PanelLeftClose, PanelLeftOpen, X, User as UserIcon,
   ChevronLeft, ChevronRight, ListFilter
 } from "lucide-react";
@@ -15,8 +15,7 @@ import { SharpDownload } from "@/components/SharpIcons";
 import Colors from "@/constants/Colors";
 import { keys } from "idb-keyval";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { useChatStore } from "@/stores/useChatStore";
+import { Link, useLocation } from "react-router-dom";
 import { CreatePlaylistDialog } from "../../components/CreatePlaylistDialog";
 import { Song } from "@/types";
 import {
@@ -38,7 +37,7 @@ const LibraryEmptyState = ({
   title: string;
   description: string;
 }) => (
-  <div className="flex flex-col items-center justify-center text-vibra-secondary py-10 px-4 text-center">
+  <div className="flex flex-col items-center justify-center min-h-[calc(100vh-300px)] text-vibra-secondary py-10 px-4 text-center">
     <div className="relative bg-zinc-800/50 rounded-full mb-2 p-4">
       <Icon className="size-6 text-vibra-secondary" />
     </div>
@@ -156,7 +155,6 @@ const FilterChip = ({
 const LeftSidebar = () => {
   const { fetchAlbums, likedSongs, fetchLikedSongs, isLoading: isAlbumLoading } = useMusicStore();
   const { playlists, fetchUserPlaylists, isLoading: isPlaylistLoading } = usePlaylistStore();
-  const { unreadMessagesByUser } = useChatStore();
   const { isSignedIn, isLoaded } = useUser();
   const location = useLocation();
   
@@ -213,10 +211,6 @@ useEffect(() => {
     }
   }, [fetchUserPlaylists, fetchLikedSongs, isLoaded, isSignedIn]);
 
-  const totalUnread = useMemo(
-    () => Object.values(unreadMessagesByUser || {}).reduce((a, b) => a + b, 0),
-    [unreadMessagesByUser]
-  );
 
   const showPlaylists = libraryFilter === "all" || libraryFilter === "playlists";
   const showAlbums = libraryFilter === "all" || libraryFilter === "albums";
@@ -275,47 +269,6 @@ useEffect(() => {
     [savedArtists, q, sortBy]
   );
 
-  // Collapsed Nav Item
-  const CollapsedNavItem = ({ to, icon: Icon, label, badge, end }: { 
-    to: string; 
-    icon: typeof HomeIcon; 
-    label: string; 
-    badge?: boolean;
-    end?: boolean;
-  }) => (
-    <Tooltip delayDuration={0}>
-      <TooltipTrigger asChild>
-        <div>
-          <NavLink
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              cn(
-                "flex items-center justify-center size-10 rounded-lg transition-colors",
-                "text-vibra-secondary hover:text-white hover:bg-zinc-800/60",
-                isActive && "bg-zinc-800/60 text-white"
-              )
-            }
-          >
-            {({ isActive }) => (
-              <Icon 
-                className={cn(
-                  "size-4 flex-shrink-0",
-                  isActive && "text-white",
-                  badge && !isActive && "text-primary",
-                  !isActive && !badge && "text-vibra-secondary hover:text-white/95"
-                )} 
-              />
-            )}
-          </NavLink>
-        </div>
-      </TooltipTrigger>
-      <TooltipContent side="right" sideOffset={12} className="bg-zinc-900 text-white border-zinc-800">
-        {label}
-      </TooltipContent>
-    </Tooltip>
-  );
-
   // Collapsed Library Item
   const CollapsedLibraryItem = ({ to, imageComponent, title, subtitle, isActive }: {
     to: string;
@@ -352,15 +305,6 @@ useEffect(() => {
           onMouseEnter={() => !isTouch && setIsHovered(true)}
           onMouseLeave={() => !isTouch && setIsHovered(false)}
         >
-          {/* Navigation */}
-          <div className="rounded-lg bg-zinc-900 p-0 py-3 flex flex-col items-center">
-            <CollapsedNavItem to="/" icon={HomeIcon} label="Home" end />
-            <SignedIn>
-              <CollapsedNavItem to="/chat" icon={MessageCircle} label="Messages" badge={totalUnread > 0} />
-            </SignedIn>
-            <CollapsedNavItem to="/search" icon={Search} label="Search" />
-          </div>
-
           {/* Library */}
           <div className="flex-1 min-h-0 rounded-lg bg-zinc-900 p-3 flex flex-col">
             {/* Library Header with Toggle */}
@@ -509,75 +453,10 @@ useEffect(() => {
   return (
     <TooltipProvider>
       <div 
-        className="h-full min-h-0 flex flex-col gap-2"
+        className="h-full min-h-0 flex flex-col gap-2 group/sidebar"
         onMouseEnter={() => !isTouch && setIsHovered(true)}
         onMouseLeave={() => !isTouch && setIsHovered(false)}
       >
-        {/* Navigation menu */}
-        <div className="rounded-lg bg-zinc-900 p-3">
-          <div className="space-y-0.5">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center gap-4 px-3 py-2.5 rounded-lg transition-colors",
-                  "text-vibra-secondary hover:text-white/90 hover:bg-zinc-800/60",
-                  isActive && "bg-zinc-800/60 text-white"
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <HomeIcon className={cn("size-4", isActive && "text-white")} />
-                  <span className="font-medium text-sm">Home</span>
-                </>
-              )}
-            </NavLink>
-
-            <SignedIn>
-              <NavLink
-                to="/chat"
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center gap-4 px-3 py-2.5 rounded-lg transition-colors",
-                    "text-vibra-secondary hover:text-white/90 hover:bg-zinc-800/60",
-                    isActive && "bg-zinc-800/60 text-white"
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <MessageCircle className={cn(
-                      "size-4",
-                      isActive ? "text-white" : totalUnread > 0 ? "text-primary" : ""
-                    )} />
-                    <span className="font-medium text-sm">Messages</span>
-                  </>
-                )}
-              </NavLink>
-            </SignedIn>
-
-            <NavLink
-              to="/search"
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center gap-4 px-3 py-2.5 rounded-lg transition-colors",
-                  "text-vibra-secondary hover:text-white/90 hover:bg-zinc-800/60",
-                  isActive && "bg-zinc-800/60 text-white"
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Search className={cn("size-4", isActive && "text-white")} />
-                  <span className="font-medium text-sm">Search</span>
-                </>
-              )}
-            </NavLink>
-          </div>
-        </div>
-
         {/* Library section */}
         <div className="flex-1 min-h-0 rounded-lg bg-zinc-900 py-3 flex flex-col">
           {/* Header */}
@@ -697,7 +576,7 @@ useEffect(() => {
             )}
             </div>
             {canScrollRight && (
-              <div className="absolute right-0 top-0 bottom-0 z-10 flex items-center pr-1 pl-3 bg-gradient-to-l from-zinc-900 via-zinc-900/95 to-transparent">
+              <div className="absolute right-0 top-0 bottom-0 z-10 flex items-center pr-1 pl-3 bg-gradient-to-l from-zinc-900 via-zinc-900/95 to-transparent opacity-0 group-hover/sidebar:opacity-100 transition-opacity">
                 <button
                   onClick={() => pillsScrollRef.current?.scrollBy({ left: 120, behavior: "smooth" })}
                   aria-label="Scroll filters right"

@@ -2,9 +2,10 @@
 import { useUIStore } from "@/stores/useUIStore";
 import FriendsActivity from "../components/FriendsActivity" 
 import { AnimatePresence, motion } from "framer-motion";
-import { PanelRightClose, Users, ChevronLeft } from "lucide-react";
+import { PanelRightClose, Users, ChevronLeft, Music2, Maximize2, Minimize2 } from "lucide-react";
 import { QueueIcon, SharpDevice } from "@/components/SharpIcons";
 import ConnectPanel from "./ConnectPanel";
+import NowPlayingPanel from "./NowPlayingPanel";
 import { cn } from "@/lib/utils";
 import { useState } from "react"; //useMemo
 import { useIsTouchDevice } from "@/hooks/useIsTouchDevice";
@@ -22,12 +23,28 @@ const RightSidebar = () => {
     sidePanelView, 
     isRightSidebarCollapsed, 
     toggleRightSidebar,
+    setSidePanelView,
+    setIsFullscreen,
+    setIsFullscreenLyrics,
+    setIsFullscreenControlsVisible,
   } = useUIStore();
   
-  // const { users, onlineUsers } = useChatStore();
-  
   const [isHovered, setIsHovered] = useState(false);
+  const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(!!document.fullscreenElement);
   const isTouch = useIsTouchDevice();
+
+  const toggleBrowserFullscreen = () => {
+    setIsFullscreen(true);
+    setIsFullscreenLyrics(false);
+    setIsFullscreenControlsVisible(true);
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+      setIsBrowserFullscreen(true);
+    } else {
+      document.exitFullscreen().catch(() => {});
+      setIsBrowserFullscreen(false);
+    }
+  };
 
   // Calculate online count here
   // const onlineCount = useMemo(
@@ -47,7 +64,10 @@ const RightSidebar = () => {
           <Tooltip delayDuration={0}>
             <TooltipTrigger asChild>
               <button
-                onClick={toggleRightSidebar}
+                onClick={() => {
+                  setSidePanelView("nowPlaying");
+                  toggleRightSidebar();
+                }}
                 className="size-10 rounded-lg transition-colors flex items-center justify-center"
               >
                 <ChevronLeft className={cn(
@@ -69,12 +89,12 @@ const RightSidebar = () => {
   return (
     <TooltipProvider>
       <div 
-        className="h-full rounded-lg bg-zinc-900 flex flex-col overflow-hidden"
+        className="h-full rounded-lg bg-zinc-900 flex flex-col overflow-hidden group/right"
         onMouseEnter={() => !isTouch && setIsHovered(true)}
         onMouseLeave={() => !isTouch && setIsHovered(false)}
       >
         {/* Header with collapse button */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800/40">
+        <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-1.5">
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
@@ -89,8 +109,10 @@ const RightSidebar = () => {
                       <QueueIcon size={16} className="text-vibra-secondary" />
                     ) : sidePanelView === "connect" ? (
                       <SharpDevice size={18} className="text-vibra-secondary" />
-                    ) : (
+                    ) : sidePanelView === "friends" ? (
                       <Users className="size-5 text-vibra-secondary" />
+                    ) : (
+                      <Music2 className="size-5 text-vibra-secondary" />
                     )
                   )}
                 </button>
@@ -104,9 +126,25 @@ const RightSidebar = () => {
                 ? "Queue"
                 : sidePanelView === "connect"
                 ? "Connect"
-                : "Friend Activity"}
+                : sidePanelView === "friends"
+                ? "Friend Activity"
+                : "Now Playing"}
             </h2>
           </div>
+          {sidePanelView === "nowPlaying" && (
+            <button
+              onClick={toggleBrowserFullscreen}
+              className="size-8 rounded-lg hover:bg-zinc-800/60 transition-all flex items-center justify-center text-vibra-secondary hover:text-white opacity-0 group-hover/right:opacity-100"
+              title={isBrowserFullscreen ? "Exit browser fullscreen" : "Enter browser fullscreen"}
+              aria-label={isBrowserFullscreen ? "Exit browser fullscreen" : "Enter browser fullscreen"}
+            >
+              {isBrowserFullscreen ? (
+                <Minimize2 className="size-4" />
+              ) : (
+                <Maximize2 className="size-4" />
+              )}
+            </button>
+          )}
         </div>
 
         {/* Content */}
@@ -136,7 +174,7 @@ const RightSidebar = () => {
               >
                 <ConnectPanel />
               </motion.div>
-            ) : (
+            ) : sidePanelView === "friends" ? (
               <motion.div
                 key="friends"
                 initial={{ opacity: 0, x: -20 }}
@@ -146,6 +184,17 @@ const RightSidebar = () => {
                 className="absolute inset-0"
               >
                 <FriendsActivity />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="nowPlaying"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.15 }}
+                className="absolute inset-0"
+              >
+                <NowPlayingPanel />
               </motion.div>
             )}
           </AnimatePresence>

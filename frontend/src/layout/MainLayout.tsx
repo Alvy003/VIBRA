@@ -13,6 +13,7 @@ import { AnimatePresence } from "framer-motion";
 import { CallMiniBar } from "@/components/CallMiniBar";
 import { CallScreen } from "@/components/CallScreen";
 import FullscreenPlayer from "./components/FullscreenPlayer";
+import DesktopTopbar from "./components/DesktopTopbar";
 
 const LEFT_COLLAPSED_WIDTH = 72;  // 48px image + 24px padding
 const LEFT_EXPANDED_WIDTH = 280;
@@ -24,6 +25,7 @@ const MainLayout = () => {
   const {
     isLeftSidebarCollapsed,
     isRightSidebarCollapsed,
+    sidePanelView,
     isFullscreen,
     isFullscreenControlsVisible,
   } = useUIStore();
@@ -61,8 +63,11 @@ const MainLayout = () => {
   return (
     <div className="h-screen bg-black text-white flex flex-col">
       <AudioPlayer />
+
+      {/* Global Desktop Topbar (hidden in fullscreen) */}
+      {!isFullscreen && <DesktopTopbar />}
       
-      <div className={cn("flex-1 flex overflow-hidden p-2", isFullscreen ? "gap-0" : "gap-2")}>
+      <div className={cn("flex-1 flex overflow-hidden p-2", isFullscreen ? "gap-0" : "gap-2 pt-0")}>
         {/* Left Sidebar */}
         <div 
           className={cn(
@@ -89,17 +94,17 @@ const MainLayout = () => {
         <div 
           className={cn(
             "shrink-0 transition-[width,opacity] duration-300 ease-out overflow-hidden will-change-[width]",
-            isFullscreen && !isRightSidebarCollapsed && "ml-2",
-            isFullscreen && isRightSidebarCollapsed && "opacity-0 pointer-events-none"
+            isFullscreen && (isRightSidebarCollapsed || sidePanelView === "nowPlaying") && "opacity-0 pointer-events-none",
+            isFullscreen && !isRightSidebarCollapsed && sidePanelView !== "nowPlaying" && "ml-2"
           )}
           style={{ 
             width: isFullscreen
-              ? isRightSidebarCollapsed
+              ? isRightSidebarCollapsed || sidePanelView === "nowPlaying"
                 ? 0
                 : RIGHT_EXPANDED_WIDTH
               : isRightSidebarCollapsed
               ? RIGHT_COLLAPSED_WIDTH
-              : RIGHT_EXPANDED_WIDTH 
+              : RIGHT_EXPANDED_WIDTH
           }}
         >
           <RightSidebar />

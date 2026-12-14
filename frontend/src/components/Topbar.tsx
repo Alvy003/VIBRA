@@ -33,11 +33,11 @@ const Topbar = ({ className }: TopbarProps) => {
   return (
     <div
       className={cn(
-        "flex items-center justify-between p-4 sticky top-0 bg-zinc-900/75 backdrop-blur-md z-10 text-white/95",
+        "flex md:hidden items-center justify-between p-4 sticky top-0 bg-zinc-900/75 backdrop-blur-md z-10 text-white/95",
         className
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 md:hidden">
         <Link to="/" className="flex items-center gap-1 hover:opacity-90 transition-opacity duration-300">
           <img src="/vibra.png" className="md:w-8 md:h-8 w-7 h-7" alt="Vibra logo" />
           <span className="md:text-base text-sm font-semibold font-[Poppins,sans-serif] hover:text-primary/80 transition-colors duration-300">
@@ -63,7 +63,7 @@ const Topbar = ({ className }: TopbarProps) => {
             to="/admin"
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "bg-white/4 lg:hover:bg-white/10 border-t border-transparent transition-colors mr-2 duration-200"
+              "md:hidden bg-white/4 lg:hover:bg-white/10 border-t border-transparent transition-colors mr-2 duration-200"
             )}
           >
             <LayoutDashboardIcon className="size-4" />
@@ -77,7 +77,7 @@ const Topbar = ({ className }: TopbarProps) => {
         <SignedIn>
           <Link
             to="/profile"
-            className="relative rounded-full hover:ring-2 hover:ring-primary/50 transition-all duration-200 active:scale-95"
+            className="md:hidden relative rounded-full hover:ring-2 hover:ring-primary/50 transition-all duration-200 active:scale-95"
           >
             <Avatar className="w-8 h-8">
               <AvatarImage src={user?.imageUrl} alt={user?.fullName || "User"} />

@@ -324,7 +324,7 @@ const Queue = () => {
   return (
     <div className="text-white h-full flex flex-col bg-zinc-900/20 rounded-lg overflow-hidden">
       {/* Header */}
-      <div className="px-4 py-3 md:-mt-6 border-b border-zinc-800/50 shrink-0">
+      <div className="px-4 py-3 md:-mt-6 shrink-0">
         <div className="md:hidden flex items-center justify-between">
           <h2 className="text-lg font-semibold text-white">Queue</h2>
           {queue.length > 0 && (
@@ -337,24 +337,17 @@ const Queue = () => {
         {/* Now Playing */}
         {currentSong && (
           <div className="mt-4">
-            <p className="text-[11px] font-semibold text-vibra-muted uppercase tracking-wider mb-2">
+            <p className="text-[11px] font-semibold text-vibra-secondary uppercase tracking-wider mb-2">
               Now Playing
             </p>
-            <div className="flex items-center gap-3 p-2 -mx-2 rounded-lg bg-gradient-to-r from-primary/10 to-transparent">
+            <div className="flex items-center gap-3 p-2 -mx-2">
               <div className="relative">
                 <img
                   src={currentSong.imageUrl}
                   alt={currentSong.title}
                   loading="lazy"
-                  className="w-12 h-12 rounded-md object-cover ring-2 ring-primary/30"
+                  className="w-12 h-12 rounded-md"
                 />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-md">
-                  <div className="flex gap-[3px]">
-                    <div className="w-[3px] h-3.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
-                    <div className="w-[3px] h-3.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: '150ms' }} />
-                    <div className="w-[3px] h-3.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: '300ms' }} />
-                  </div>
-                </div>
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-sm line-clamp-1 text-primary">
@@ -390,7 +383,7 @@ const Queue = () => {
             {/* Up Next Section */}
             {items.length > 0 && (
               <div>
-                <p className="text-[11px] font-semibold text-vibra-muted uppercase tracking-wider py-1 px-2">
+                <p className="text-[11px] font-semibold text-vibra-secondary uppercase tracking-wider py-1 px-2">
                   Next Up
                 </p>
 

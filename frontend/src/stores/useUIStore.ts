@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-type SidePanelView = "friends" | "queue" | "connect";
+type SidePanelView = "nowPlaying" | "friends" | "queue" | "connect";
 
 interface UIStore {
   // Side panel view (friends/queue)
@@ -30,10 +30,10 @@ interface UIStore {
 export const useUIStore = create<UIStore>()(
   persist(
     (set) => ({
-      sidePanelView: "friends",
+      sidePanelView: "nowPlaying",
       toggleSidePanelView: () => {
         set((state) => ({
-          sidePanelView: state.sidePanelView === "friends" ? "queue" : "friends",
+          sidePanelView: state.sidePanelView === "nowPlaying" ? "queue" : "nowPlaying",
         }));
       },
       setSidePanelView: (view) => set({ sidePanelView: view }),

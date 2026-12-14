@@ -156,7 +156,7 @@ export function NoConversationPlaceholder() {
   return (
     <div className="flex flex-col items-center justify-center h-full space-y-6">
       <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", duration: 0.5 }}>
-        <img src="/vibra.png" alt="Vibra" className="size-20" />
+        <img src="/vibra-white.png" alt="Vibra" className="size-20" />
       </motion.div>
       <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="text-center">
         <h3 className="text-zinc-300 text-xl font-medium mb-2">Welcome to Vibra</h3>

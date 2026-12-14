@@ -630,11 +630,7 @@ useEffect(() => {
               setRightSidebarCollapsed(false);
               setSidePanelView("queue");
             } else {
-              if (isFullscreen) {
-                setRightSidebarCollapsed(true);
-              } else {
-                setSidePanelView("friends");
-              }
+              setRightSidebarCollapsed(true);
             }
           }}
           disabled={Boolean(remoteDevice)}
@@ -658,11 +654,7 @@ useEffect(() => {
               setRightSidebarCollapsed(false);
               setSidePanelView("connect");
             } else {
-              if (isFullscreen) {
-                setRightSidebarCollapsed(true);
-              } else {
-                setSidePanelView("friends");
-              }
+              setRightSidebarCollapsed(true);
             }
           }}
           className={cn(
