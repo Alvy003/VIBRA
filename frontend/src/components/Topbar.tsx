@@ -39,10 +39,7 @@ const Topbar = ({ className }: TopbarProps) => {
     >
       <div className="flex items-center gap-3 md:hidden">
         <Link to="/" className="flex items-center gap-1 hover:opacity-90 transition-opacity duration-300">
-          <img src="/vibra.png" className="md:w-8 md:h-8 w-7 h-7" alt="Vibra logo" />
-          <span className="md:text-base text-sm font-semibold font-[Poppins,sans-serif] hover:text-primary/80 transition-colors duration-300">
-            VIBRA
-          </span>
+          <img src="/vibra-white.png" className="size-8" alt="Vibra logo" />
         </Link>
       </div>
 

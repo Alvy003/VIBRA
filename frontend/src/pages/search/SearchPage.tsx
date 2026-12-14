@@ -7,7 +7,7 @@ import { usePlayerStore } from "@/stores/usePlayerStore";
 import { useStreamStore } from "@/stores/useStreamStore";
 import { usePreferencesStore } from "@/stores/usePreferencesStore";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useFuzzySearch } from "@/hooks/useFuzzySearch";
 import SongsTable from "../admin/components/SongsTable";
@@ -20,7 +20,6 @@ import {
   Globe,
   Disc3,
   ListMusic,
-  Upload,
   User,
   ChevronLeft,
   ChevronRight,
@@ -329,12 +328,20 @@ const SongHorizontalCard = ({
 // ═══════════════════════════════════════════════════════════
 
 const SearchPage = () => {
+  const [searchParams] = useSearchParams();
+  const urlQuery = searchParams.get("q") || "";
   const [query, setQuery] = useState(() => {
-    return useStreamStore.getState().searchQuery || "";
+    return urlQuery || useStreamStore.getState().searchQuery || "";
   });
   const [searchMode, setSearchMode] = useState<SearchMode>("online");
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (urlQuery !== query) {
+      setQuery(urlQuery);
+    }
+  }, [urlQuery]);
   const isTouchDevice = useIsTouchDevice();
   const debouncedQuery = useDebounce(query, 350);
   const { songs, fetchSongs } = useMusicStore();
@@ -343,7 +350,6 @@ const SearchPage = () => {
     searchAllResults,
     isSearching: isSearchingExternal,
     searchAll,
-    clearSearch: clearExternalSearch,
   } = useStreamStore();
   const {
     recentlyPlayedFromSearch,
@@ -405,11 +411,6 @@ useEffect(() => {
       (searchAllResults.artists?.length ?? 0) > 0);
   const hasRecentSongs = recentlyPlayedFromSearch.length > 0;
 
-  const clearSearch = () => {
-    setQuery("");
-    clearExternalSearch();
-    requestAnimationFrame(() => inputRef.current?.focus());
-  };
 
   const handlePlayExternalFromIndex = async (
     results: ExternalSong[],
@@ -519,17 +520,11 @@ useEffect(() => {
   };
 
   return (
-    <main className="h-full rounded-lg bg-gradient-to-b from-zinc-800 via-zinc-900 to-zinc-900 overflow-hidden">
+    <main className="h-full rounded-lg bg-zinc-900 overflow-hidden">
       <Topbar />
 
-      {/* 
-        FIX: Replaced ScrollArea with native scrollable div, 
-        matching the HomePage pattern. ScrollArea was capturing 
-        touch/pointer events and preventing horizontal scroll 
-        on inner rail components.
-      */}
       <div
-        className="h-[calc(100vh-50px)] lg:h-[calc(100vh-180px)] overflow-y-auto overflow-x-hidden scrollbar-none"
+        className="h-full overflow-y-auto overflow-x-hidden scrollbar-none"
         style={{
           scrollbarWidth: "none",
           msOverflowStyle: "none",
@@ -541,10 +536,10 @@ useEffect(() => {
           }
         }}
       >
-        <div className="px-4 sm:px-6">
-          {/* Search Bar */}
-          <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-gradient-to-b from-zinc-900/95 to-zinc-900/80 backdrop-blur-md">
-            <div className="py-3 space-y-2">
+        <div className="px-4 sm:px-6 pt-0 lg:pt-4">
+          {/* Mobile Search Bar */}
+          <div className="lg:hidden sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-gradient-to-b from-zinc-900/95 to-zinc-900/80 backdrop-blur-md">
+            <div className="py-3">
               <div className="relative w-full">
                 <Search
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400/90"
@@ -554,56 +549,22 @@ useEffect(() => {
                   ref={inputRef}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder={
-                    searchMode === "library"
-                      ? "Search your library..."
-                      : "Search songs, albums, artists..."
-                  }
-                  className="w-full h-full bg-zinc-700/60 text-sm placeholder:text-zinc-400/90 text-white py-2.5 lg:py-2 pl-10 pr-10 rounded-full focus:outline-none"
+                  placeholder="Search songs, albums, artists..."
+                  className="w-full h-full bg-zinc-700/60 text-sm placeholder:text-zinc-400/90 text-white py-2.5 pl-10 pr-10 rounded-full focus:outline-none"
                 />
                 {query.length > 0 && (
                   <button
                     onPointerDown={(e) => {
                       e.preventDefault();
-                      clearSearch();
+                      setQuery("");
+                      useStreamStore.getState().clearSearch();
+                      requestAnimationFrame(() => inputRef.current?.focus());
                     }}
                     className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-zinc-400 active:text-zinc-200 active:bg-zinc-600/50 transition-colors"
                   >
                     <X size={16} />
                   </button>
                 )}
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <div className="flex bg-zinc-800/80 rounded-full p-0.5 gap-0.5">
-                  <button
-                    onClick={() => setSearchMode("online")}
-                    className={cn(
-                      "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all",
-                      searchMode === "online"
-                        ? "bg-zinc-700 text-white shadow-sm"
-                        : "text-zinc-400 hover:text-zinc-300"
-                    )}
-                  >
-                    <Globe className="w-3.5 h-3.5" />
-                    Discover
-                  </button>
-                  <button
-                    onClick={() => {
-                      setSearchMode("library");
-                      clearExternalSearch();
-                    }}
-                    className={cn(
-                      "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all",
-                      searchMode === "library"
-                        ? "bg-zinc-700 text-white shadow-sm"
-                        : "text-zinc-400 hover:text-zinc-300"
-                    )}
-                  >
-                    <Upload  className="w-3.5 h-3.5" />
-                    Uploaded
-                  </button>
-                </div>
               </div>
             </div>
           </div>
@@ -788,52 +749,8 @@ const RichSearchResults = ({
           </ResponsiveRail>
         </section>
       )}
-  
-      {/* Albums */}
-      {results.albums.length > 0 && (
-        <section>
-          <SectionLabel icon={Disc3} label="Albums" />
-          <ResponsiveRail isTouchDevice={isTouchDevice}>
-            {results.albums.map((album) => (
-              <button
-                key={album.externalId}
-                onClick={() => onAlbumClick(album)}
-                className="flex flex-col gap-2 w-[130px] sm:w-[140px] flex-shrink-0 group text-left"
-              >
-                <div className="relative aspect-square rounded-lg overflow-hidden bg-zinc-800 shadow-lg group-hover:shadow-xl transition-shadow">
-                  <SmartImage
-                    src={album.imageUrl}
-                    alt={album.title}
-                    fallback={<MusicPlaceholder iconSize="md" />}
-                    imgClassName="object-cover"
-                  />
-                  {!isTouchDevice && (
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end justify-end p-2">
-                      <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shadow-xl opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
-                        <SharpPlay
-                          className="w-4 h-4 text-black ml-0.5"
-                          fill="black"
-                         />
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <div className="px-0.5">
-                  <p className="text-xs text-white font-medium line-clamp-1">
-                    {album.title}
-                  </p>
-                  <p className="text-[11px] text-zinc-500 line-clamp-1">
-                    {album.artist}
-                    {album.year ? ` · ${album.year}` : ""}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </ResponsiveRail>
-        </section>
-      )}
 
-      {/* Playlists */}
+       {/* Playlists */}
       {results.playlists.length > 0 && (
         <section>
           <SectionLabel icon={ListMusic} label="Playlists" />
@@ -877,28 +794,56 @@ const RichSearchResults = ({
           </ResponsiveRail>
         </section>
       )}
-
-
-          <section>
-          {/* Also show a compact list view below for quick access */}
-          {/* {results.songs.length > 0 && (
-            <div className="mt-4">
-              <div className="flex items-center gap-2 mb-2 px-0.5">
-                <ListMusic className="w-3 h-3 text-zinc-600" />
-                <span className="text-[11px] text-zinc-500 font-medium uppercase tracking-wider">
-                  All Songs
-                </span>
-              </div>
-              <ExternalResultsList
-                results={results.songs}
-                onPlay={onPlaySong}
-              />
-            </div>
-          )} */}
+  
+      {/* Albums */}
+      {results.albums.length > 0 && (
+        <section>
+          <SectionLabel icon={Disc3} label="Albums" />
+          <ResponsiveRail isTouchDevice={isTouchDevice}>
+            {results.albums.map((album) => (
+              <button
+                key={album.externalId}
+                onClick={() => onAlbumClick(album)}
+                className="flex flex-col gap-2 w-[130px] sm:w-[140px] flex-shrink-0 group text-left"
+              >
+                <div className="relative aspect-square rounded-lg overflow-hidden bg-zinc-800 shadow-lg group-hover:shadow-xl transition-shadow">
+                  <SmartImage
+                    src={album.imageUrl}
+                    alt={album.title}
+                    fallback={<MusicPlaceholder iconSize="md" />}
+                    imgClassName="object-cover"
+                  />
+                  {!isTouchDevice && (
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-end justify-end p-2">
+                      <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center shadow-xl opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
+                        <SharpPlay
+                          className="w-4 h-4 text-black ml-0.5"
+                          fill="black"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="px-0.5">
+                  <p className="text-xs text-white font-medium line-clamp-1">
+                    {album.title}
+                  </p>
+                  <p className="text-[11px] text-zinc-500 line-clamp-1">
+                    {album.artist}
+                    {album.year ? ` · ${album.year}` : ""}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </ResponsiveRail>
         </section>
-        </div>
-       );
-      };
+      )}
+
+      <section>
+    </section>
+  </div>
+  );
+};
 
 const SectionLabel = ({
   icon: Icon,

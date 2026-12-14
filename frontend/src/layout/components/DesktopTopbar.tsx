@@ -1,10 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { HomeIcon, Search, MessageCircle, User as UserIcon, X, Users, LayoutGrid } from "lucide-react";
 import { SignedIn, SignedOut, SignInButton, useUser } from "@clerk/clerk-react";
 import { useChatStore } from "@/stores/useChatStore";
 import { useUIStore } from "@/stores/useUIStore";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useSearchStore } from "@/stores/useSearchStore";
+import { useDebounce } from "@/hooks/useDebounce";
+import { TopbarSearchDropdown, UnifiedSuggestionItem } from "./TopbarSearchDropdown";
 import { cn } from "@/lib/utils";
 
 const DesktopTopbar = () => {
@@ -32,32 +35,110 @@ const DesktopTopbar = () => {
     }
   };
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const {
+    query: searchQuery,
+    setQuery: setSearchQuery,
+    fetchSuggestions,
+    fetchResults,
+    clearSearch,
+  } = useSearchStore();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [dropdownItems, setDropdownItems] = useState<UnifiedSuggestionItem[]>([]);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const debouncedQuery = useDebounce(searchQuery, 200);
+
+  const prevPathRef = useRef(location.pathname);
 
   useEffect(() => {
+    const prevPath = prevPathRef.current;
+    prevPathRef.current = location.pathname;
+
     if (location.pathname === "/search") {
       const params = new URLSearchParams(location.search);
       const q = params.get("q") || "";
-      setSearchQuery(q);
+      if (q && q !== useSearchStore.getState().query) {
+        setSearchQuery(q);
+      }
+    } else if (prevPath === "/search") {
+      clearSearch();
     }
-  }, [location.pathname, location.search]);
+  }, [location.pathname, location.search, setSearchQuery, clearSearch]);
+
+  useEffect(() => {
+    if (isDropdownOpen && debouncedQuery.trim().length >= 2) {
+      fetchSuggestions(debouncedQuery);
+    }
+  }, [debouncedQuery, isDropdownOpen, fetchSuggestions]);
+
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(e.target as Node)
+      ) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const submitSearch = useCallback(
+    (q: string) => {
+      const trimmed = q.trim();
+      if (!trimmed) return;
+      setSearchQuery(trimmed);
+      setIsDropdownOpen(false);
+      searchInputRef.current?.blur();
+      fetchResults(trimmed);
+      navigate(`/search?q=${encodeURIComponent(trimmed)}`);
+    },
+    [setSearchQuery, fetchResults, navigate]
+  );
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setSearchQuery(value);
-    if (value.trim()) {
-      navigate(`/search?q=${encodeURIComponent(value)}`);
-    } else if (location.pathname === "/search") {
-      navigate("/search");
-    }
+    setSearchQuery(e.target.value);
+    if (!isDropdownOpen) setIsDropdownOpen(true);
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-    } else {
-      navigate("/search");
+    if (activeIndex >= 0 && dropdownItems[activeIndex]) {
+      const selected = dropdownItems[activeIndex];
+      if (selected.kind === "text") {
+        submitSearch(selected.text);
+        return;
+      }
+      if (selected.kind === "media") {
+        submitSearch(selected.item.title);
+        return;
+      }
+    }
+    submitSearch(searchQuery);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      setIsDropdownOpen(false);
+      searchInputRef.current?.blur();
+      return;
+    }
+    if (!isDropdownOpen || dropdownItems.length === 0) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % dropdownItems.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) =>
+        prev <= 0 ? dropdownItems.length - 1 : prev - 1
+      );
     }
   };
 
@@ -69,7 +150,7 @@ const DesktopTopbar = () => {
           <img
             src="/vibra-white.png"
             alt="Vibra"
-            className="size-8 object-contain group-hover:scale-105 transition-transform"
+            className="size-10 object-contain group-hover:scale-105 transition-transform"
           />
         </NavLink>
       </div>
@@ -92,34 +173,44 @@ const DesktopTopbar = () => {
           <HomeIcon className="size-5" />
         </NavLink>
 
-        <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md">
-          <Search className="size-4 text-vibra-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={handleSearchChange}
-            onFocus={() => {
-              if (location.pathname !== "/search") {
-                navigate(searchQuery.trim() ? `/search?q=${encodeURIComponent(searchQuery)}` : "/search");
-              }
-            }}
-            placeholder="What do you want to play?"
-            className="w-full h-10 pl-10 pr-9 rounded-full bg-zinc-900 hover:bg-zinc-800/90 focus:bg-zinc-800 text-sm text-white placeholder:text-vibra-secondary border border-transparent focus:border-white/20 outline-none transition-colors"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery("");
-                navigate("/search");
-              }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-vibra-secondary hover:text-white"
-              aria-label="Clear search"
-            >
-              <X className="size-4" />
-            </button>
+        <div ref={searchContainerRef} className="relative flex-1 max-w-md">
+          <form onSubmit={handleSearchSubmit} className="relative w-full">
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={handleSearchChange}
+              onFocus={() => setIsDropdownOpen(true)}
+              onKeyDown={handleKeyDown}
+              placeholder="What do you want to play?"
+              className="peer w-full h-10 pl-10 pr-9 rounded-full bg-zinc-900 hover:bg-zinc-800/90 focus:bg-zinc-800 text-sm text-white placeholder:text-vibra-secondary border-2 border-transparent focus:border-white outline-none transition-colors"
+            />
+            <Search className="size-4 text-vibra-secondary peer-focus:text-white transition-colors absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  clearSearch();
+                  setIsDropdownOpen(true);
+                  searchInputRef.current?.focus();
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-vibra-secondary hover:text-white"
+                aria-label="Clear search"
+              >
+                <X className="size-4" />
+              </button>
+            )}
+          </form>
+
+          {isDropdownOpen && (
+            <TopbarSearchDropdown
+              onClose={() => setIsDropdownOpen(false)}
+              onSubmitQuery={submitSearch}
+              activeIndex={activeIndex}
+              onItemsChange={setDropdownItems}
+            />
           )}
-        </form>
+        </div>
       </div>
 
       {/* Right: Admin, Friends Activity, Messages & Profile */}

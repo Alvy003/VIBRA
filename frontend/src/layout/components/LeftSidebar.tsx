@@ -458,7 +458,7 @@ useEffect(() => {
         onMouseLeave={() => !isTouch && setIsHovered(false)}
       >
         {/* Library section */}
-        <div className="flex-1 min-h-0 rounded-lg bg-zinc-900 py-3 flex flex-col">
+        <div className="flex-1 min-h-0 rounded-lg bg-zinc-900 pt-3 flex flex-col overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between px-4 mb-3">
             <button
@@ -641,7 +641,7 @@ useEffect(() => {
           </div>
 
           {/* Library Items */}
-          <ScrollArea className="flex-1 px-2" type="hover">
+          <ScrollArea className="flex-1 min-h-0 px-2" type="hover">
   <div className="space-y-0.5">
     
     {/* ========== DOWNLOADS SECTION ========== */}
