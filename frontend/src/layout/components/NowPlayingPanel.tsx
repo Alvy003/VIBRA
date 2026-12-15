@@ -83,7 +83,7 @@ const NowPlayingPanel = () => {
         {/* Lyrics Preview Card */}
         {hasLyrics && previewLines.length > 0 && (
           <div
-            className="group/lyrics rounded-xl p-4 space-y-3 relative overflow-hidden"
+            className="group/lyrics rounded-lg p-4 space-y-3 relative overflow-hidden"
             style={{
               background: `
                 linear-gradient(
@@ -121,7 +121,7 @@ const NowPlayingPanel = () => {
         )}
 
         {/* About the Artist Card (matching mobile FullScreenPlayer) */}
-        <div className="rounded-xl bg-zinc-800/60 overflow-hidden">
+        <div className="rounded-lg bg-zinc-800/60 overflow-hidden">
           <div className="relative h-40 w-full overflow-hidden bg-zinc-900">
             <img
               src={artistImageUrl || currentSong.imageUrl || undefined}

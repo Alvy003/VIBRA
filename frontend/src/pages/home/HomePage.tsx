@@ -27,6 +27,7 @@ import { useSongContextMenu } from "@/hooks/useSongContextMenu";
 import SongOptions from "../album/components/SongOptions";
 import HomePageSkeleton from "./components/HomePageSkeleton.tsx";
 import { useIsTouchDevice } from "@/hooks/useIsTouchDevice";
+import { useDominantColor } from "@/hooks/useDominantColor";
 import GeneratedAlbumCover from "@/components/GeneratedAlbumCover";
 import { SignedIn, useUser } from "@clerk/clerk-react";
 import { axiosInstance } from "@/lib/axios";
@@ -87,64 +88,6 @@ const LazyImage = ({
   );
 };
 
-// ─── Hero Background ───
-const HeroBackground = ({ imageUrl, isLoaded }: { imageUrl: string; isLoaded: boolean }) => (
-  <div className="absolute inset-0 overflow-hidden">
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={imageUrl}
-        initial={{ opacity: 0, scale: 1.05 }}
-        animate={{ opacity: isLoaded ? 1 : 0, scale: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="absolute inset-0 will-change-transform transform-gpu"
-      >
-        <img src={imageUrl} alt="" className="w-full h-full object-cover md:object-[center_20%]" />
-      </motion.div>
-    </AnimatePresence>
-    <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/30 to-zinc-900/70" />
-    <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/80 via-zinc-900/40 to-transparent" />
-    <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-zinc-900/30 via-transparent to-zinc-900/30" />
-    <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-zinc-900/80 via-zinc-900/50 to-transparent" />
-    <div className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none">
-      <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/80 via-zinc-900/45 to-transparent" />
-    </div>
-    <div
-      className="absolute inset-0 opacity-40"
-      style={{ background: "radial-gradient(ellipse at center, transparent 20%, rgba(24,24,27,0.8) 100%)" }}
-    />
-  </div>
-);
-
-// ─── Featured Song Pill ───
-const FeaturedSongPill = ({
-  song,
-  onClick,
-  isTouchDevice,
-}: {
-  song: Song;
-  onClick: () => void;
-  isTouchDevice: boolean;
-}) => (
-  <motion.button
-    onClick={onClick}
-    whileTap={{ scale: 0.98 }}
-    className={cn(
-      "flex items-center gap-3 bg-white/10 backdrop-blur-md rounded-full pl-1 pr-4 py-1 transition-all border border-white/10 group w-full max-w-[320px]",
-      isTouchDevice ? "active:bg-white/20" : "hover:bg-white/20"
-    )}
-  >
-    <img src={song.imageUrl} alt={song.title} className="w-10 h-10 rounded-full object-cover ring-2 ring-white/20 shrink-0" />
-    <div className="text-left flex-1 min-w-0">
-      <p className="text-sm font-medium text-white truncate">{song.title}</p>
-      <p className="text-xs text-white/60 truncate">{song.artist}</p>
-    </div>
-    <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0">
-      <SharpPlay className="w-4 h-4 text-white ml-0.5"  />
-    </div>
-  </motion.button>
-);
-
 // ─── Quick Pick Card ───
 const QuickPickCard = ({
   song,
@@ -153,6 +96,8 @@ const QuickPickCard = ({
   onTouchStart,
   onTouchMove,
   onTouchEnd,
+  onMouseEnter,
+  onMouseLeave,
   isTouchDevice,
 }: {
   song: Song;
@@ -161,29 +106,33 @@ const QuickPickCard = ({
   onTouchStart: (e: React.TouchEvent) => void;
   onTouchMove: (e: React.TouchEvent) => void;
   onTouchEnd: () => void;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
   isTouchDevice: boolean;
 }) => (
   <motion.div
     whileTap={{ scale: 0.98 }}
-    className="flex items-center gap-3 bg-zinc-800/60 hover:bg-zinc-800/90 active:bg-zinc-800/90 rounded-xl overflow-hidden cursor-pointer transition-all group border border-white/10 hover:border-white/15"
+    className="relative flex items-center gap-3 bg-white/[0.08] hover:bg-white/[0.16] active:bg-white/[0.16] rounded-md overflow-hidden cursor-pointer transition-colors duration-200 group"
     onClick={onClick}
     onContextMenu={onContextMenu}
     onTouchStart={onTouchStart}
     onTouchMove={onTouchMove}
     onTouchEnd={onTouchEnd}
+    onMouseEnter={onMouseEnter}
+    onMouseLeave={onMouseLeave}
   >
     <LazyImage src={song.imageUrl} alt={song.title} className="w-12 h-12 object-cover flex-shrink-0" />
     <div className="flex-1 min-w-0 pr-2">
-      <p className={cn("font-medium text-sm truncate text-white", !isTouchDevice && "group-hover:max-w-[calc(100%-2.5rem)]")}>
+      <p className={cn("font-medium text-sm truncate text-white")}>
         {song.title}
       </p>
-      <p className={cn("text-xs text-vibra-secondary truncate", !isTouchDevice && "group-hover:max-w-[calc(100%-2.5rem)]")}>
+      <p className={cn("text-xs text-vibra-secondary truncate")}>
         {song.artist}
       </p>
     </div>
     {!isTouchDevice && (
-      <div className="opacity-0 group-hover:opacity-100 transition-opacity pr-3">
-        <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-lg">
+      <div className="absolute right-2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-200 pointer-events-none">
+        <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_8px_16px_rgba(0,0,0,0.5)]">
           <SharpPlay size={16} color="black" className="ml-0.5" />
         </div>
       </div>
@@ -233,7 +182,7 @@ const HorizontalRail = ({
   };
 
   return (
-    <div className={cn("relative", className)} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
+    <div className={cn("relative -mx-2.5 -mt-2.5", className)} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
       <AnimatePresence>
         {!isTouchDevice && isHovered && canScrollLeft && (
           <motion.button
@@ -241,7 +190,7 @@ const HorizontalRail = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             onClick={() => scroll("left")}
-            className="absolute left-0 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
+            className="absolute left-2 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
           >
             <ChevronLeft className="w-5 h-5 text-white" />
           </motion.button>
@@ -254,14 +203,26 @@ const HorizontalRail = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             onClick={() => scroll("right")}
-            className="absolute right-0 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
+            className="absolute right-2 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
           >
             <ChevronRight className="w-5 h-5 text-white" />
           </motion.button>
         )}
       </AnimatePresence>
-      <div ref={scrollRef} className="overflow-x-auto scrollbar-none scroll-smooth" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
-        <div className="flex gap-4 pb-2">{children}</div>
+      {canScrollLeft && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-zinc-900/90 to-transparent z-[5]"
+        />
+      )}
+      {canScrollRight && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-zinc-900/90 to-transparent z-[5]"
+        />
+      )}
+      <div ref={scrollRef} className="overflow-x-auto overflow-y-hidden scrollbar-none scroll-smooth" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
+        <div className="flex gap-1.5 pb-1">{children}</div>
       </div>
     </div>
   );
@@ -317,17 +278,16 @@ const _AlbumCard = ({ album, isTouchDevice }: { album: Album; isTouchDevice: boo
   const hasCustomImage = Boolean(album.imageUrl);
   return (
     <Link to={`/albums/${album._id}`}>
-      <motion.div whileTap={{ scale: 0.98 }} className="group cursor-pointer">
-        <div className="relative aspect-square rounded-lg overflow-hidden shadow-lg shadow-black/40 group-hover:shadow-xl transition-shadow mb-3">
+      <motion.div whileTap={{ scale: 0.98 }} className="group cursor-pointer p-2.5 rounded-lg hover:bg-white/[0.08] transition-colors duration-200">
+        <div className="relative aspect-square rounded-lg overflow-hidden shadow-lg shadow-black/40 mb-3">
           {hasCustomImage ? (
             <LazyImage src={album.imageUrl!} alt={album.title} className="w-full h-full object-cover" />
           ) : (
             <GeneratedAlbumCover title={album.title} previewImages={album.previewImages} className="w-full h-full" size="lg" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           {!isTouchDevice && (
-            <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
-              <div className="w-11 h-11 rounded-full bg-primary flex items-center justify-center shadow-xl">
+            <div className="absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200">
+              <div className="w-11 h-11 rounded-full bg-primary flex items-center justify-center shadow-xl shadow-black/50">
                 <SharpPlay className="w-5 h-5 text-black ml-0.5"  />
               </div>
             </div>
@@ -360,8 +320,8 @@ const SongCard = ({
   onTouchEnd: () => void;
   isTouchDevice: boolean;
 }) => (
-  <motion.div whileTap={{ scale: 0.98 }} className="group cursor-pointer" onClick={onClick} onContextMenu={onContextMenu} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
-    <div className="relative aspect-square rounded-lg overflow-hidden shadow-lg shadow-black/40 group-hover:shadow-xl transition-shadow mb-3 bg-zinc-800">
+  <motion.div whileTap={{ scale: 0.98 }} className="group cursor-pointer p-2.5 rounded-lg hover:bg-white/[0.08] transition-colors duration-200" onClick={onClick} onContextMenu={onContextMenu} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+    <div className="relative aspect-square rounded-lg overflow-hidden shadow-lg shadow-black/40 mb-3 bg-zinc-800">
       {song.imageUrl ? (
         <LazyImage src={song.imageUrl} alt={song.title} className="w-full h-full object-cover" />
       ) : (
@@ -369,10 +329,9 @@ const SongCard = ({
           <Music2 className="w-8 h-8 text-vibra-muted" />
         </div>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       {!isTouchDevice && (
-        <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
-          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-xl">
+        <div className="absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200">
+          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-xl shadow-black/50">
             <SharpPlay className="w-5 h-5 text-black ml-0.5"  />
           </div>
         </div>
@@ -399,8 +358,8 @@ const ExternalCard = ({
   isTouchDevice: boolean;
   fallbackIcon?: React.ElementType;
 }) => (
-  <motion.div whileTap={{ scale: 0.98 }} className="group cursor-pointer" onClick={onClick}>
-    <div className="relative aspect-square rounded-lg overflow-hidden shadow-lg shadow-black/40 group-hover:shadow-xl transition-shadow mb-3 bg-zinc-800">
+  <motion.div whileTap={{ scale: 0.98 }} className="group cursor-pointer p-2.5 rounded-lg hover:bg-white/[0.08] transition-colors duration-200" onClick={onClick}>
+    <div className="relative aspect-square rounded-lg overflow-hidden shadow-lg shadow-black/40 mb-3 bg-zinc-800">
       {imageUrl ? (
         <LazyImage src={imageUrl} alt={title} className="w-full h-full object-cover" />
       ) : (
@@ -408,10 +367,9 @@ const ExternalCard = ({
           <FallbackIcon className="w-10 h-10 text-white/30" />
         </div>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       {!isTouchDevice && (
-        <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
-          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-xl">
+        <div className="absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200">
+          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-xl shadow-black/50">
             <SharpPlay className="w-5 h-5 text-black ml-0.5"  />
           </div>
         </div>
@@ -434,7 +392,7 @@ const SectionHeader = ({
   gradient?: string;
   seeAllLink?: string;
 }) => (
-  <div className="flex items-center justify-between mb-3 md:mb-4">
+  <div className="flex items-center justify-between mb-3">
     <h2 className="text-lg sm:text-xl font-bold text-white/95">{title}</h2>
   </div>
 );
@@ -525,15 +483,25 @@ const HomePage = () => {
   }, [albums]);
 
   const { initializeQueue, currentSong, playSong } = usePlayerStore();
-  const [heroImageLoaded, setHeroImageLoaded] = useState(false);
-  const [heroIndex, setHeroIndex] = useState(0);
+
   const [isScrolled, setIsScrolled] = useState(false);
   const mobileScrollRef = useRef<HTMLDivElement>(null);
   const desktopScrollRef = useRef<HTMLDivElement>(null);
   const heroThreshold = 280;
   const isTouchDevice = useIsTouchDevice();
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const [hoveredQuickPickImage, setHoveredQuickPickImage] = useState<string | null>(null);
+  const hoverIntentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoveredDominantColor = useDominantColor(
+    !isTouchDevice && hoveredQuickPickImage ? hoveredQuickPickImage : undefined
+  );
+
+  useEffect(() => {
+    return () => {
+      if (hoverIntentTimerRef.current) {
+        clearTimeout(hoverIntentTimerRef.current);
+      }
+    };
+  }, []);
   const { isSignedIn, isLoaded, user } = useUser();
 
   useEffect(() => {
@@ -807,46 +775,7 @@ const HomePage = () => {
     return () => container.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
-  const minSwipeDistance = 50;
-  const onTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
-  const onTouchMove = (e: React.TouchEvent) => setTouchEnd(e.targetTouches[0].clientX);
-  const onTouchEndSwipe = () => {
-    if (!touchStart || !touchEnd) return;
-    const distance = touchStart - touchEnd;
-    if (distance > minSwipeDistance && quickPickSongs.length > 1) {
-      setHeroImageLoaded(false);
-      setHeroIndex((prev) => (prev + 1) % quickPickSongs.length);
-    }
-    if (distance < -minSwipeDistance && quickPickSongs.length > 1) {
-      setHeroImageLoaded(false);
-      setHeroIndex((prev) => (prev - 1 + quickPickSongs.length) % quickPickSongs.length);
-    }
-  };
 
-  const heroSong = useMemo(() => {
-    if (quickPickSongs.length > 0) return quickPickSongs[heroIndex % quickPickSongs.length];
-    return null;
-  }, [quickPickSongs, heroIndex]);
-
-  useEffect(() => {
-    if (quickPickSongs.length <= 1) return;
-    const interval = setInterval(() => {
-      setHeroImageLoaded(false);
-      setHeroIndex((prev) => (prev + 1) % quickPickSongs.length);
-    }, 10000);
-    return () => clearInterval(interval);
-  }, [quickPickSongs.length]);
-
-  useEffect(() => {
-    if (heroSong?.imageUrl) {
-      const img = new Image();
-      img.onload = () => setHeroImageLoaded(true);
-      img.src = heroSong.imageUrl;
-    }
-  }, [heroSong?.imageUrl]);
 
   useEffect(() => {
     if (!currentSong && dailyMixSongs.length && featuredSongs.length && trendingSongs.length) {
@@ -950,14 +879,6 @@ const HomePage = () => {
     ? { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 } }
     : { initial: { opacity: 1, y: 0 }, animate: { opacity: 1, y: 0 } };
 
-  const heroAnimation = isFirstMount.current
-    ? { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.2, duration: 0.5 } }
-    : { initial: { opacity: 1, y: 0 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0 } };
-
-  const dotsAnimation = isFirstMount.current
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { delay: 0.4 } }
-    : { initial: { opacity: 1 }, animate: { opacity: 1 }, transition: { duration: 0 } };
-
   // Should we show the fallback sections?
   // Only show if homepage has been attempted and came back empty/failed,
   // OR if we've waited long enough (fallback timer)
@@ -985,39 +906,23 @@ const HomePage = () => {
         <PullToRefreshIndicator pullDistance={pullDistance} isRefreshing={isRefreshing} threshold={PULL_THRESHOLD} />
       )}
 
-      {/* Hero Section */}
-      {heroSong && (
-        <div
-          className="relative h-[clamp(220px,35vh,360px)] sm:h-[clamp(260px,38vh,380px)]"
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
-          onTouchEnd={onTouchEndSwipe}
-        >
-          <HeroBackground imageUrl={heroSong.imageUrl} isLoaded={heroImageLoaded} />
-          <div className="relative z-10 h-full flex flex-col justify-end px-4 sm:px-6 pb-6">
-            <motion.div {...heroAnimation}>
-              <FeaturedSongPill song={heroSong} onClick={() => handlePlayRecentSong(heroSong)} isTouchDevice={isTouchDevice} />
-            </motion.div>
-            {quickPickSongs.length > 1 && (
-              <motion.div {...dotsAnimation} className="flex items-center gap-1.5 mt-4">
-                {quickPickSongs.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => {
-                      setHeroImageLoaded(false);
-                      setHeroIndex(idx);
-                    }}
-                    className={cn("h-1.5 rounded-full transition-all duration-300", idx === heroIndex % quickPickSongs.length ? "w-6 bg-white/90" : "w-1.5 bg-white/30")}
-                  />
-                ))}
-              </motion.div>
-            )}
-          </div>
-        </div>
-      )}
+      {/* Spotify-style Ambient Top Gradient */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-72 transition-[background-color,opacity] duration-1000 ease-in-out"
+        style={{
+          backgroundColor:
+            !isTouchDevice && hoveredQuickPickImage
+              ? hoveredDominantColor
+              : "rgba(255, 255, 255, 0.14)",
+          opacity: !isTouchDevice && hoveredQuickPickImage ? 0.55 : 1,
+          maskImage: "linear-gradient(to bottom, black 0%, rgba(0,0,0,0.45) 50%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, black 0%, rgba(0,0,0,0.45) 50%, transparent 100%)",
+        }}
+      />
 
       {/* Content Sections */}
-      <div className="px-4 sm:px-6 pb-6 space-y-8 relative z-10 pt-0">
+      <div className="px-4 sm:px-6 pb-6 space-y-8 relative z-10 pt-4">
 
         {/* Quick Picks */}
         {quickPickSongs.length > 0 && (
@@ -1026,22 +931,11 @@ const HomePage = () => {
             transition={isFirstMount.current ? { delay: 0.3 } : { duration: 0 }}
             className="pt-0 md:pt-2 relative"
           >
-            {heroSong?.imageUrl && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-x-6 -top-24 -bottom-10 overflow-hidden -z-10 transform-gpu"
-                style={{
-                  maskImage: "linear-gradient(to bottom, transparent 0%, black 35%, transparent 100%)",
-                  WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 35%, transparent 100%)",
-                }}
-              >
-                <img
-                  src={heroSong.imageUrl}
-                  alt=""
-                  className="w-full h-full object-cover blur-3xl opacity-15 scale-125 transition-opacity duration-700"
-                />
-              </div>
-            )}
+            <SectionHeader
+              icon={Music2}
+              title="Quick Picks"
+              gradient="bg-gradient-to-br from-emerald-500/20 to-teal-500/20"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {quickPickSongs.map((song) => (
                 <QuickPickCard
@@ -1052,6 +946,21 @@ const HomePage = () => {
                   onTouchStart={(e) => handleTouchStart(e, song)}
                   onTouchMove={handleTouchMove}
                   onTouchEnd={handleTouchEnd}
+                  onMouseEnter={() => {
+                    if (isTouchDevice) return;
+                    if (hoverIntentTimerRef.current) {
+                      clearTimeout(hoverIntentTimerRef.current);
+                    }
+                    hoverIntentTimerRef.current = setTimeout(() => {
+                      setHoveredQuickPickImage(song.imageUrl);
+                    }, 180);
+                  }}
+                  onMouseLeave={() => {
+                    if (hoverIntentTimerRef.current) {
+                      clearTimeout(hoverIntentTimerRef.current);
+                      hoverIntentTimerRef.current = null;
+                    }
+                  }}
                   isTouchDevice={isTouchDevice}
                 />
               ))}
