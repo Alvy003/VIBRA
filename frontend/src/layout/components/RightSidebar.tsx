@@ -75,10 +75,7 @@ const RightSidebar = () => {
           <Tooltip delayDuration={0}>
             <TooltipTrigger asChild>
               <button
-                onClick={() => {
-                  setSidePanelView("nowPlaying");
-                  toggleRightSidebar();
-                }}
+                type="button"
                 className="relative z-10 size-10 rounded-lg transition-colors flex items-center justify-center"
               >
                 <ChevronLeft className={cn(

@@ -1,7 +1,7 @@
 // src/components/LyricsOptionsMenu.tsx
 import { motion, AnimatePresence } from "framer-motion";
 import { useLyricsStore } from "@/stores/useLyricsStore";
-import { AlignLeft, MoreVertical } from "lucide-react";
+import { AlignLeft, MoreHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
 import { usePlayerStore } from "@/stores/usePlayerStore";
@@ -11,7 +11,7 @@ interface LyricsOptionsButtonProps {
   className?: string;
 }
 
-const LyricsOptionsMenu = ({ variant, className }: LyricsOptionsButtonProps) => {
+const LyricsOptionsMenu = ({ variant }: LyricsOptionsButtonProps) => {
   const {
     syncedLyrics,
     showUnsyncedMode,
@@ -30,7 +30,7 @@ const LyricsOptionsMenu = ({ variant, className }: LyricsOptionsButtonProps) => 
 
 
   return (
-    <div className={cn("relative", className)}>
+    <div className="px-3 py-5">
       <button
         onClick={(e) => {
           e.stopPropagation();
@@ -43,7 +43,7 @@ const LyricsOptionsMenu = ({ variant, className }: LyricsOptionsButtonProps) => 
             : "text-white/40 hover:text-vibra-secondary hover:bg-white/10"
         )}
       >
-        <MoreVertical className="w-5 h-5" />
+        <MoreHorizontal className="w-5 h-5" />
       </button>  
   
     <AnimatePresence>
@@ -72,14 +72,14 @@ const LyricsOptionsMenu = ({ variant, className }: LyricsOptionsButtonProps) => 
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.15 }}
               className={cn(
-                "absolute z-[310] bg-vibra-bg/90 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden w-52",
+                "absolute z-[310] bg-vibra-bg/90 rounded-xl shadow-2xl overflow-hidden w-52",
                 variant === "mobile"
-                  ? "right-0 top-full mt-1"
-                  : "right-0 top-full mt-1"
+                  ? "right-4 top-15"
+                  : "right-4 top-15"
               )}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="p-1.5">
+              <div>
               <button
                 onClick={() => {
                     if (!hasSynced && !showUnsyncedMode) return;
@@ -91,7 +91,7 @@ const LyricsOptionsMenu = ({ variant, className }: LyricsOptionsButtonProps) => 
                 className={cn(
                     "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px]",
                     hasSynced || showUnsyncedMode
-                    ? "text-zinc-300 hover:bg-white/8"
+                    ? "text-zinc-300 bg-zinc-900 hover:bg-zinc-800/80"
                     : "text-vibra-muted",
                     "disabled:opacity-50"
                 )}

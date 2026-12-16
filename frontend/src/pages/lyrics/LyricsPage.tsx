@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { useLyricsStore } from "@/stores/useLyricsStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import LyricsContainer from "@/components/LyricsContainer";
-import { Music } from "lucide-react";
 import Topbar from "@/components/Topbar";
 import { useDominantColor, prefetchDominantColor } from "@/hooks/useDominantColor";
 import LyricsOptionsMenu from "@/components/LyricsOptionsMenu";
@@ -89,38 +88,10 @@ const LyricsPage = () => {
 
       {/* Content Area */}
       <div className="relative z-10 flex-1 min-h-0 flex flex-col">
-        {showNoLyrics ? (
-          /* ── No Lyrics Available ── */
-          <div className="flex-1 flex flex-col items-center justify-center gap-6 px-8">
-            {/* Album art */}
-            <div className="relative">
-              <img
-                src={currentSong.imageUrl}
-                alt={currentSong.title}
-                className="w-48 h-48 rounded-2xl object-cover shadow-2xl shadow-black/50"
-              />
-              <div className="absolute -bottom-3 -right-3 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center">
-                <Music className="w-5 h-5 text-white/60" />
-              </div>
-            </div>
-
-            {/* Song info */}
-            <div className="text-center space-y-1">
-              <h2 className="text-xl font-semibold text-white">
-                {currentSong.title}
-              </h2>
-              <p className="text-sm text-white/50">
-                {currentSong.artist}
-              </p>
-            </div>
-          </div>
-        ) : (
-          /* ── Lyrics Container ── */
-          <LyricsContainer
-            variant="desktop"
-            dominantColor={dominantColor}
-          />
-        )}
+        <LyricsContainer
+          variant="desktop"
+          dominantColor={dominantColor}
+        />
       </div>
     </div>
   );

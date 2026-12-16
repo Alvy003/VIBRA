@@ -80,40 +80,42 @@ const NowPlayingPanel = () => {
           <LikeButton song={currentSong} />
         </div>
 
-        {/* Lyrics Preview Card */}
+       {/* Lyrics Preview Card */}
         {hasLyrics && previewLines.length > 0 && (
           <div
-            className="group/lyrics rounded-lg p-4 space-y-3 relative overflow-hidden"
-            style={{
-              background: `
-                linear-gradient(
-                  to bottom,
-                  rgba(0, 0, 0, 0.45) 0%,
-                  rgba(0, 0, 0, 0.55) 60%,
-                  rgba(0, 0, 0, 0.65) 100%
-                ),
-                ${dominantColor}
-              `,
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold tracking-wider text-white">
+            className="group/lyrics rounded-lg p-4 flex flex-col gap-3 relative overflow-hidden"
+        style={{
+          background: `
+            linear-gradient(to bottom, ${dominantColor}, #000 140%)
+          `,
+        }}
+      >
+            <div className="absolute inset-0 bg-black/35 pointer-events-none" />
+
+            <div className="relative z-10 flex items-center justify-between">
+              <span className="text-sm font-bold text-white">
                 Lyrics preview
               </span>
             </div>
-            <div className="space-y-2">
-              {previewLines.map((line, i) => (
-                <p
-                  key={i}
-                  className="text-sm font-semibold text-white/70 leading-snug line-clamp-2"
-                >
-                  {line}
-                </p>
-              ))}
+
+            <div className="relative z-10 space-y-2">
+            {previewLines.map((line, i) => (
+              <p
+                key={i}
+                className="text-[15px] font-semibold leading-snug line-clamp-2 transition-colors duration-500"
+                style={{
+                  color: `color-mix(in oklch, ${dominantColor} 38%, #ffffff)`,
+                }}
+              >
+                {line}
+              </p>
+            ))}
             </div>
+
+
             <button
               onClick={() => navigate("/lyrics")}
-              className="px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold transition-transform duration-200 ease-out hover:scale-105"
+              className="relative z-10 self-start px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-semibold transition-transform duration-200 ease-out hover:scale-105"
             >
               Show lyrics
             </button>
@@ -129,7 +131,7 @@ const NowPlayingPanel = () => {
               className="w-full h-full object-cover opacity-65"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-vibra-bg via-vibra-bg/30 to-transparent" />
-            <span className="absolute top-3 left-3 text-xs font-semibold text-white drop-shadow">
+            <span className="absolute top-3 left-3 text-sm font-bold text-white drop-shadow">
               About the artist
             </span>
           </div>

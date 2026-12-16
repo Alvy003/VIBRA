@@ -597,6 +597,7 @@ useEffect(() => {
           </div>
 
           {/* Local Library Search & Sort */}
+          <SignedIn>
           <div className="px-3 mb-2 flex items-center justify-between gap-2">
             {isSearchOpen ? (
               <div className="flex-1 flex items-center gap-2 bg-zinc-800/80 rounded-md px-2.5 py-1.5 min-w-0">
@@ -646,6 +647,7 @@ useEffect(() => {
               <ListFilter className="size-3.5" />
             </button>
           </div>
+        </SignedIn>  
 
           {/* Library Items */}
           <ScrollArea className="flex-1 min-h-0 px-2" type="hover">

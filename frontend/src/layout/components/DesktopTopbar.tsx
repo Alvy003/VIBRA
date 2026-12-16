@@ -161,21 +161,23 @@ const DesktopTopbar = () => {
       <div className="flex items-center gap-2 flex-1 max-w-xl justify-center">
         <Tooltip>
           <TooltipTrigger asChild>
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                cn(
-                  "size-10 rounded-full flex items-center justify-center transition-colors shrink-0 focus:outline-none",
-                  isActive
-                    ? "bg-zinc-800 text-white"
-                    : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
-                )
-              }
-              aria-label="Home"
-            >
-              <HomeIcon className="size-5" />
-            </NavLink>
+            <span className="inline-flex">
+              <NavLink
+                to="/"
+                end
+                className={({ isActive }) =>
+                  cn(
+                    "size-10 rounded-full flex items-center justify-center transition-colors shrink-0 focus:outline-none",
+                    isActive
+                      ? "bg-zinc-800 text-white"
+                      : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
+                  )
+                }
+                aria-label="Home"
+              >
+                <HomeIcon className="size-5" />
+              </NavLink>
+            </span>
           </TooltipTrigger>
           <TooltipContent>Home</TooltipContent>
         </Tooltip>
@@ -227,20 +229,22 @@ const DesktopTopbar = () => {
           {isAdmin && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <NavLink
-                  to="/admin"
-                  className={({ isActive }) =>
-                    cn(
-                      "size-9 rounded-full flex items-center justify-center transition-colors focus:outline-none",
-                      isActive
-                        ? "bg-zinc-800 text-white"
-                        : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
-                    )
-                  }
-                  aria-label="Admin Dashboard"
-                >
-                  <LayoutGrid className="size-4" />
-                </NavLink>
+                <span className="inline-flex">
+                  <NavLink
+                    to="/admin"
+                    className={({ isActive }) =>
+                      cn(
+                        "size-9 rounded-full flex items-center justify-center transition-colors focus:outline-none",
+                        isActive
+                          ? "bg-zinc-800 text-white"
+                          : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
+                      )
+                    }
+                    aria-label="Admin Dashboard"
+                  >
+                    <LayoutGrid className="size-4" />
+                  </NavLink>
+                </span>
               </TooltipTrigger>
               <TooltipContent>Admin Dashboard</TooltipContent>
             </Tooltip>
@@ -266,23 +270,25 @@ const DesktopTopbar = () => {
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <NavLink
-                to="/chat"
-                className={({ isActive }) =>
-                  cn(
-                    "relative size-9 rounded-full flex items-center justify-center transition-colors focus:outline-none",
-                    isActive
-                      ? "bg-zinc-800 text-white"
-                      : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
-                  )
-                }
-                aria-label="Messages"
-              >
-                <MessageCircle className="size-4" />
-                {totalUnread > 0 && (
-                  <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />
-                )}
-              </NavLink>
+              <span className="inline-flex">
+                <NavLink
+                  to="/chat"
+                  className={({ isActive }) =>
+                    cn(
+                      "relative size-9 rounded-full flex items-center justify-center transition-colors focus:outline-none",
+                      isActive
+                        ? "bg-zinc-800 text-white"
+                        : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
+                    )
+                  }
+                  aria-label="Messages"
+                >
+                  <MessageCircle className="size-4" />
+                  {totalUnread > 0 && (
+                    <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />
+                  )}
+                </NavLink>
+              </span>
             </TooltipTrigger>
             <TooltipContent>Messages</TooltipContent>
           </Tooltip>

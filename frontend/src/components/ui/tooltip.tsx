@@ -65,7 +65,17 @@ const TooltipTrigger = React.forwardRef<
   }
 
   return (
-    <TooltipPrimitive.Trigger ref={ref} asChild={asChild} {...props}>
+    <TooltipPrimitive.Trigger
+      ref={ref}
+      asChild={asChild}
+      onFocus={(e) => {
+        if (!e.currentTarget.matches(":focus-visible")) {
+          e.preventDefault()
+        }
+        props.onFocus?.(e)
+      }}
+      {...props}
+    >
       {children}
     </TooltipPrimitive.Trigger>
   )

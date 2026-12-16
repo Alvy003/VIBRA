@@ -27,7 +27,7 @@ const LyricsLoadingSkeleton = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.06, duration: 0.3 }}
           className="relative overflow-hidden rounded-full"
-          style={{ width: `${width}%`, maxWidth: "320px" }}
+          style={{ width: `${width}%` }}
         >
           <div className="h-4 rounded-full bg-white/[0.06]" />
           <motion.div
@@ -52,89 +52,79 @@ const LyricsLoadingSkeleton = () => {
 
 // ─── No Lyrics Fallback (Spotify-style) ───
 const NoLyricsView = ({ variant }: { variant: "desktop" | "mobile" }) => {
-  const lines = [
-    { text: "♪", style: "symbol" },
-    { text: "", style: "gap" },
-    { text: "Lyrics aren't available", style: "heading" },
-    { text: "for this song", style: "subheading" },
-    { text: "", style: "gap" },
-    { text: "Enjoy the music", style: "body" },
-    { text: "and feel the rhythm", style: "body" },
-    { text: "", style: "gap" },
-    { text: "♪  ♪  ♪", style: "symbol" },
-  ];
-
   return (
-    <div className="flex flex-col items-center justify-center h-full px-8">
-      {lines.map((line, i) => (
-        <motion.p
-          key={i}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            delay: 0.15 + i * 0.08,
-            duration: 0.5,
-            ease: [0.25, 0.46, 0.45, 0.94],
-          }}
-          className={cn(
-            "text-center leading-relaxed select-none",
-            line.style === "symbol" && "text-3xl text-white/10 my-2",
-            line.style === "heading" &&
-              cn(
-                "font-bold text-white/40 mt-1",
-                variant === "mobile" ? "text-xl" : "text-2xl"
-              ),
-            line.style === "subheading" &&
-              cn(
-                "text-white/25 mb-1",
-                variant === "mobile" ? "text-base" : "text-lg"
-              ),
-            line.style === "gap" && "h-3",
-            line.style === "body" &&
-              cn(
-                "text-white/15",
-                variant === "mobile" ? "text-sm" : "text-base"
-              )
-          )}
-        >
-          {line.text}
-        </motion.p>
-      ))}
+    <div
+      className={cn(
+        "flex items-center justify-center h-full",
+        variant === "mobile" ? "px-8" : "px-12"
+      )}
+    >
+      <motion.p
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          delay: 0.15,
+          duration: 0.5,
+          ease: [0.25, 0.46, 0.45, 0.94],
+        }}
+        className={cn(
+          "text-left font-bold text-white/95 tracking-tight leading-snug select-none",
+          variant === "mobile" ? "text-xl max-w-[270px]" : "text-[28px] max-w-[440px]"
+        )}
+      >
+        Hmm. We don&apos;t know the lyrics
+        <br />
+        for this one.
+      </motion.p>
     </div>
   );
 };
 
-// ─── Unsynced Lyrics View ───
-const UnsyncedLyricsView = ({ variant }: { variant: "desktop" | "mobile" }) => {
-  const { unsyncedLyrics, plainLyrics } = useLyricsStore();
-  const text = unsyncedLyrics || plainLyrics;
 
-  if (!text) return <NoLyricsView variant={variant} />;
-
+// ─── Shared Plain / Unsynced Lyrics View ───
+export const PlainLyricsView = ({
+  text,
+  variant,
+  dominantColor,
+}: {
+  text: string;
+  variant: "desktop" | "mobile";
+  dominantColor?: string;
+}) => {
   const lines = text.split("\n");
 
   return (
     <div
       className={cn(
         "h-full overflow-y-auto overscroll-contain scroll-smooth",
-        variant === "mobile" ? "px-6 pt-6 pb-36" : "px-8 pt-20 pb-28"
+        variant === "mobile" ? "px-6 pt-8 pb-36" : "px-8 pt-20 pb-28"
       )}
     >
-      <div className="flex flex-col items-center gap-2">
+      <div
+        className={cn(
+          "mx-auto flex flex-col",
+          variant === "mobile" ? "max-w-lg gap-3" : "max-w-2xl gap-4"
+        )}
+      >
         {lines.map((line, i) => {
           const trimmed = line.trim();
           if (!trimmed) return <div key={i} className="h-4" />;
           return (
             <motion.p
               key={i}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: Math.min(i * 0.02, 0.5), duration: 0.3 }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: Math.min(i * 0.02, 0.4), duration: 0.3 }}
+              style={{
+                color: dominantColor
+                  ? `color-mix(in oklch, ${dominantColor} 22%, #ffffff)`
+                  : "rgba(255, 255, 255, 0.9)",
+              }}
               className={cn(
-                "text-center leading-relaxed max-w-lg",
+                "text-left leading-[1.4] tracking-tight transition-colors duration-500",
                 variant === "mobile"
-                  ? "text-[17px] font-semibold text-white/60"
-                  : "text-xl font-bold text-white/50"
+                  ? "text-[21px] font-bold"
+                  : "text-[26px] lg:text-[30px] font-bold"
               )}
             >
               {trimmed}
@@ -143,6 +133,28 @@ const UnsyncedLyricsView = ({ variant }: { variant: "desktop" | "mobile" }) => {
         })}
       </div>
     </div>
+  );
+};
+
+// ─── Unsynced Lyrics View ───
+const UnsyncedLyricsView = ({
+  variant,
+  dominantColor,
+}: {
+  variant: "desktop" | "mobile";
+  dominantColor?: string;
+}) => {
+  const { unsyncedLyrics, plainLyrics } = useLyricsStore();
+  const text = unsyncedLyrics || plainLyrics;
+
+  if (!text) return <NoLyricsView variant={variant} />;
+
+  return (
+    <PlainLyricsView
+      text={text}
+      variant={variant}
+      dominantColor={dominantColor}
+    />
   );
 };
 

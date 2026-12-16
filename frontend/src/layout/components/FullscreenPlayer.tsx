@@ -170,7 +170,7 @@ const FullscreenPlayer = () => {
         </header>
 
         {/* Center Area: Lyrics or Album Art */}
-        <div className="flex-1 min-h-0 flex items-center justify-center px-6 sm:px-12 pb-8 overflow-hidden">
+        <div className="flex-1 min-h-0 flex items-center justify-center px-6 sm:px-12 pb-20 overflow-hidden">
           {isFullscreenLyrics ? (
             <div className="w-full max-w-6xl h-full flex flex-col min-h-0 overflow-hidden [&_.overflow-y-auto]:[scrollbar-width:none] [&_.overflow-y-auto]:[-ms-overflow-style:none] [&_.overflow-y-auto::-webkit-scrollbar]:hidden">
               <LyricsContainer variant="desktop" />

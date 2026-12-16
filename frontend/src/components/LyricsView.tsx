@@ -2,8 +2,9 @@
 import { useEffect, useRef, useCallback } from "react";
 import { useLyricsStore } from "@/stores/useLyricsStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
-import { MicVocal } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PlainLyricsView } from "./LyricsContainer";
+import { useDominantColor } from "@/hooks/useDominantColor";
 
 interface LyricsViewProps {
   variant: "mobile" | "desktop";
@@ -19,6 +20,9 @@ const LyricsView = ({ variant, className, onUserScroll }: LyricsViewProps) => {
     currentLineIndex,
     setCurrentLineIndex,
   } = useLyricsStore();
+  const { currentSong } = usePlayerStore();
+
+  const dominantColor = useDominantColor(currentSong?.imageUrl);
 
   const { currentTime, setCurrentTime } = usePlayerStore();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -199,7 +203,6 @@ const LyricsView = ({ variant, className, onUserScroll }: LyricsViewProps) => {
         )}>
           {syncedLyrics.map((line, index) => {
             const isActive = index === currentLineIndex;
-            const isPast = index < currentLineIndex;
 
             return (
               <div
@@ -214,18 +217,23 @@ const LyricsView = ({ variant, className, onUserScroll }: LyricsViewProps) => {
                 )}
               >
                 <p
-                  className={cn(
-                    "transition-all duration-500 ease-out leading-[1.4]",
-                    isMobile
-                      ? "text-[21px] font-bold"
-                      : "text-[28px] lg:text-[32px] font-bold",
-                    isActive && "text-white",
-                    isPast && "text-white/20",
-                    !isActive && !isPast && "text-white/25"
-                  )}
-                >
-                  {line.text}
-                </p>
+                style={{
+                  color: isActive
+                    ? "#ffffff"
+                    : dominantColor
+                    ? `color-mix(in oklch, ${dominantColor} 38%, rgba(255, 255, 255, 0.36))`
+                    : "rgba(255, 255, 255, 0.3)",
+                }}
+                className={cn(
+                  "transition-all duration-500 ease-out leading-[1.4]",
+                  isMobile
+                    ? "text-[21px] font-bold"
+                    : "text-[28px] lg:text-[32px] font-bold",
+                  isActive && "drop-shadow-[0_2px_12px_rgba(255,255,255,0.18)]"
+                )}
+              >
+                {line.text}
+              </p>
               </div>
             );
           })}
@@ -239,62 +247,12 @@ const LyricsView = ({ variant, className, onUserScroll }: LyricsViewProps) => {
 
   // Plain lyrics
   if (plainLyrics) {
-    const lines = plainLyrics.split("\n");
-
     return (
-      <div
-        ref={containerRef}
-        className={cn(
-          "overflow-y-auto overscroll-contain",
-          "h-full",
-          className
-        )}
-        style={{
-          WebkitOverflowScrolling: "touch",
-          maskImage:
-            "linear-gradient(to bottom, transparent 0%, black 5%, black 92%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0%, black 5%, black 92%, transparent 100%)",
-        }}
-      >
-        <div className={isMobile ? "h-[15vh]" : "h-[80px]"} />
-
-        <div
-          className={cn(
-            "flex items-center gap-2 mb-4",
-            isMobile ? "px-6" : "px-8 lg:px-12 max-w-3xl mx-auto"
-          )}
-        >
-          <div className="px-2.5 py-1 rounded-full bg-white/10 flex items-center gap-1.5">
-            <MicVocal className="w-3 h-3 text-white/50" />
-            <span className="text-[10px] text-white/50 font-medium uppercase tracking-wider">
-              Lyrics
-            </span>
-          </div>
-        </div>
-
-        <div className={cn(
-          "space-y-0.5",
-          isMobile ? "px-6" : "px-8 lg:px-12 max-w-3xl mx-auto"
-        )}>
-          {lines.map((line, index) => (
-            <p
-              key={index}
-              className={cn(
-                "leading-[1.5]",
-                isMobile
-                  ? "text-[17px] font-medium text-white/50"
-                  : "text-xl font-medium text-white/50",
-                line.trim() === "" && "h-4"
-              )}
-            >
-              {line || "\u00A0"}
-            </p>
-          ))}
-        </div>
-
-        <div className={isMobile ? "h-[25vh]" : "h-[120px]"} />
-      </div>
+      <PlainLyricsView
+        text={plainLyrics}
+        variant={isMobile ? "mobile" : "desktop"}
+        dominantColor={dominantColor}
+      />
     );
   }
 
