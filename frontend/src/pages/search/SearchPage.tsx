@@ -103,7 +103,7 @@ const HorizontalRail = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             onClick={() => scroll("left")}
-            className="absolute left-0 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
+            className="absolute left-0 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-vibra-bg/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
           >
             <ChevronLeft className="w-5 h-5 text-white" />
           </motion.button>
@@ -116,7 +116,7 @@ const HorizontalRail = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             onClick={() => scroll("right")}
-            className="absolute right-0 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
+            className="absolute right-0 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-vibra-bg/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
           >
             <ChevronRight className="w-5 h-5 text-white" />
           </motion.button>
@@ -189,7 +189,7 @@ const MusicPlaceholder = ({
     <div
       className={cn(
         "w-full h-full flex items-center justify-center",
-        "bg-gradient-to-br from-zinc-800 via-zinc-800/80 to-zinc-900",
+        "bg-gradient-to-br from-zinc-800 via-zinc-800/80 to-vibra-bg",
         roundedMap[rounded],
         className
       )}
@@ -207,7 +207,7 @@ const MusicPlaceholder = ({
           >
             <div
               className={cn(
-                "rounded-full bg-zinc-900",
+                "rounded-full bg-vibra-bg",
                 iconSize === "sm" && "w-2 h-2",
                 iconSize === "md" && "w-4 h-4",
                 iconSize === "lg" && "w-5 h-5"
@@ -520,7 +520,7 @@ useEffect(() => {
   };
 
   return (
-    <main className="h-full rounded-lg bg-zinc-900 overflow-hidden">
+    <main className="h-full rounded-lg bg-vibra-bg overflow-hidden">
       <Topbar />
 
       <div
@@ -538,7 +538,7 @@ useEffect(() => {
       >
         <div className="px-4 sm:px-6 pt-0 lg:pt-4">
           {/* Mobile Search Bar */}
-          <div className="lg:hidden sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-gradient-to-b from-zinc-900/95 to-zinc-900/80 backdrop-blur-md">
+          <div className="lg:hidden sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 bg-gradient-to-b from-vibra-bg/95 to-vibra-bg/80 backdrop-blur-md">
             <div className="py-3">
               <div className="relative w-full">
                 <Search

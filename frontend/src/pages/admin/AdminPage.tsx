@@ -24,7 +24,7 @@ const AdminPage = () => {
 
   if (!isAdmin) {
     return (
-      <div className="h-full flex items-center justify-center bg-zinc-900">
+      <div className="h-full flex items-center justify-center bg-vibra-bg">
         <div className="text-center">
           <div className="text-4xl mb-4">🔒</div>
           <h1 className="text-xl font-semibold text-white mb-2">Access Denied</h1>
@@ -36,7 +36,7 @@ const AdminPage = () => {
 
   return (
     <ScrollArea className="h-full">
-      <div className="min-h-full bg-gradient-to-b from-zinc-900 via-zinc-900 to-black text-zinc-100">
+      <div className="min-h-full bg-gradient-to-b from-vibra-bg via-vibra-bg to-black text-zinc-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
           <Header />
           <DashboardStats />

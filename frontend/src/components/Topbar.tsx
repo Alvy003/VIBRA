@@ -33,7 +33,7 @@ const Topbar = ({ className }: TopbarProps) => {
   return (
     <div
       className={cn(
-        "flex md:hidden items-center justify-between p-4 sticky top-0 bg-zinc-900/75 backdrop-blur-md z-10 text-white/95",
+        "flex md:hidden items-center justify-between p-4 sticky top-0 bg-vibra-bg/75 backdrop-blur-md z-10 text-white/95",
         className
       )}
     >

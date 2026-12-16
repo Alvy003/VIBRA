@@ -321,7 +321,7 @@ const EditSongDialog = ({ isOpen, onClose, song }: EditSongDialogProps) => {
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: "spring", duration: 0.3 }}
-          className="bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-800 w-full max-w-lg overflow-hidden"
+          className="bg-vibra-bg rounded-2xl shadow-2xl border border-zinc-800 w-full max-w-lg overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}

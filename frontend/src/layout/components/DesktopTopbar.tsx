@@ -165,7 +165,7 @@ const DesktopTopbar = () => {
               "size-10 rounded-full flex items-center justify-center transition-colors shrink-0",
               isActive
                 ? "bg-zinc-800 text-white"
-                : "bg-zinc-900 text-vibra-secondary hover:text-white hover:bg-zinc-800"
+                : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
             )
           }
           title="Home"
@@ -183,7 +183,7 @@ const DesktopTopbar = () => {
               onFocus={() => setIsDropdownOpen(true)}
               onKeyDown={handleKeyDown}
               placeholder="What do you want to play?"
-              className="peer w-full h-10 pl-10 pr-9 rounded-full bg-zinc-900 hover:bg-zinc-800/90 focus:bg-zinc-800 text-sm text-white placeholder:text-vibra-secondary border-2 border-transparent focus:border-white outline-none transition-colors"
+              className="peer w-full h-10 pl-10 pr-9 rounded-full bg-vibra-bg hover:bg-zinc-800/90 focus:bg-zinc-800 text-sm text-white placeholder:text-vibra-secondary border-2 border-transparent focus:border-white outline-none transition-colors"
             />
             <Search className="size-4 text-vibra-secondary peer-focus:text-white transition-colors absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             {searchQuery && (
@@ -224,7 +224,7 @@ const DesktopTopbar = () => {
                   "size-9 rounded-full flex items-center justify-center transition-colors",
                   isActive
                     ? "bg-zinc-800 text-white"
-                    : "bg-zinc-900 text-vibra-secondary hover:text-white hover:bg-zinc-800"
+                    : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
                 )
               }
               title="Admin Dashboard"
@@ -239,7 +239,7 @@ const DesktopTopbar = () => {
               "size-9 rounded-full flex items-center justify-center transition-colors",
               isFriendsOpen
                 ? "bg-zinc-800 text-white"
-                : "bg-zinc-900 text-vibra-secondary hover:text-white hover:bg-zinc-800"
+                : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
             )}
             title="Friend Activity"
             aria-label="Friend Activity"
@@ -254,7 +254,7 @@ const DesktopTopbar = () => {
                 "relative size-9 rounded-full flex items-center justify-center transition-colors",
                 isActive
                   ? "bg-zinc-800 text-white"
-                  : "bg-zinc-900 text-vibra-secondary hover:text-white hover:bg-zinc-800"
+                  : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
               )
             }
             title="Messages"
@@ -269,7 +269,7 @@ const DesktopTopbar = () => {
             to="/profile"
             className={({ isActive }) =>
               cn(
-                "size-9 rounded-full overflow-hidden border-2 transition-colors flex items-center justify-center bg-zinc-900",
+                "size-9 rounded-full overflow-hidden border-2 transition-colors flex items-center justify-center bg-vibra-bg",
                 isActive ? "border-white" : "border-transparent hover:border-white/40"
               )
             }

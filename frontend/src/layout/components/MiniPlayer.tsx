@@ -316,7 +316,7 @@ const MiniPlayer = () => {
               className="relative flex items-center gap-3 h-16 cursor-pointer rounded-xl overflow-hidden shadow-2xl"
               onClick={() => setIsExpanded(true)}
               style={{
-                background: 'linear-gradient(135deg, rgba(39,39,42,0.98) 0%, rgba(24,24,27,0.98) 100%)',
+                background: 'linear-gradient(135deg, rgba(39,39,42,0.98) 0%, rgb(var(--vibra-bg-rgb) / 0.98) 100%)',
               }}
             >
               {/* Background blur */}

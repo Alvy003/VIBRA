@@ -1,16 +1,14 @@
 // src/pages/external/ExternalAlbumPage.tsx
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { SharpPlay, SharpPause } from "@/components/SharpIcons";
+import { SharpPlay, SharpPause, SharpShuffle } from "@/components/SharpIcons";
 import { useParams, useNavigate } from "react-router-dom";
 import { useStreamStore } from "@/stores/useStreamStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { Button } from "@/components/ui/button";
 import {
-  ChevronLeft,
   Music,
   Clock,
   Disc3,
-  Shuffle,
 } from "lucide-react";
 import { Song, ExternalSong } from "@/types";
 import { cn } from "@/lib/utils";
@@ -390,7 +388,7 @@ const ExternalAlbumPage = () => {
     return (
       <main
         ref={setContainerRef}
-        className="h-full rounded-lg overflow-hidden bg-zinc-900"
+        className="h-full rounded-lg overflow-hidden bg-vibra-bg"
       >
         <div className="h-full overflow-hidden">
           <div
@@ -436,7 +434,7 @@ const ExternalAlbumPage = () => {
   // ─── Not Found ───
   if (!album) {
     return (
-      <main className="h-full rounded-lg bg-gradient-to-b from-zinc-800 to-zinc-900 flex flex-col items-center justify-center gap-4">
+      <main className="h-full rounded-lg bg-gradient-to-b from-zinc-800 to-vibra-bg flex flex-col items-center justify-center gap-4">
         <Disc3 className="w-12 h-12 text-zinc-600" />
         <p className="text-zinc-400">Album not found</p>
         <button
@@ -468,7 +466,7 @@ const ExternalAlbumPage = () => {
           style={{
             backgroundColor:
               colors.primary === "transparent"
-                ? "rgb(24, 24, 27)"
+                ? "rgb(var(--vibra-bg-rgb))"
                 : colors.secondary,
           }}
         >
@@ -478,63 +476,6 @@ const ExternalAlbumPage = () => {
               !isCompact && "gap-3 px-4 py-3"
             )}
           >
-            <button
-              onClick={() => navigate(-1)}
-              className="p-1.5 rounded-full hover:bg-white/10 active:bg-white/20 transition-colors shrink-0"
-            >
-              <ChevronLeft className="w-5 h-5 text-white" />
-            </button>
-
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <div
-                className={cn(
-                  "shrink-0 overflow-hidden rounded",
-                  isCompact ? "w-8 h-8" : "w-9 h-9"
-                )}
-              >
-                {album.imageUrl ? (
-                  <img
-                    src={album.imageUrl}
-                    alt=""
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-zinc-700 flex items-center justify-center">
-                    <Disc3 className="w-4 h-4 text-zinc-500" />
-                  </div>
-                )}
-              </div>
-
-              <span
-                className={cn(
-                  "font-semibold text-white truncate",
-                  isCompact && "text-sm"
-                )}
-              >
-                {album.title}
-              </span>
-            </div>
-
-            <Button
-              onClick={() => setIsShuffle(!isShuffle)}
-              size="icon"
-              variant="ghost"
-              className={cn(
-                "rounded-full shrink-0 transition-all duration-300",
-                isShuffle
-                  ? "border border-primary/50 text-primary bg-primary/20"
-                  : "border border-white/20 text-white/70 hover:text-white",
-                isCompact ? "w-8 h-8" : "w-9 h-9"
-              )}
-            >
-              <Shuffle
-                className={cn(
-                  "transition-all duration-300",
-                  isCompact ? "h-4 w-4" : "h-5 w-5"
-                )}
-              />
-            </Button>
-
             <Button
               onClick={handlePlayPauseAlbum}
               size="icon"
@@ -563,22 +504,16 @@ const ExternalAlbumPage = () => {
               )}
             </Button>
 
-            <SaveToLibraryButton
-            itemData={{
-                type: "album",
-                source: (source as "jiosaavn" | "youtube") || "jiosaavn",
-                externalId: album?.externalId || `jiosaavn_album_${id}`,
-                title: album?.title || "",
-                artist: album?.artist || "",
-                description: "",
-                imageUrl: album?.imageUrl || "",
-                year: null,
-                language: album?.language || null,
-                songCount: album?.songCount || album?.songs?.length || 0,
-            }}
-            size={isCompact ? "sm" : "md"}
-            />
-
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <span
+                className={cn(
+                  "font-semibold text-white truncate",
+                  isCompact && "text-sm"
+                )}
+              >
+                {album.title}
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -604,37 +539,24 @@ const ExternalAlbumPage = () => {
                   180deg,
                   ${colors.primary} 0%,
                   ${colors.secondary} 40%,
-                  rgba(24,24,27,0.95) 69%,
-                  rgb(24,24,27) 100%
+                  rgb(var(--vibra-bg-rgb) / 0.95) 69%,
+                  rgb(var(--vibra-bg-rgb)) 100%
                 )
               `,
             }}
           />
 
           {/* Base background */}
-          <div className="absolute inset-0 bg-zinc-900 -z-10" />
+          <div className="absolute inset-0 bg-vibra-bg -z-10" />
 
           <div className="relative z-10">
-            {/* ─── Back Button (Mobile) ─── */}
-            <div className="sticky top-0 z-20 p-3">
-              <button
-                onClick={() => navigate(-1)}
-                className={cn(
-                  "p-2 rounded-full bg-black/40 backdrop-blur-sm active:bg-white/10 transition-all duration-300",
-                  showStickyHeader && "opacity-0 pointer-events-none"
-                )}
-              >
-                <ChevronLeft className="w-5 h-5 text-white" />
-              </button>
-            </div>
-
             {/* ─── Album Header ─── */}
             <div
               className={cn(
-                "flex flex-col items-center gap-4 pb-6 -mt-12 transition-all duration-300 ease-out",
+                "flex flex-col items-center gap-4 pb-6 transition-all duration-300 ease-out",
                 isCompact ? "p-4" : isMedium ? "p-5" : "p-6",
                 showFullDetails &&
-                  "md:flex-row md:items-end md:gap-6 md:pb-8 md:mt-0"
+                  "md:flex-row md:items-end md:gap-6 md:pb-8"
               )}
             >
               {/* Album Cover */}
@@ -680,7 +602,7 @@ const ExternalAlbumPage = () => {
               >
                 <p
                   className={cn(
-                    "font-semibold uppercase tracking-widest text-white/60 transition-all duration-300",
+                    "font-semibold uppercase tracking-widest text-vibra-secondary transition-all duration-300",
                     isCompact ? "text-[10px]" : "text-xs"
                   )}
                 >
@@ -688,19 +610,19 @@ const ExternalAlbumPage = () => {
                 </p>
                 <h1
                   className={cn(
-                    "font-bold my-2 text-white leading-tight transition-all duration-300 ease-out",
+                    "font-bold my-2 text-white leading-tight line-clamp-2 transition-all duration-300 ease-out",
                     isCompact
                       ? "text-xl"
                       : isMedium
                         ? "text-2xl"
-                        : "text-3xl sm:text-4xl md:text-5xl lg:text-6xl md:my-3"
+                        : "text-2xl sm:text-3xl md:text-4xl lg:text-[42px] md:my-2"
                   )}
                 >
                   {album.title}
                 </h1>
                 <div
                   className={cn(
-                    "flex flex-wrap items-center justify-center gap-1.5 text-white/70 transition-all duration-300",
+                    "flex flex-wrap items-center justify-center gap-1.5 text-vibra-secondary transition-all duration-300",
                     showFullDetails && "md:justify-start",
                     isCompact ? "text-xs" : "text-sm"
                   )}
@@ -738,13 +660,13 @@ const ExternalAlbumPage = () => {
 
             {/* ─── Transition Scrim ─── */}
             <div className="relative h-16 -mt-8 z-10">
-              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-zinc-900" />
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-vibra-bg" />
             </div>
 
             {/* ─── Action Bar ─── */}
             <div
               className={cn(
-                "pb-4 flex items-center gap-3 transition-all duration-300 ease-out",
+                "relative z-20 bg-vibra-bg pb-4 flex items-center gap-3 transition-all duration-300 ease-out",
                 isCompact
                   ? "px-4 justify-center"
                   : isMedium
@@ -752,27 +674,6 @@ const ExternalAlbumPage = () => {
                     : "px-6 justify-center md:justify-start"
               )}
             >
-              <Button
-                onClick={() => setIsShuffle(!isShuffle)}
-                size="icon"
-                variant="ghost"
-                className={cn(
-                  "rounded-full border transition-all duration-300 ease-out",
-                  isShuffle
-                    ? "border-primary/50 text-primary bg-primary/20"
-                    : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
-                  isCompact ? "w-10 h-10" : "w-12 h-12"
-                )}
-                title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
-              >
-                <Shuffle
-                  className={cn(
-                    "transition-all duration-300",
-                    isCompact ? "h-4 w-4" : "h-5 w-5"
-                  )}
-                />
-              </Button>
-
               <Button
                 onClick={handlePlayPauseAlbum}
                 size="icon"
@@ -785,20 +686,38 @@ const ExternalAlbumPage = () => {
                 {isAlbumPlaying ? (
                   <SharpPause
                     className={cn(
-                      "text-black",
-                      isCompact ? "h-5 w-5" : "h-7 w-7"
+                      "text-black h-6 w-6"
                     )}
                     fill="black"
                    />
                 ) : (
                   <SharpPlay
                     className={cn(
-                      "text-black ml-0.5",
-                      isCompact ? "h-5 w-5" : "h-7 w-7"
+                      "text-black ml-0.5 h-6 w-6"
                     )}
                     fill="black"
                    />
                 )}
+              </Button>
+
+              <Button
+                onClick={() => setIsShuffle(!isShuffle)}
+                size="icon"
+                variant="ghost"
+                className={cn(
+                  "rounded-full transition-all duration-300 ease-out hover:scale-105 active:scale-95 hover:bg-transparent",
+                  isShuffle
+                    ? "text-primary"
+                    : "text-vibra-secondary hover:text-white",
+                  isCompact ? "w-10 h-10" : "w-12 h-12"
+                )}
+                title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
+              >
+                <SharpShuffle
+                  className={cn(
+                    "transition-all duration-300 h-6 w-6"
+                  )}
+                />
               </Button>
               <SaveToLibraryButton
                 itemData={{
@@ -820,7 +739,7 @@ const ExternalAlbumPage = () => {
 
             {/* ─── Songs Section ─── */}
             <div className="relative min-h-[50vh]">
-              <div className="absolute inset-0 bg-zinc-900" />
+              <div className="absolute inset-0 bg-vibra-bg" />
               <div className="relative">
                 {/* Table Header - Full width only */}
                 {showFullDetails && (

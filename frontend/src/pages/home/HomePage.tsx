@@ -182,7 +182,7 @@ const HorizontalRail = ({
   };
 
   return (
-    <div className={cn("relative -mx-2.5 -mt-2.5", className)} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
+    <div className={cn("relative -mt-2.5", className)} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
       <AnimatePresence>
         {!isTouchDevice && isHovered && canScrollLeft && (
           <motion.button
@@ -190,7 +190,7 @@ const HorizontalRail = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             onClick={() => scroll("left")}
-            className="absolute left-2 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
+            className="absolute left-3 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-vibra-bg/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
           >
             <ChevronLeft className="w-5 h-5 text-white" />
           </motion.button>
@@ -203,7 +203,7 @@ const HorizontalRail = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             onClick={() => scroll("right")}
-            className="absolute right-2 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
+            className="absolute right-3 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-vibra-bg/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
           >
             <ChevronRight className="w-5 h-5 text-white" />
           </motion.button>
@@ -212,17 +212,17 @@ const HorizontalRail = ({
       {canScrollLeft && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-zinc-900/90 to-transparent z-[5]"
+          className="pointer-events-none absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-r from-vibra-bg via-vibra-bg/60 to-transparent z-[5]"
         />
       )}
       {canScrollRight && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-zinc-900/90 to-transparent z-[5]"
+          className="pointer-events-none absolute right-0 top-0 bottom-0 w-14 bg-gradient-to-l from-vibra-bg via-vibra-bg/60 to-transparent z-[5]"
         />
       )}
       <div ref={scrollRef} className="overflow-x-auto overflow-y-hidden scrollbar-none scroll-smooth" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
-        <div className="flex gap-1.5 pb-1">{children}</div>
+        <div className="flex gap-1.5 pb-1 px-1.5 sm:px-3.5 w-max">{children}</div>
       </div>
     </div>
   );
@@ -230,8 +230,8 @@ const HorizontalRail = ({
 
 // ─── Mobile Horizontal Scroll ───
 const MobileHorizontalScroll = ({ children }: { children: React.ReactNode }) => (
-  <div className="overflow-x-auto scrollbar-none -mx-4 px-4" style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}>
-    <div className="flex gap-4 pb-2 w-max">{children}</div>
+  <div className="overflow-x-auto scrollbar-none -mt-2.5" style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}>
+    <div className="flex gap-1.5 pb-2 px-1.5 sm:px-3.5 w-max">{children}</div>
   </div>
 );
 
@@ -392,7 +392,7 @@ const SectionHeader = ({
   gradient?: string;
   seeAllLink?: string;
 }) => (
-  <div className="flex items-center justify-between mb-3">
+  <div className="flex items-center justify-between mb-3 px-4 sm:px-6">
     <h2 className="text-lg sm:text-xl font-bold text-white/95">{title}</h2>
   </div>
 );
@@ -922,21 +922,21 @@ const HomePage = () => {
       />
 
       {/* Content Sections */}
-      <div className="px-4 sm:px-6 pb-6 space-y-8 relative z-10 pt-4">
+      <div className="pb-6 space-y-8 relative z-10 pt-4">
 
         {/* Quick Picks */}
         {quickPickSongs.length > 0 && (
           <motion.section
             {...sectionAnimation}
             transition={isFirstMount.current ? { delay: 0.3 } : { duration: 0 }}
-            className="pt-0 md:pt-2 relative"
+            className="pt-14 md:pt-2 relative"
           >
             <SectionHeader
               icon={Music2}
               title="Quick Picks"
               gradient="bg-gradient-to-br from-emerald-500/20 to-teal-500/20"
             />
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 px-4 sm:px-6">
               {quickPickSongs.map((song) => (
                 <QuickPickCard
                   key={song._id}
@@ -972,7 +972,7 @@ const HomePage = () => {
         {becauseYouPlayed && becauseYouPlayed.songs.length > 0 && (
           <LazySection fallbackHeight={280}>
             <section>
-              <div className="flex items-center justify-between mb-3 md:mb-4">
+              <div className="flex items-center justify-between mb-3 md:mb-4 px-4 sm:px-6">
                 <h2 className="text-lg sm:text-xl text-white/95">
                   {becauseYouPlayed.artistName ? (
                     <>
@@ -1074,7 +1074,7 @@ const HomePage = () => {
         {followedArtistsRecs && followedArtistsRecs.songs.length > 0 && (
           <LazySection fallbackHeight={280}>
             <section>
-              <div className="flex items-center gap-3 mb-3 md:mb-4">
+              <div className="flex items-center gap-3 mb-3 md:mb-4 px-4 sm:px-6">
                 {followedArtistsRecs.artistImage && (
                   <img
                     src={followedArtistsRecs.artistImage}
@@ -1198,8 +1198,8 @@ const HomePage = () => {
   );
 
   return (
-    <main className="h-full bg-zinc-900 rounded-lg overflow-hidden relative">
-      <div className={cn("absolute top-0 left-0 right-0 z-50 transition-all duration-300", isScrolled ? "bg-zinc-900 shadow-lg shadow-black/20" : "bg-transparent")}>
+    <main className="h-full bg-vibra-bg rounded-lg overflow-hidden relative">
+      <div className={cn("absolute top-0 left-0 right-0 z-50 transition-all duration-300", isScrolled ? "bg-vibra-bg shadow-lg shadow-black/20" : "bg-transparent")}>
         <Topbar className="bg-transparent backdrop-blur-none" />
       </div>
 

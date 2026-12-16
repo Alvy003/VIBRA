@@ -56,7 +56,7 @@ const OnboardingModal = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 60 }}
           transition={{ type: "spring", damping: 28, stiffness: 280 }}
-          className="bg-zinc-900 w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl overflow-hidden border border-zinc-800/60 shadow-2xl shadow-black/50 max-h-[90vh] flex flex-col"
+          className="bg-vibra-bg w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl overflow-hidden border border-zinc-800/60 shadow-2xl shadow-black/50 max-h-[90vh] flex flex-col"
         >
           {/* Step Indicator */}
           <div className="flex items-center gap-1.5 px-6 pt-5 pb-1">
@@ -209,7 +209,7 @@ const OnboardingModal = () => {
                     >
                       <div className="flex -space-x-1">
                         {selectedCount > 3 && (
-                          <span className="w-6 h-6 rounded-full bg-zinc-800 border-2 border-zinc-900 flex items-center justify-center text-[10px] text-vibra-secondary font-medium">
+                          <span className="w-6 h-6 rounded-full bg-zinc-800 border-2 border-vibra-bg flex items-center justify-center text-[10px] text-vibra-secondary font-medium">
                             +{selectedCount - 3}
                           </span>
                         )}

@@ -81,7 +81,7 @@ const FriendsActivity = () => {
                       <div className="absolute -bottom-0.5 -right-0.5">
                         <div
                           className={cn(
-                            "h-2.5 w-2.5 rounded-full border-2 border-zinc-900",
+                            "h-2.5 w-2.5 rounded-full border-2 border-vibra-bg",
                             isOnline ? "bg-primary" : "bg-zinc-500"
                           )}
                         />

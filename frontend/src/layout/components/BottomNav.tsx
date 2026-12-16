@@ -36,7 +36,7 @@ const BottomNav = () => {
       <div
         className={cn(
           "relative",
-          "bg-gradient-to-b from-zinc-900/80 via-zinc-900/90 to-zinc-900",
+          "bg-gradient-to-b from-vibra-bg/80 via-vibra-bg/90 to-vibra-bg",
           "border-t border-white/0"
         )}
       >

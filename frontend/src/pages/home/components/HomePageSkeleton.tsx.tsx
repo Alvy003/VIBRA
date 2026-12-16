@@ -12,14 +12,14 @@ const Shimmer = ({ className }: { className?: string }) => (
 const HeroSkeleton = () => (
   <div className="relative h-[320px] sm:h-[360px] md:h-[380px]">
     {/* Background */}
-    <div className="absolute inset-0 bg-gradient-to-b from-zinc-800 via-zinc-800/80 to-zinc-900">
-      <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-primary/10 via-zinc-800/50 to-zinc-900" />
+    <div className="absolute inset-0 bg-gradient-to-b from-zinc-800 via-zinc-800/80 to-vibra-bg">
+      <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-primary/10 via-zinc-800/50 to-vibra-bg" />
     </div>
     
     {/* Gradient overlays */}
-    <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-zinc-900" />
-    <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/70 to-transparent" />
-    <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-zinc-900 via-zinc-900/95 to-transparent" />
+    <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-vibra-bg" />
+    <div className="absolute inset-0 bg-gradient-to-t from-vibra-bg via-vibra-bg/70 to-transparent" />
+    <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-vibra-bg via-vibra-bg/95 to-transparent" />
     
     {/* Content skeleton */}
     <div className="relative z-10 h-full flex flex-col justify-end px-4 sm:px-6 pb-6">
@@ -81,9 +81,9 @@ const HomePageSkeleton = () => (
     <HeroSkeleton />
 
     {/* Content Sections */}
-    <div className="px-4 sm:px-6 pb-6 space-y-8 bg-zinc-900 relative z-10 -mt-8 w-full max-w-full overflow-x-hidden">
+    <div className="px-4 sm:px-6 pb-6 space-y-8 bg-vibra-bg relative z-10 -mt-8 w-full max-w-full overflow-x-hidden">
       {/* Top blend */}
-      <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-transparent to-zinc-900 -translate-y-full pointer-events-none" />
+      <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-transparent to-vibra-bg -translate-y-full pointer-events-none" />
       
       {/* Quick Picks Section */}
       <section className="pt-4">

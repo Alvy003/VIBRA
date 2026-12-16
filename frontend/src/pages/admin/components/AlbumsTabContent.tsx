@@ -31,7 +31,7 @@ const AlbumsTabContent = () => {
   };
 
   return (
-    <Card className="bg-zinc-900/80 border-zinc-800/50 shadow-xl">
+    <Card className="bg-vibra-bg/80 border-zinc-800/50 shadow-xl">
       <CardHeader className="pb-4">
         <div className="flex flex-col gap-4">
           {/* Header Row */}

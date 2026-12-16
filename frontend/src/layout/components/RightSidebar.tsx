@@ -57,7 +57,7 @@ const RightSidebar = () => {
     return (
       <TooltipProvider>
         <div 
-          className="h-full rounded-lg bg-zinc-900 flex items-center justify-center"
+          className="h-full rounded-lg bg-vibra-bg flex items-center justify-center"
           onMouseEnter={() => !isTouch && setIsHovered(true)}
           onMouseLeave={() => !isTouch && setIsHovered(false)}
         >
@@ -76,7 +76,7 @@ const RightSidebar = () => {
                 )} />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="left" sideOffset={12} className="bg-zinc-900 text-white border-zinc-800">
+            <TooltipContent side="left" sideOffset={12} className="bg-vibra-bg text-white border-zinc-800">
               Expand sidebar
             </TooltipContent>
           </Tooltip>
@@ -89,7 +89,7 @@ const RightSidebar = () => {
   return (
     <TooltipProvider>
       <div 
-        className="h-full rounded-lg bg-zinc-900 flex flex-col overflow-hidden group/right"
+        className="h-full rounded-lg bg-vibra-bg flex flex-col overflow-hidden group/right"
         onMouseEnter={() => !isTouch && setIsHovered(true)}
         onMouseLeave={() => !isTouch && setIsHovered(false)}
       >
@@ -117,7 +117,7 @@ const RightSidebar = () => {
                   )}
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="left" className="bg-zinc-900 text-white border-zinc-800">
+              <TooltipContent side="left" className="bg-vibra-bg text-white border-zinc-800">
                 Collapse sidebar
               </TooltipContent>
             </Tooltip>

@@ -67,7 +67,7 @@ const CollectionItemSkeleton = ({
 );
 
 const MobileLibraryPageSkeleton = () => (
-  <main className="h-full bg-gradient-to-b from-zinc-800 via-zinc-900 to-zinc-900 rounded-lg overflow-hidden">
+  <main className="h-full bg-gradient-to-b from-zinc-800 via-vibra-bg to-vibra-bg rounded-lg overflow-hidden">
     <Topbar />
 
     <ScrollArea className="h-[calc(100vh-45px)] lg:h-[calc(100vh-180px)]">
@@ -81,7 +81,7 @@ const MobileLibraryPageSkeleton = () => (
       <div className="px-4 pb-4">
         {/* Filter Chips */}
         <div
-          className="sticky top-11 z-10 backdrop-blur bg-zinc-900/70
+          className="sticky top-11 z-10 backdrop-blur bg-vibra-bg/70
           flex items-center gap-2 overflow-x-auto scrollbar-none
           -mx-4 px-4 py-1.5"
         >

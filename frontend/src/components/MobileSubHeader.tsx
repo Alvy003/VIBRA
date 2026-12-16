@@ -28,7 +28,7 @@ const MobileSubHeader = ({
     <div
       className={cn(
         "sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 mb-0",
-        "bg-gradient-to-b from-zinc-900/90 to-zinc-900/10",
+        "bg-gradient-to-b from-vibra-bg/90 to-vibra-bg/10",
         "backdrop-blur-sm",
         className
       )}

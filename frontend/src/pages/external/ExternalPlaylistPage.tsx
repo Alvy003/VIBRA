@@ -1,17 +1,15 @@
 // src/pages/external/ExternalPlaylistPage.tsx
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { SharpPlay, SharpPause } from "@/components/SharpIcons";
+import { SharpPlay, SharpPause, SharpShuffle } from "@/components/SharpIcons";
 import { useParams, useNavigate } from "react-router-dom";
 import { useStreamStore } from "@/stores/useStreamStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { Button } from "@/components/ui/button";
 import {
-  ChevronLeft,
   Music,
   Clock,
   ListMusic,
   Users,
-  Shuffle,
 } from "lucide-react";
 import { Song, ExternalSong } from "@/types";
 import { cn } from "@/lib/utils";
@@ -341,7 +339,7 @@ const ExternalPlaylistPage = () => {
   // ─── Loading ───
   if (isLoadingDetail) {
     return (
-      <main ref={setContainerRef} className="h-full rounded-lg overflow-hidden bg-zinc-900">
+      <main ref={setContainerRef} className="h-full rounded-lg overflow-hidden bg-vibra-bg">
         <div className="h-full overflow-hidden">
           <div className={cn("p-6 flex flex-col items-center gap-4", showFullDetails && "md:flex-row md:items-end")}>
             <div className={cn("rounded-lg bg-white/[0.06] animate-shimmer", isCompact ? "w-[180px] h-[180px]" : "w-[200px] h-[200px]")} />
@@ -370,7 +368,7 @@ const ExternalPlaylistPage = () => {
   // ─── Not Found ───
   if (!playlist) {
     return (
-      <main className="h-full rounded-lg bg-gradient-to-b from-zinc-800 to-zinc-900 flex flex-col items-center justify-center gap-4">
+      <main className="h-full rounded-lg bg-gradient-to-b from-zinc-800 to-vibra-bg flex flex-col items-center justify-center gap-4">
         <ListMusic className="w-12 h-12 text-zinc-600" />
         <p className="text-zinc-400">Playlist not found</p>
         <button onClick={() => navigate(-1)} className="text-sm text-primary hover:text-primary">Go back</button>
@@ -389,37 +387,9 @@ const ExternalPlaylistPage = () => {
       >
         <div
           className="border-b border-white/5"
-          style={{ backgroundColor: colors.primary === "transparent" ? "rgb(24, 24, 27)" : colors.secondary }}
+          style={{ backgroundColor: colors.primary === "transparent" ? "rgb(var(--vibra-bg-rgb))" : colors.secondary }}
         >
           <div className={cn("flex items-center gap-2 px-3 py-2.5 transition-all duration-300", !isCompact && "gap-3 px-4 py-3")}>
-            <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-white/10 active:bg-white/20 transition-colors shrink-0">
-              <ChevronLeft className="w-5 h-5 text-white" />
-            </button>
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <div className={cn("shrink-0 overflow-hidden rounded", isCompact ? "w-8 h-8" : "w-9 h-9")}>
-                {playlist.imageUrl ? (
-                  <img src={playlist.imageUrl} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-primary to-primary flex items-center justify-center">
-                    <ListMusic className="w-4 h-4 text-white/40" />
-                  </div>
-                )}
-              </div>
-              <span className={cn("font-semibold text-white truncate", isCompact && "text-sm")}>{playlist.title}</span>
-            </div>
-            <Button
-              onClick={() => setIsShuffle(!isShuffle)}
-              size="icon"
-              variant="ghost"
-              className={cn(
-                "rounded-full shrink-0 transition-all duration-300",
-                isShuffle ?
-                 "border border-primary/50 text-primary bg-primary/20" : "border border-white/20 text-white/70 hover:text-white",
-                isCompact ? "w-8 h-8" : "w-9 h-9"
-              )}
-            >
-              <Shuffle className={cn("transition-all duration-300", isCompact ? "h-4 w-4" : "h-5 w-5")} />
-            </Button>
 
             <Button
               onClick={handlePlayPause}
@@ -437,21 +407,9 @@ const ExternalPlaylistPage = () => {
               )}
             </Button>
 
-            <SaveToLibraryButton
-            itemData={{
-                type: "playlist",
-                source: (source as "jiosaavn" | "youtube") || "jiosaavn",
-                externalId: playlist?.externalId || `jiosaavn_playlist_${id}`,
-                title: playlist?.title || "",
-                artist: "",
-                description: playlist?.description || "",
-                imageUrl: playlist?.imageUrl || "",
-                year: null,
-                language: null,
-                songCount: playlist?.songCount || playlist?.songs?.length || 0,
-            }}
-            size={isCompact ? "sm" : "md"}
-            />
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <span className={cn("font-semibold text-white truncate", isCompact && "text-sm")}>{playlist.title}</span>
+            </div>
 
           </div>
         </div>
@@ -469,31 +427,19 @@ const ExternalPlaylistPage = () => {
             className="absolute inset-x-0 top-0 pointer-events-none"
             style={{
               height: "calc(var(--album-hero-height, 420px))",
-              background: `linear-gradient(180deg, ${colors.primary} 0%, ${colors.secondary} 40%, rgba(24,24,27,0.95) 69%, rgb(24,24,27) 100%)`,
+              background: `linear-gradient(180deg, ${colors.primary} 0%, ${colors.secondary} 40%, rgb(var(--vibra-bg-rgb) / 0.95) 69%, rgb(var(--vibra-bg-rgb)) 100%)`,
             }}
           />
-          <div className="absolute inset-0 bg-zinc-900 -z-10" />
+          <div className="absolute inset-0 bg-vibra-bg -z-10" />
 
           <div className="relative z-10">
-            {/* Back Button */}
-            <div className="sticky top-0 z-20 p-3">
-              <button
-                onClick={() => navigate(-1)}
-                className={cn(
-                  "p-2 rounded-full bg-black/40 backdrop-blur-sm active:bg-white/10 transition-all duration-300",
-                  showStickyHeader && "opacity-0 pointer-events-none"
-                )}
-              >
-                <ChevronLeft className="w-5 h-5 text-white" />
-              </button>
-            </div>
 
             {/* ─── Playlist Header ─── */}
             <div
               className={cn(
-                "flex flex-col items-center gap-4 pb-6 -mt-12 transition-all duration-300 ease-out",
+                "flex flex-col items-center gap-4 pb-6 transition-all duration-300 ease-out",
                 isCompact ? "p-4" : isMedium ? "p-5" : "p-6",
-                showFullDetails && "md:flex-row md:items-end md:gap-6 md:pb-8 md:mt-0"
+                showFullDetails && "md:flex-row md:items-end md:gap-6 md:pb-8"
               )}
             >
               {/* Playlist Cover */}
@@ -520,26 +466,26 @@ const ExternalPlaylistPage = () => {
               </div>
 
               {/* Playlist Info */}
-              <div className={cn("flex flex-col text-center transition-all duration-300 ease-out", showFullDetails && "md:ml-4 md:text-left md:justify-end")}>
-                <p className={cn("font-semibold uppercase tracking-widest text-white/60 transition-all duration-300", isCompact ? "text-[10px]" : "text-xs")}>
+              <div className={cn("flex flex-col min-w-0 flex-1 text-center transition-all duration-300 ease-out", showFullDetails && "md:ml-4 md:text-left md:justify-end")}>
+                <p className={cn("font-semibold uppercase tracking-widest text-vibra-secondary transition-all duration-300", isCompact ? "text-[10px]" : "text-xs")}>
                   Playlist
                 </p>
                 <h1
                   className={cn(
-                    "font-bold my-2 text-white leading-tight transition-all duration-300 ease-out",
-                    isCompact ? "text-xl" : isMedium ? "text-2xl" : "text-3xl sm:text-4xl md:text-5xl md:my-3"
+                    "font-bold my-2 text-white leading-tight line-clamp-2 transition-all duration-300 ease-out",
+                    isCompact ? "text-xl" : isMedium ? "text-2xl" : "text-2xl sm:text-3xl md:text-4xl lg:text-[42px] md:my-2"
                   )}
                 >
                   {playlist.title}
                 </h1>
                 {playlist.description && (
-                  <p className={cn("text-zinc-400 line-clamp-2 mb-2 transition-all duration-300", isCompact ? "text-xs" : "text-sm")}>
+                  <p className={cn("text-vibra-secondary line-clamp-2 break-words mb-2 max-w-xl transition-all duration-300", isCompact ? "text-xs" : "text-sm", showFullDetails ? "md:text-left" : "mx-auto")}>
                     {playlist.description}
                   </p>
                 )}
                 <div
                   className={cn(
-                    "flex flex-wrap items-center justify-center gap-1.5 text-white/70 transition-all duration-300",
+                    "flex flex-wrap items-center justify-center gap-1.5 text-vibra-secondary transition-all duration-300",
                     showFullDetails && "md:justify-start",
                     isCompact ? "text-xs" : "text-sm"
                   )}
@@ -569,30 +515,16 @@ const ExternalPlaylistPage = () => {
 
             {/* Transition Scrim */}
             <div className="relative h-16 -mt-8 z-10">
-              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-zinc-900" />
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-vibra-bg" />
             </div>
 
             {/* ─── Action Bar ─── */}
             <div
               className={cn(
-                "pb-4 flex items-center gap-3 transition-all duration-300 ease-out",
+                "relative z-20 bg-vibra-bg pb-4 flex items-center gap-3 transition-all duration-300 ease-out",
                 isCompact ? "px-4 justify-center" : isMedium ? "px-5 justify-center" : "px-6 justify-center md:justify-start"
               )}
             >
-              <Button
-                onClick={() => setIsShuffle(!isShuffle)}
-                size="icon"
-                variant="ghost"
-                className={cn(
-                  "rounded-full border transition-all duration-300 ease-out",
-                  isShuffle ? "border-primary/50 text-primary bg-primary/20" : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
-                  isCompact ? "w-10 h-10" : "w-12 h-12"
-                )}
-                title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
-              >
-                <Shuffle className={cn("transition-all duration-300", isCompact ? "h-4 w-4" : "h-5 w-5")} />
-              </Button>
-
               <Button
                 onClick={handlePlayPause}
                 size="icon"
@@ -603,10 +535,24 @@ const ExternalPlaylistPage = () => {
                 )}
               >
                 {isPlaylistPlaying ? (
-                  <SharpPause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
+                  <SharpPause className={cn("text-black h-6 w-6")} fill="black"  />
                 ) : (
-                  <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
+                  <SharpPlay className={cn("text-black ml-0.5 h-6 w-6")} fill="black"  />
                 )}
+              </Button>
+
+              <Button
+                onClick={() => setIsShuffle(!isShuffle)}
+                size="icon"
+                variant="ghost"
+                className={cn(
+                  "rounded-full transition-all duration-300 ease-out hover:scale-105 active:scale-95 hover:bg-transparent",
+                  isShuffle ? "text-primary" : "text-vibra-secondary hover:text-white",
+                  isCompact ? "w-10 h-10" : "w-12 h-12"
+                )}
+                title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
+              >
+                <SharpShuffle className={cn("transition-all duration-300 h-6 w-6")} />
               </Button>
 
               <SaveToLibraryButton
@@ -630,7 +576,7 @@ const ExternalPlaylistPage = () => {
 
             {/* ─── Songs Section (Virtualized) ─── */}
             <div className="relative min-h-[50vh]">
-              <div className="absolute inset-0 bg-zinc-900" />
+              <div className="absolute inset-0 bg-vibra-bg" />
               <div className="relative">
                 {/* Table Header */}
                 {showFullDetails && (

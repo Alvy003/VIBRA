@@ -1,6 +1,6 @@
 // src/pages/external/ExternalArtistPage.tsx
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { SharpPlay, SharpPause } from "@/components/SharpIcons";
+import { SharpPlay, SharpPause, SharpShuffle } from "@/components/SharpIcons";
 import { useParams, useNavigate } from "react-router-dom";
 import { useStreamStore } from "@/stores/useStreamStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
@@ -13,7 +13,6 @@ import {
   Disc3,
   Users,
   BadgeCheck,
-  Shuffle,
 } from "lucide-react";
 import { Song, ExternalSong, ExternalAlbum } from "@/types";
 import { cn } from "@/lib/utils";
@@ -126,7 +125,7 @@ const HorizontalRail = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             onClick={() => scroll("left")}
-            className="absolute left-0 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
+            className="absolute left-0 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-vibra-bg/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
           >
             <ChevronLeft className="w-5 h-5 text-white" />
           </motion.button>
@@ -139,7 +138,7 @@ const HorizontalRail = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             onClick={() => scroll("right")}
-            className="absolute right-0 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
+            className="absolute right-0 top-1/3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-vibra-bg/90 hover:bg-zinc-800 flex items-center justify-center shadow-lg"
           >
             <ChevronRight className="w-5 h-5 text-white" />
           </motion.button>
@@ -448,7 +447,7 @@ const ExternalArtistPage = () => {
   // ─── Loading ───
   if (isLoadingDetail) {
     return (
-      <main ref={setContainerRef} className="h-full rounded-lg overflow-hidden bg-zinc-900">
+      <main ref={setContainerRef} className="h-full rounded-lg overflow-hidden bg-vibra-bg">
         <div className="h-full overflow-hidden">
           <div className={cn("p-6 flex flex-col items-center gap-4", showFullDetails && "md:flex-row md:items-end")}>
             <div className={cn("rounded-full bg-white/[0.06] animate-shimmer", isCompact ? "w-[160px] h-[160px]" : "w-[200px] h-[200px]")} />
@@ -475,7 +474,7 @@ const ExternalArtistPage = () => {
   // ─── Not Found ───
   if (!artist) {
     return (
-      <main className="h-full rounded-lg bg-gradient-to-b from-zinc-800 to-zinc-900 flex flex-col items-center justify-center gap-4">
+      <main className="h-full rounded-lg bg-gradient-to-b from-zinc-800 to-vibra-bg flex flex-col items-center justify-center gap-4">
         <User className="w-12 h-12 text-zinc-600" />
         <p className="text-zinc-400">Artist not found</p>
         <button onClick={() => navigate(-1)} className="text-sm text-primary hover:text-primary">Go back</button>
@@ -497,58 +496,30 @@ const ExternalArtistPage = () => {
       >
         <div
           className="border-b border-white/5"
-          style={{ backgroundColor: colors.primary === "transparent" ? "rgb(24, 24, 27)" : colors.secondary }}
+          style={{ backgroundColor: colors.primary === "transparent" ? "rgb(var(--vibra-bg-rgb))" : colors.secondary }}
         >
           <div className={cn("flex items-center gap-2 px-3 py-2.5 transition-all duration-300", !isCompact && "gap-3 px-4 py-3")}>
-            <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-white/10 active:bg-white/20 transition-colors shrink-0">
-              <ChevronLeft className="w-5 h-5 text-white" />
-            </button>
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <div className={cn("shrink-0 overflow-hidden rounded-full", isCompact ? "w-8 h-8" : "w-9 h-9")}>
-                {artist.imageUrl ? (
-                  <img src={artist.imageUrl} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-zinc-700 flex items-center justify-center">
-                    <User className="w-4 h-4 text-zinc-500" />
-                  </div>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className={cn("font-semibold text-white truncate", isCompact && "text-sm")}>{artist.name}</span>
-                {artist.isVerified && <BadgeCheck className="w-4 h-4 text-blue-400 shrink-0" />}
-              </div>
-            </div>
             {hasTopSongs && (
-              <>
-                <Button
-                  onClick={() => setIsShuffle(!isShuffle)}
-                  size="icon"
-                  variant="ghost"
-                  className={cn(
-                    "rounded-full shrink-0 transition-all duration-300",
-                    isShuffle ? "text-primary bg-primary/20" : "text-white/70 hover:text-white",
-                    isCompact ? "w-8 h-8" : "w-9 h-9"
-                  )}
-                >
-                  <Shuffle className={cn("transition-all duration-300", isCompact ? "h-4 w-4" : "h-5 w-5")} />
-                </Button>
-                <Button
-                  onClick={handlePlayPause}
-                  size="icon"
-                  className={cn(
-                    "rounded-full bg-primary/90 hover:bg-primary flex items-center justify-center shadow-xl shrink-0",
-                    "transition-all duration-300 hover:scale-105 active:scale-95",
-                    isCompact ? "w-9 h-9" : "w-10 h-10"
-                  )}
-                >
-                  {isArtistPlaying ? (
-                    <SharpPause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
-                  ) : (
-                    <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
-                  )}
-                </Button>
-              </>
+              <Button
+                onClick={handlePlayPause}
+                size="icon"
+                className={cn(
+                  "rounded-full bg-primary/90 hover:bg-primary flex items-center justify-center shadow-xl shrink-0",
+                  "transition-all duration-300 hover:scale-105 active:scale-95",
+                  isCompact ? "w-9 h-9" : "w-10 h-10"
+                )}
+              >
+                {isArtistPlaying ? (
+                  <SharpPause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
+                ) : (
+                  <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
+                )}
+              </Button>
             )}
+            <div className="flex items-center gap-1.5 flex-1 min-w-0">
+              <span className={cn("font-semibold text-white truncate", isCompact && "text-sm")}>{artist.name}</span>
+              {artist.isVerified && <BadgeCheck className="w-4 h-4 text-blue-400 shrink-0" />}
+            </div>
           </div>
         </div>
       </div>
@@ -565,29 +536,16 @@ const ExternalArtistPage = () => {
             className="absolute inset-x-0 top-0 pointer-events-none"
             style={{
               height: "calc(var(--album-hero-height, 480px))",
-              background: `linear-gradient(180deg, ${colors.primary} 0%, ${colors.secondary} 35%, rgba(24,24,27,0.95) 65%, rgb(24,24,27) 100%)`,
+              background: `linear-gradient(180deg, ${colors.primary} 0%, ${colors.secondary} 35%, rgb(var(--vibra-bg-rgb) / 0.95) 65%, rgb(var(--vibra-bg-rgb)) 100%)`,
             }}
           />
-          <div className="absolute inset-0 bg-zinc-900 -z-10" />
+          <div className="absolute inset-0 bg-vibra-bg -z-10" />
 
           <div className="relative z-10">
-            {/* Back Button */}
-            <div className="sticky top-0 z-20 p-3">
-              <button
-                onClick={() => navigate(-1)}
-                className={cn(
-                  "p-2 rounded-full bg-black/40 backdrop-blur-sm active:bg-white/10 transition-all duration-300",
-                  showStickyHeader && "opacity-0 pointer-events-none"
-                )}
-              >
-                <ChevronLeft className="w-5 h-5 text-white" />
-              </button>
-            </div>
-
             {/* ─── Artist Header ─── */}
             <div
               className={cn(
-                "flex flex-col items-center gap-4 pb-6 -mt-12 transition-all duration-300 ease-out",
+                "flex flex-col items-center gap-4 pb-6 transition-all duration-300 ease-out",
                 isCompact ? "p-4" : isMedium ? "p-5" : "p-6",
                 showFullDetails && "md:flex-row md:items-end md:gap-6 md:pb-8 md:mt-0"
               )}
@@ -616,15 +574,15 @@ const ExternalArtistPage = () => {
               </div>
 
               {/* Artist Info */}
-              <div className={cn("flex flex-col text-center transition-all duration-300 ease-out", showFullDetails && "md:ml-4 md:text-left md:justify-end")}>
-                <p className={cn("font-semibold uppercase tracking-widest text-white/60 transition-all duration-300", isCompact ? "text-[10px]" : "text-xs")}>
+              <div className={cn("flex flex-col min-w-0 flex-1 text-center transition-all duration-300 ease-out", showFullDetails && "md:ml-4 md:text-left md:justify-end")}>
+                <p className={cn("font-semibold uppercase tracking-widest text-vibra-secondary transition-all duration-300", isCompact ? "text-[10px]" : "text-xs")}>
                   Artist
                 </p>
-                <div className="flex items-center justify-center gap-2 my-2">
+                <div className={cn("flex items-center justify-center gap-2 my-2", showFullDetails && "md:justify-start")}>
                   <h1
                     className={cn(
-                      "font-bold text-white leading-tight transition-all duration-300 ease-out",
-                      isCompact ? "text-2xl" : isMedium ? "text-3xl" : "text-4xl sm:text-5xl md:text-6xl",
+                      "font-bold text-white leading-tight line-clamp-2 transition-all duration-300 ease-out",
+                      isCompact ? "text-2xl" : isMedium ? "text-3xl" : "text-2xl sm:text-3xl md:text-4xl lg:text-[42px]",
                       showFullDetails && "md:text-left"
                     )}
                   >
@@ -635,13 +593,13 @@ const ExternalArtistPage = () => {
                   )}
                 </div>
                 {artist.bio && (
-                  <p className={cn("text-zinc-400 line-clamp-2 mb-2 transition-all duration-300", isCompact ? "text-xs" : "text-sm max-w-lg")}>
+                  <p className={cn("text-vibra-secondary line-clamp-2 break-words mb-2 max-w-xl transition-all duration-300", isCompact ? "text-xs" : "text-sm", showFullDetails ? "md:text-left" : "mx-auto")}>
                     {artist.bio}
                   </p>
                 )}
                 <div
                   className={cn(
-                    "flex flex-wrap items-center justify-center gap-1.5 text-white/70 transition-all duration-300",
+                    "flex flex-wrap items-center justify-center gap-1.5 text-vibra-secondary transition-all duration-300",
                     showFullDetails && "md:justify-start",
                     isCompact ? "text-xs" : "text-sm"
                   )}
@@ -670,31 +628,17 @@ const ExternalArtistPage = () => {
 
             {/* Transition Scrim */}
             <div className="relative h-16 -mt-8 z-10">
-              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-zinc-900" />
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-vibra-bg" />
             </div>
 
             {/* ─── Action Bar ─── */}
             {hasTopSongs && (
               <div
                 className={cn(
-                  "pb-4 flex items-center gap-3 transition-all duration-300 ease-out",
+                  "relative z-20 bg-vibra-bg pb-4 flex items-center gap-3 transition-all duration-300 ease-out",
                   isCompact ? "px-4 justify-center" : isMedium ? "px-5 justify-center" : "px-6 justify-center md:justify-start"
                 )}
               >
-                <Button
-                  onClick={() => setIsShuffle(!isShuffle)}
-                  size="icon"
-                  variant="ghost"
-                  className={cn(
-                    "rounded-full border transition-all duration-300 ease-out",
-                    isShuffle ? "border-primary/50 text-primary bg-primary/20" : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
-                    isCompact ? "w-10 h-10" : "w-12 h-12"
-                  )}
-                  title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
-                >
-                  <Shuffle className={cn("transition-all duration-300", isCompact ? "h-4 w-4" : "h-5 w-5")} />
-                </Button>
-
                 <Button
                   onClick={handlePlayPause}
                   size="icon"
@@ -705,17 +649,31 @@ const ExternalArtistPage = () => {
                   )}
                 >
                   {isArtistPlaying ? (
-                    <SharpPause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
+                    <SharpPause className={cn("text-black h-6 w-6")} fill="black"  />
                   ) : (
-                    <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
+                    <SharpPlay className={cn("text-black ml-0.5 h-6 w-6")} fill="black"  />
                   )}
+                </Button>
+
+                <Button
+                  onClick={() => setIsShuffle(!isShuffle)}
+                  size="icon"
+                  variant="ghost"
+                  className={cn(
+                    "rounded-full transition-all duration-300 ease-out hover:scale-105 active:scale-95 hover:bg-transparent",
+                    isShuffle ? "text-primary" : "text-vibra-secondary hover:text-white",
+                    isCompact ? "w-10 h-10" : "w-12 h-12"
+                  )}
+                  title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
+                >
+                  <SharpShuffle className={cn("transition-all duration-300 h-6 w-6")} />
                 </Button>
               </div>
             )}
 
             {/* ─── Content ─── */}
             <div className="relative">
-              <div className="absolute inset-0 bg-zinc-900" />
+              <div className="absolute inset-0 bg-vibra-bg" />
               <div className="relative space-y-8">
                 {/* Popular Songs */}
                 {hasTopSongs && (

@@ -304,7 +304,7 @@ import React, {
                 onDragStart={handleDragStart}
                 onDrag={handleDrag}
                 onDragEnd={handleDragEnd}
-                className={`fixed inset-x-0 bottom-0 bg-zinc-900 
+                className={`fixed inset-x-0 bottom-0 bg-vibra-bg 
                     rounded-t-2xl shadow-2xl flex flex-col 
                     overflow-hidden select-none
                     ${className}`}

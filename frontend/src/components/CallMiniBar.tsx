@@ -105,7 +105,7 @@ export function CallMiniBar() {
             ${isExpanded ? 'w-52' : 'w-auto'}
           `}
           style={{
-            background: 'linear-gradient(135deg, rgba(39, 39, 42, 0.98) 0%, rgba(24, 24, 27, 0.98) 100%)',
+            background: 'linear-gradient(135deg, rgba(39, 39, 42, 0.98) 0%, rgb(var(--vibra-bg-rgb) / 0.98) 100%)',
             backdropFilter: 'blur(20px)',
             border: '1px solid rgba(255, 255, 255, 0.1)',
             boxShadow: `

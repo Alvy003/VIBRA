@@ -37,7 +37,7 @@ import { formatDuration, formatFileSize } from "./utils";
 // ============================================================================
 
 export const MobileBlockScreen = () => (
-  <div className="fixed inset-0 z-50 bg-zinc-900 flex items-center justify-center p-6 sm:hidden">
+  <div className="fixed inset-0 z-50 bg-vibra-bg flex items-center justify-center p-6 sm:hidden">
     <div className="text-center space-y-4 max-w-sm">
       <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto">
         <Monitor className="w-8 h-8 text-primary" />
@@ -325,7 +325,7 @@ export const AudioPlayer = ({
   }
 
   return (
-    <div className="bg-gradient-to-br from-zinc-800/80 to-zinc-900/80 rounded-xl p-3 border border-zinc-700/50 space-y-3">
+    <div className="bg-gradient-to-br from-zinc-800/80 to-vibra-bg/80 rounded-xl p-3 border border-zinc-700/50 space-y-3">
       <audio ref={audioRef} src={audioUrl} preload="metadata" />
 
       <div className="flex items-center gap-3">
@@ -679,7 +679,7 @@ export const KeyboardShortcutsHelp = () => (
           <Keyboard className="w-4 h-4 text-zinc-500" />
         </button>
       </TooltipTrigger>
-      <TooltipContent side="left" className="bg-zinc-900 border-zinc-800 p-3 max-w-xs">
+      <TooltipContent side="left" className="bg-vibra-bg border-zinc-800 p-3 max-w-xs">
         <p className="font-medium text-white text-sm mb-2">Keyboard Shortcuts</p>
         <div className="space-y-1 text-xs text-zinc-400">
           <div className="flex justify-between gap-4">

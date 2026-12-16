@@ -63,7 +63,7 @@ const DeleteConfirmDialog = ({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: "spring", duration: 0.3 }}
-              className="bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-800 w-full max-w-sm overflow-hidden pointer-events-auto"
+              className="bg-vibra-bg rounded-2xl shadow-2xl border border-zinc-800 w-full max-w-sm overflow-hidden pointer-events-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-6">
@@ -148,7 +148,7 @@ const PlaybackControlsSongOptions: React.FC<Props> = ({ song, onClose, variant, 
         <motion.div
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="bg-zinc-900/95 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-white/10"
+          className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-white/10"
         >
           <ListStart className="h-4 w-4 text-primary" />
           <span className="text-sm">Added to queue</span>
@@ -177,7 +177,7 @@ const toggleLike = async () => {
       if (isLiked) {
         await unlikeSong(songId);
         toast.custom(
-          <div className="bg-zinc-900/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10">
+          <div className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10">
             <span className="text-sm">Removed from Liked Songs</span>
           </div>,
           { duration: 1300 }
@@ -214,7 +214,7 @@ const toggleLike = async () => {
       if (downloadState === "completed") {
         await remove();
         toast.custom(
-          <div className="bg-zinc-900/90 text-white px-4 py-2 rounded-full shadow-lg border border-white/10">
+          <div className="bg-vibra-bg/90 text-white px-4 py-2 rounded-full shadow-lg border border-white/10">
             <span className="text-sm">Removed from Downloads</span>
           </div>,
           { duration: 1500 }

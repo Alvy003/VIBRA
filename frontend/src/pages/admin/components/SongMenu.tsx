@@ -46,7 +46,7 @@ import {
             <MoreHorizontal className="w-4 h-4" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="bg-zinc-900 border-zinc-700">
+        <DropdownMenuContent className="bg-vibra-bg border-zinc-700">
           <DropdownMenuLabel>Manage Song</DropdownMenuLabel>
           <DropdownMenuSeparator />
   

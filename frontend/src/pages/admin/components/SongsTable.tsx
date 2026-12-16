@@ -282,7 +282,7 @@ const SongsTable = ({ songs: overrideSongs, hideActions = false }: SongsTablePro
       {!isMobile && (
         <div className={cn(
           "flex items-center gap-4 px-4 py-2.5 text-xs font-medium text-zinc-500 uppercase tracking-wider",
-          "border-b border-zinc-800/80 sticky top-0 bg-zinc-900/95 backdrop-blur-sm z-10"
+          "border-b border-zinc-800/80 sticky top-0 bg-vibra-bg/95 backdrop-blur-sm z-10"
         )}>
           <div className="w-10 text-center">#</div>
           <div className="w-10"></div>

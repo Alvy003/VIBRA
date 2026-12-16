@@ -122,13 +122,13 @@ const NowPlayingPanel = () => {
 
         {/* About the Artist Card (matching mobile FullScreenPlayer) */}
         <div className="rounded-lg bg-zinc-800/60 overflow-hidden">
-          <div className="relative h-40 w-full overflow-hidden bg-zinc-900">
+          <div className="relative h-40 w-full overflow-hidden bg-vibra-bg">
             <img
               src={artistImageUrl || currentSong.imageUrl || undefined}
               alt={currentSong.artist}
               className="w-full h-full object-cover opacity-65"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-vibra-bg via-vibra-bg/30 to-transparent" />
             <span className="absolute top-3 left-3 text-xs font-semibold text-white drop-shadow">
               About the artist
             </span>

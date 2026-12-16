@@ -107,7 +107,7 @@ export function CallScreen() {
       >
         {/* Static Background - Removed animations, added solid bg-black fallback */}
         <div className="absolute inset-0 bg-zinc-950">
-           <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black opacity-90" />
+           <div className="absolute inset-0 bg-gradient-to-br from-vibra-bg via-zinc-950 to-black opacity-90" />
            {/* Static Blobs - much lighter on GPU than animated ones */}
            <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-primary/20 blur-[60px]" />
            <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-primary/10 blur-[60px]" />
@@ -148,7 +148,7 @@ export function CallScreen() {
             <Avatar className={`size-36 mx-auto ring-4 ${
               isIncoming ? "ring-primary/60" :
               status === "connected" ? "ring-primary/60" : "ring-yellow-500/40"
-            } shadow-2xl relative bg-zinc-900`}>
+            } shadow-2xl relative bg-vibra-bg`}>
               <AvatarImage src={avatar} className="object-cover" />
               <AvatarFallback className="text-4xl bg-zinc-800">{name?.[0] || "U"}</AvatarFallback>
             </Avatar>

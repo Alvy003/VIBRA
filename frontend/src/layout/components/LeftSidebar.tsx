@@ -289,7 +289,7 @@ useEffect(() => {
           </div>
         </Link>
       </TooltipTrigger>
-      <TooltipContent side="right" sideOffset={12} className="bg-zinc-900 text-white border-zinc-800">
+      <TooltipContent side="right" sideOffset={12} className="bg-vibra-bg text-white border-zinc-800">
         <p className="font-medium">{title}</p>
         <p className="text-xs text-vibra-secondary">{subtitle}</p>
       </TooltipContent>
@@ -306,7 +306,7 @@ useEffect(() => {
           onMouseLeave={() => !isTouch && setIsHovered(false)}
         >
           {/* Library */}
-          <div className="flex-1 min-h-0 rounded-lg bg-zinc-900 p-3 flex flex-col">
+          <div className="flex-1 min-h-0 rounded-lg bg-vibra-bg p-3 flex flex-col">
             {/* Library Header with Toggle */}
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
@@ -321,7 +321,7 @@ useEffect(() => {
                   )}
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={12} className="bg-zinc-900 text-white border-zinc-800">
+              <TooltipContent side="right" sideOffset={12} className="bg-vibra-bg text-white border-zinc-800">
                 Expand sidebar
               </TooltipContent>
             </Tooltip>
@@ -336,7 +336,7 @@ useEffect(() => {
                     </div>
                   </div>
                 </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={12} className="bg-zinc-900 text-white border-zinc-800">
+                <TooltipContent side="right" sideOffset={12} className="bg-vibra-bg text-white border-zinc-800">
                   Create playlist
                 </TooltipContent>
               </Tooltip>
@@ -458,7 +458,7 @@ useEffect(() => {
         onMouseLeave={() => !isTouch && setIsHovered(false)}
       >
         {/* Library section */}
-        <div className="flex-1 min-h-0 rounded-lg bg-zinc-900 pt-3 flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 rounded-lg bg-vibra-bg pt-3 flex flex-col overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between px-4 mb-3">
             <button
@@ -479,7 +479,7 @@ useEffect(() => {
                     <CreatePlaylistDialog />
                   </div>
                 </TooltipTrigger>
-                <TooltipContent side="top" className="bg-zinc-900 text-white border-zinc-800">
+                <TooltipContent side="top" className="bg-vibra-bg text-white border-zinc-800">
                   Create playlist
                 </TooltipContent>
               </Tooltip>
@@ -489,7 +489,7 @@ useEffect(() => {
           {/* Filter chips with overflow arrows */}
           <div className="relative mb-2">
             {canScrollLeft && (
-              <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center pl-1 pr-3 bg-gradient-to-r from-zinc-900 via-zinc-900/95 to-transparent">
+              <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center pl-1 pr-3 bg-gradient-to-r from-vibra-bg via-vibra-bg/95 to-transparent">
                 <button
                   onClick={() => pillsScrollRef.current?.scrollBy({ left: -120, behavior: "smooth" })}
                   aria-label="Scroll filters left"
@@ -576,7 +576,7 @@ useEffect(() => {
             )}
             </div>
             {canScrollRight && (
-              <div className="absolute right-0 top-0 bottom-0 z-10 flex items-center pr-1 pl-3 bg-gradient-to-l from-zinc-900 via-zinc-900/95 to-transparent opacity-0 group-hover/sidebar:opacity-100 transition-opacity">
+              <div className="absolute right-0 top-0 bottom-0 z-10 flex items-center pr-1 pl-3 bg-gradient-to-l from-vibra-bg via-vibra-bg/95 to-transparent opacity-0 group-hover/sidebar:opacity-100 transition-opacity">
                 <button
                   onClick={() => pillsScrollRef.current?.scrollBy({ left: 120, behavior: "smooth" })}
                   aria-label="Scroll filters right"

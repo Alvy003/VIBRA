@@ -1,11 +1,14 @@
 // components/MoveToAlbumDialog.tsx
 import { useState, useEffect, useCallback } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { useMusicStore } from "@/stores/useMusicStore";
-import { Disc3, X, Check, Music, Loader } from "lucide-react";
+import { Disc3, Check, Music, Loader } from "lucide-react";
 import { axiosInstance } from "@/lib/axios";
 import toast from "react-hot-toast";
+import {
+  VibraModal,
+  VibraModalPrimaryButton,
+} from "@/components/ui/VibraModal";
 
 interface MoveToAlbumDialogProps {
   isOpen: boolean;
@@ -105,7 +108,7 @@ const MoveToAlbumDialog = ({ isOpen, onClose, song }: MoveToAlbumDialogProps) =>
           <motion.div
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="bg-zinc-900/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
+            className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
           >
             <span className="text-sm">Removed from album</span>
           </motion.div>,
@@ -210,122 +213,81 @@ const MoveToAlbumDialog = ({ isOpen, onClose, song }: MoveToAlbumDialogProps) =>
     return <Disc3 className="w-5 h-5 text-vibra-muted" />;
   };
 
-  if (!isOpen) return null;
-
-  return createPortal(
-    <>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black/70 z-[99999]"
-        onClick={handleClose}
-      />
-      <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 pointer-events-none">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ type: "spring", duration: 0.3 }}
-          className="bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-800 w-full max-w-md overflow-hidden pointer-events-auto"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Header */}
-          <div className="p-5 pb-4 border-b border-zinc-800">
-            <div className="flex items-center justify-between">
-              <div className="min-w-0">
-                <h3 className="text-lg font-semibold text-white">Add to Album</h3>
-                <p className="text-sm text-vibra-secondary line-clamp-1">{song.title}</p>
-              </div>
-              <button
-                onClick={handleClose}
-                className="p-2 hover:bg-zinc-800 rounded-lg transition-colors"
-              >
-                <X className="w-5 h-5 text-vibra-secondary" />
-              </button>
-            </div>
+  return (
+    <VibraModal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Add to album"
+      subtitle={song.title}
+      maxWidthClass="max-w-md"
+      footer={
+        <VibraModalPrimaryButton onClick={handleClose}>
+          Done
+        </VibraModalPrimaryButton>
+      }
+    >
+      {/* Content */}
+      <div className="px-4 py-2 max-h-[350px] overflow-y-auto no-scrollbar">
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader className="w-6 h-6 text-primary animate-spin" />
           </div>
-
-          {/* Content - Added no-scrollbar class */}
-          <div className="p-3 max-h-[350px] overflow-y-auto no-scrollbar">
-            {isLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader className="w-6 h-6 text-primary animate-spin" />
-              </div>
-            ) : (
-              <div className="space-y-1">
-                {/* Empty State */}
-                {albums.length === 0 && !isLoading && (
-                  <div className="text-center py-8 text-vibra-muted">
-                    <Music className="w-11 h-11 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">No albums yet</p>
-                    <p className="text-xs mt-1">Create an album first</p>
-                  </div>
-                )}
-
-                {/* Album List */}
-                {albums.map((album) => {
-                  const inAlbum = isInAlbum(album._id);
-                  const isModifying = isSaving === album._id;
-
-                  return (
-                    <button
-                      key={album._id}
-                      onClick={() => handleToggleAlbum(album._id)}
-                      disabled={!!isSaving}
-                      className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${
-                        inAlbum ? "bg-transparent" : "hover:bg-zinc-800/70"
-                      } ${isSaving ? "opacity-70" : ""}`}
-                    >
-                      {/* Thumbnail */}
-                      <div className="w-11 h-11 rounded-lg bg-zinc-800 flex items-center justify-center overflow-hidden shrink-0">
-                        {getAlbumThumbnail(album)}
-                      </div>
-
-                      {/* Info */}
-                      <div className="flex-1 text-left min-w-0">
-                        <p className="text-sm font-medium text-white line-clamp-1">
-                          {album.title}
-                        </p>
-                        <p className="text-xs text-vibra-secondary">
-                          {album.artist} • {album.songs?.length || 0} songs
-                        </p>
-                      </div>
-
-                      {/* Checkbox */}
-                      <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
-                          inAlbum
-                            ? "bg-primary"
-                            : "border-2 border-zinc-600"
-                        }`}
-                      >
-                        {isModifying ? (
-                          <Loader className="w-3 h-3 text-white animate-spin" />
-                        ) : inAlbum ? (
-                          <Check className="w-3.5 h-3.5 text-black" strokeWidth={3} />
-                        ) : null}
-                      </div>
-                    </button>
-                  );
-                })}
+        ) : (
+          <div className="space-y-1">
+            {albums.length === 0 && !isLoading && (
+              <div className="text-center py-8 text-vibra-muted">
+                <Music className="w-11 h-11 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">No albums yet</p>
+                <p className="text-xs mt-1">Create an album first</p>
               </div>
             )}
-          </div>
 
-          {/* Footer */}
-          <div className="p-4 border-t border-zinc-800">
-            <button
-              onClick={handleClose}
-              className="w-full px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-medium transition-colors"
-            >
-              Done
-            </button>
+            {albums.map((album) => {
+              const inAlbum = isInAlbum(album._id);
+              const isModifying = isSaving === album._id;
+
+              return (
+                <button
+                  key={album._id}
+                  onClick={() => handleToggleAlbum(album._id)}
+                  disabled={!!isSaving}
+                  className={`w-full flex items-center gap-3 p-2.5 rounded-lg transition-all duration-200 hover:bg-white/10 ${
+                    isSaving ? "opacity-70" : ""
+                  }`}
+                >
+                  <div className="w-11 h-11 rounded-md bg-[#3e3e3e] flex items-center justify-center overflow-hidden shrink-0">
+                    {getAlbumThumbnail(album)}
+                  </div>
+
+                  <div className="flex-1 text-left min-w-0">
+                    <p className="text-sm font-medium text-white line-clamp-1">
+                      {album.title}
+                    </p>
+                    <p className="text-xs text-vibra-secondary">
+                      {album.artist} • {album.songs?.length || 0} songs
+                    </p>
+                  </div>
+
+                  <div
+                    className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
+                      inAlbum
+                        ? "bg-primary"
+                        : "border-2 border-white/30"
+                    }`}
+                  >
+                    {isModifying ? (
+                      <Loader className="w-3 h-3 text-white animate-spin" />
+                    ) : inAlbum ? (
+                      <Check className="w-3.5 h-3.5 text-black" strokeWidth={3} />
+                    ) : null}
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        </motion.div>
+        )}
       </div>
-    </>,
-    document.body
+    </VibraModal>
   );
 };
 

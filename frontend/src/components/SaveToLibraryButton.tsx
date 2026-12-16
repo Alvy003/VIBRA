@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useSavedItemsStore, SavedItem } from "@/stores/useSavedItemsStore";
 import { useUser } from "@clerk/clerk-react";
-import { Bookmark } from "lucide-react";
+import { PlusCircle, CheckCircle2 } from "lucide-react";
+import Colors from "@/constants/Colors";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
@@ -34,7 +35,7 @@ const SaveToLibraryButton = ({
         <motion.div
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="bg-zinc-900/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
+          className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
         >
           <span className="text-sm">Sign in to save to library</span>
         </motion.div>,
@@ -53,7 +54,7 @@ const SaveToLibraryButton = ({
           <motion.div
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="bg-zinc-900/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
+            className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
           >
             <span className="text-sm">Removed from library</span>
           </motion.div>,
@@ -79,7 +80,7 @@ const SaveToLibraryButton = ({
     }
   };
 
-  // Size mappings to match Shuffle button
+  // Size mappings to match Action Bar / Sticky Header buttons
   const sizeClasses = {
     sm: "w-8 h-8",      // Sticky header compact
     md: "w-10 h-10",    // Action bar compact
@@ -87,57 +88,23 @@ const SaveToLibraryButton = ({
   };
 
   const iconSizeClasses = {
-    sm: "w-4 h-4",
-    md: "w-4 h-4",
-    lg: "w-5 h-5",
+    sm: "w-6 h-6",
+    md: "w-7 h-7",
+    lg: "w-8 h-8",
   };
 
-  if (variant === "button") {
-    return (
-      <button
-        onClick={handleToggle}
-        disabled={isSaving}
-        className={cn(
-          "rounded-full border transition-all duration-300 ease-out flex items-center justify-center",
-          sizeClasses[size],
-          saved
-            ? "border-primary/50 text-primary bg-primary/20"
-            : "border-white/20 text-vibra-secondary hover:text-white hover:border-white/40",
-          isSaving && "opacity-50",
-          className
-        )}
-        title={saved ? "Remove from library" : "Save to library"}
-      >
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={saved ? "saved" : "unsaved"}
-            initial={{ scale: 0.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.5, opacity: 0 }}
-            transition={{ duration: 0.15 }}
-          >
-            <Bookmark className={cn(iconSizeClasses[size], saved && "fill-current")} />
-          </motion.div>
-        </AnimatePresence>
-      </button>
-    );
-  }
-
-  // Icon variant (for sticky headers)
   return (
     <button
       onClick={handleToggle}
       disabled={isSaving}
       className={cn(
-        "rounded-full border transition-all duration-300 ease-out flex items-center justify-center",
+        "rounded-full transition-all duration-300 ease-out flex items-center justify-center hover:scale-105 active:scale-95",
         sizeClasses[size],
-        saved
-          ? "border-primary/50 text-primary bg-primary/20"
-          : "border-white/20 text-vibra-secondary hover:text-white hover:border-white/40",
         isSaving && "opacity-50",
         className
       )}
       title={saved ? "Remove from library" : "Save to library"}
+      data-variant={variant}
     >
       <AnimatePresence mode="wait">
         <motion.div
@@ -146,8 +113,18 @@ const SaveToLibraryButton = ({
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.5, opacity: 0 }}
           transition={{ duration: 0.15 }}
+          className="flex items-center justify-center"
         >
-          <Bookmark className={cn(iconSizeClasses[size], saved && "fill-current")} />
+          {saved ? (
+            <CheckCircle2
+              className={iconSizeClasses[size]}
+              style={{ color: "#000000", fill: Colors.accent }}
+            />
+          ) : (
+            <PlusCircle
+              className={cn(iconSizeClasses[size], "text-vibra-secondary hover:text-white transition-colors")}
+            />
+          )}
         </motion.div>
       </AnimatePresence>
     </button>

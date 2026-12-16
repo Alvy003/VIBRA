@@ -47,7 +47,7 @@ const OVERLAY_STYLES = [
     textColor: "text-white",
   },
   {
-    overlay: "bg-gradient-to-t from-zinc-900/80 via-zinc-900/40 to-transparent",
+    overlay: "bg-gradient-to-t from-vibra-bg/80 via-vibra-bg/40 to-transparent",
     textColor: "text-white",
   },
   {

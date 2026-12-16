@@ -724,7 +724,7 @@ useEffect(() => {
           }}
         >
           <div
-            className="bg-gradient-to-b from-zinc-900/95 to-zinc-950/95 border border-white/10 rounded-xl shadow-2xl backdrop-blur-xl p-1 w-48"
+            className="bg-gradient-to-b from-vibra-bg/95 to-zinc-950/95 border border-white/10 rounded-xl shadow-2xl backdrop-blur-xl p-1 w-48"
             style={{
               position: "fixed",
               top: Math.min(contextMenuPos.y, window.innerHeight - 300),

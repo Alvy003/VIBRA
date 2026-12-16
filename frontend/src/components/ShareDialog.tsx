@@ -146,7 +146,7 @@ const ShareDialog = ({ isOpen, onClose, title, text, url, imageUrl }: ShareDialo
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 100, scale: 0.95 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-zinc-900 rounded-t-3xl sm:rounded-2xl shadow-2xl border border-zinc-800 w-full max-w-md overflow-hidden pointer-events-auto"
+              className="bg-[#282828] rounded-t-3xl sm:rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-white/10 w-full max-w-md overflow-hidden pointer-events-auto"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Handle bar (mobile) */}
@@ -203,12 +203,12 @@ const ShareDialog = ({ isOpen, onClose, title, text, url, imageUrl }: ShareDialo
 
               {/* URL Preview */}
               <div className="px-5 pb-6">
-                <div className="flex items-center gap-3 p-3 bg-zinc-800/50 rounded-xl border border-zinc-700/50">
+                <div className="flex items-center gap-3 p-3 bg-[#3e3e3e] rounded-lg border border-white/10">
                   <Link2 className="w-4 h-4 text-vibra-muted shrink-0" />
                   <span className="text-sm text-vibra-secondary truncate flex-1">{url}</span>
                   <button
                     onClick={copyToClipboard}
-                    className="shrink-0 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary text-white text-sm font-medium transition-colors"
+                    className="shrink-0 px-4 py-1.5 rounded-full bg-white text-black font-bold text-xs hover:scale-[1.04] transition-transform"
                   >
                     {copied ? "Copied!" : "Copy"}
                   </button>

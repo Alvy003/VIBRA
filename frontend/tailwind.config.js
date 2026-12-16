@@ -50,6 +50,8 @@ export default {
   				accent: 'var(--vibra-accent)',
   				primary: 'var(--vibra-primary)',
   				'primary-dark': 'var(--vibra-primary-dark)',
+  				bg: 'rgb(var(--vibra-bg-rgb) / <alpha-value>)',
+  				surface: 'rgb(var(--vibra-surface-rgb) / <alpha-value>)',
   				secondary: 'var(--vibra-text-secondary)',
   				muted: 'var(--vibra-text-muted)'
   			},

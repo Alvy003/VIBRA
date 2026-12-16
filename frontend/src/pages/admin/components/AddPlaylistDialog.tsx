@@ -75,7 +75,7 @@
 //           Add Playlist
 //         </Button>
 //       </DialogTrigger>
-//       <DialogContent className="bg-zinc-900 border-zinc-700">
+//       <DialogContent className="bg-vibra-bg border-zinc-700">
 //         <DialogHeader>
 //           <DialogTitle>Add New Playlist</DialogTitle>
 //           <DialogDescription>

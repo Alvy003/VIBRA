@@ -1,8 +1,12 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { Plus, X, Loader2, Music, FileText } from "lucide-react";
+import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  VibraModal,
+  VibraFloatingInput,
+  VibraFloatingTextarea,
+  VibraModalPrimaryButton,
+} from "@/components/ui/VibraModal";
 import { usePlaylistStore } from "@/stores/usePlaylistStore";
 import toast from "react-hot-toast";
 
@@ -50,115 +54,56 @@ export const CreatePlaylistDialog = () => {
         variant="ghost"
         size="icon"
         onClick={handleOpen}
-        className="h-8 w-8 text-zinc-200 bg-zinc-800/50 p-2 md:p-0 md:bg-transparent rounded-full font-semibold active:text-white"
+        className="h-8 w-8 text-vibra-secondary p-2 md:p-0 md:bg-transparent rounded-full font-semibold active:text-white"
       >
-        <Plus className="h-7 w-7" />
+        <Plus className="size-5" />
       </Button>
 
-      {isOpen && createPortal(
-        <AnimatePresence>
-          <motion.div
-            key="backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/70 z-[99999]"
-            onClick={handleClose}
+      <VibraModal
+        isOpen={isOpen}
+        onClose={handleClose}
+        title="Create playlist"
+        disabled={isLoading}
+        footer={
+          <VibraModalPrimaryButton
+            onClick={handleSubmit}
+            disabled={isLoading || !name.trim()}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Creating...
+              </>
+            ) : (
+              "Create"
+            )}
+          </VibraModalPrimaryButton>
+        }
+      >
+        <div className="px-6 py-3 space-y-4">
+          <VibraFloatingInput
+            id="create-playlist-name"
+            label="Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Add a name"
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && name.trim()) {
+                handleSubmit();
+              }
+            }}
           />
 
-          <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 pointer-events-none">
-            <motion.div
-              key="dialog"
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ type: "spring", duration: 0.3 }}
-              className="bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-800 w-full max-w-md overflow-hidden pointer-events-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Header */}
-              <div className="p-5 pb-4 border-b border-zinc-800">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {/* <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                      <Plus className="w-5 h-5 text-primary" />
-                    </div> */}
-                    <h3 className="text-base font-normal text-white">Create Playlist</h3>
-                  </div>
-                  <button
-                    onClick={handleClose}
-                    disabled={isLoading}
-                    className="p-2 hover:bg-zinc-800 rounded-lg transition-colors disabled:opacity-50"
-                  >
-                    <X className="w-5 h-5 text-vibra-secondary" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Form */}
-              <div className="p-5 space-y-4">
-                <div className="space-y-2">
-                  <label className="text-sm text-zinc-300 flex items-center gap-2">
-                    <Music className="w-4 h-4" />
-                    Name
-                  </label>
-                  <input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary placeholder:text-vibra-muted"
-                    placeholder="My Awesome Playlist"
-                    autoFocus
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && name.trim()) {
-                        handleSubmit();
-                      }
-                    }}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm text-zinc-300 flex items-center gap-2">
-                    <FileText className="w-4 h-4" />
-                    Description (optional)
-                  </label>
-                  <textarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary placeholder:text-vibra-muted resize-none h-20"
-                    placeholder="Add a description..."
-                  />
-                </div>
-              </div>
-
-              {/* Footer */}
-              <div className="flex gap-3 p-5 pt-2 border-t border-zinc-800">
-                <button
-                  onClick={handleClose}
-                  disabled={isLoading}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-medium transition-colors disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSubmit}
-                  disabled={isLoading || !name.trim()}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition-colors flex items-center justify-center gap-2"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Creating...
-                    </>
-                  ) : (
-                    "Create"
-                  )}
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        </AnimatePresence>,
-        document.body
-      )}
+          <VibraFloatingTextarea
+            id="create-playlist-desc"
+            label="Description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Add an optional description"
+          />
+        </div>
+      </VibraModal>
     </>
   );
 };

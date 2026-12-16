@@ -72,7 +72,7 @@ const LyricsOptionsMenu = ({ variant, className }: LyricsOptionsButtonProps) => 
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.15 }}
               className={cn(
-                "absolute z-[310] bg-zinc-900/90 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden w-52",
+                "absolute z-[310] bg-vibra-bg/90 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden w-52",
                 variant === "mobile"
                   ? "right-0 top-full mt-1"
                   : "right-0 top-full mt-1"

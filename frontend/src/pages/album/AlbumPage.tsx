@@ -1,19 +1,18 @@
 // src/pages/album/AlbumPage.tsx
 import { Button } from "@/components/ui/button";
-import { SharpPlay, SharpPause } from "@/components/SharpIcons";
+import { SharpPlay, SharpPause, SharpShuffle } from "@/components/SharpIcons";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
-import { ChevronLeft, Clock, Shuffle, Pencil } from "lucide-react";
+import { Clock, Pencil } from "lucide-react";
 import { useEffect, useState, useRef, useMemo, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { MobileOverlaySpacer } from "@/components/MobileOverlaySpacer";
 import { useImageColors } from "@/hooks/useImageColors";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
 import EditAlbumDialog from "@/components/EditAlbumDialog";
 import { AlbumCover } from "./components/AlbumCover";
-import { AlbumCoverSmall } from "./components/AlbumCoverSmall";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { SongSkeletonRow } from "./components/SongSkeletonRow";
 import { SongRow } from "./components/SongRow";
@@ -88,7 +87,6 @@ const useContentWidth = () => {
 
 const AlbumPage = () => {
   const { albumId } = useParams();
-  const navigate = useNavigate();
   const { fetchAlbumById, currentAlbum, isLoading } = useMusicStore();
   const { currentSong, isPlaying, playAlbum, togglePlay, isShuffle, toggleShuffle } = usePlayerStore();
   const { contentWidth, setContainerRef } = useContentWidth();
@@ -185,7 +183,7 @@ const AlbumPage = () => {
     >
       {isLoading ? (
         // Initial loading state - show full skeleton page
-        <div className="h-full bg-zinc-900 overflow-hidden">
+        <div className="h-full bg-vibra-bg overflow-hidden">
           {/* Skeleton header */}
           <div className="p-6 flex flex-col items-center gap-4 md:flex-row md:items-end">
             <div className={cn(
@@ -227,7 +225,7 @@ const AlbumPage = () => {
               className="border-b border-white/5"
               style={{
                 backgroundColor: colors.primary === "transparent"
-                  ? "rgb(24, 24, 27)"
+                  ? "rgb(var(--vibra-bg-rgb))"
                   : colors.secondary
               }}
             >
@@ -235,52 +233,6 @@ const AlbumPage = () => {
                 "flex items-center gap-2 px-3 py-2.5 transition-all duration-300",
                 !isCompact && "gap-3 px-4 py-3"
               )}>
-                <button
-                  onClick={() => navigate(-1)}
-                  className="md:hidden p-1.5 rounded-full hover:bg-white/10 active:bg-white/20 transition-colors shrink-0"
-                >
-                  <ChevronLeft className="w-5 h-5 text-white" />
-                </button>
-
-                <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <div
-                    className={cn(
-                      "shrink-0 overflow-hidden rounded",
-                      isCompact ? "w-8 h-8" : "w-9 h-9"
-                    )}
-                  >
-                    <AlbumCoverSmall
-                      songs={currentAlbum?.songs}
-                      imageUrl={currentAlbum?.imageUrl}
-                    />
-                  </div>
-
-                  <span
-                    className={cn(
-                      "font-semibold text-white truncate",
-                      isCompact && "text-sm"
-                    )}
-                  >
-                    {currentAlbum?.title}
-                  </span>
-                </div>
-
-                <Button
-                  onClick={handleShuffleToggle}
-                  size="icon"
-                  variant="ghost"
-                  className={cn(
-                    "rounded-full shrink-0 transition-all duration-300",
-                    isShuffle ? "text-primary bg-primary/20" : "text-white/70 hover:text-white",
-                    isCompact ? "w-8 h-8" : "w-9 h-9"
-                  )}
-                >
-                  <Shuffle className={cn(
-                    "transition-all duration-300",
-                    isCompact ? "h-4 w-4" : "h-5 w-5"
-                  )} />
-                </Button>
-
                 <Button
                   onClick={handlePlayAlbum}
                   size="icon"
@@ -291,11 +243,22 @@ const AlbumPage = () => {
                   )}
                 >
                   {isAlbumPlaying ? (
-                    <SharpPause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
+                    <SharpPause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
                   ) : (
-                    <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
+                    <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
                   )}
                 </Button>
+
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <span
+                    className={cn(
+                      "font-semibold text-white truncate",
+                      isCompact && "text-sm"
+                    )}
+                  >
+                    {currentAlbum?.title}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -312,33 +275,20 @@ const AlbumPage = () => {
                       180deg,
                       ${colors.primary} 0%,
                       ${colors.secondary} 40%,
-                      rgba(24,24,27,0.95) 69%,
-                      rgb(24,24,27) 100%
+                      rgb(var(--vibra-bg-rgb) / 0.95) 69%,
+                      rgb(var(--vibra-bg-rgb)) 100%
                     )
                   `,
                 }}
               />
 
               {/* Base background for songs area */}
-              <div className="absolute inset-0 bg-zinc-900 -z-10" />
+              <div className="absolute inset-0 bg-vibra-bg -z-10" />
 
               <div className="relative z-10">
-                {/* Back Button - Mobile */}
-                <div className="md:hidden sticky top-0 z-20 p-3">
-                  <button
-                    onClick={() => navigate(-1)}
-                    className={cn(
-                      "p-2 rounded-full bg-black/40 backdrop-blur-sm active:bg-white/10 transition-all duration-300",
-                      showStickyHeader && "opacity-0 pointer-events-none"
-                    )}
-                  >
-                    <ChevronLeft className="w-5 h-5 text-white" />
-                  </button>
-                </div>
-
                 {/* Album Header */}
                 <div className={cn(
-                  "flex flex-col items-center gap-4 pb-6 -mt-12 md:mt-0 transition-all duration-300 ease-out",
+                  "flex flex-col items-center gap-4 pb-6 transition-all duration-300 ease-out",
                   isCompact ? "p-4" : isMedium ? "p-5" : "p-6",
                   showFullDetails && "md:flex-row md:items-end md:gap-6 md:pb-8"
                 )}>
@@ -363,25 +313,25 @@ const AlbumPage = () => {
                   </div>
                   
                   <div className={cn(
-                    "flex flex-col text-center transition-all duration-300 ease-out",
+                    "flex flex-col min-w-0 flex-1 text-center transition-all duration-300 ease-out",
                     showFullDetails && "md:ml-4 md:text-left md:justify-end"
                   )}>
                     <p className={cn(
-                      "font-semibold uppercase tracking-widest text-white/60 transition-all duration-300",
+                      "font-semibold uppercase tracking-widest text-vibra-secondary transition-all duration-300",
                       isCompact ? "text-[10px]" : "text-xs"
                     )}>
                       Album
                     </p>
                     <h1 className={cn(
-                      "font-bold my-2 text-white leading-tight transition-all duration-300 ease-out",
+                      "font-bold my-2 text-white leading-tight line-clamp-2 transition-all duration-300 ease-out",
                       isCompact ? "text-xl" :
                       isMedium ? "text-2xl" :
-                      "text-3xl sm:text-4xl md:text-5xl lg:text-6xl md:my-3"
+                      "text-2xl sm:text-3xl md:text-4xl lg:text-[42px] md:my-2"
                     )}>
                       {currentAlbum?.title}
                     </h1>
                     <div className={cn(
-                      "flex flex-wrap items-center justify-center gap-1.5 text-white/70 transition-all duration-300",
+                      "flex flex-wrap items-center justify-center gap-1.5 text-vibra-secondary transition-all duration-300",
                       showFullDetails && "md:justify-start",
                       isCompact ? "text-xs" : "text-sm"
                     )}>
@@ -398,35 +348,16 @@ const AlbumPage = () => {
 
                 {/* Transition Scrim */}
                 <div className="relative h-16 -mt-8 z-10">
-                  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-zinc-900" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-transparent to-vibra-bg" />
                 </div>
 
                 {/* Action Bar */}
                 <div className={cn(
-                  "pb-4 flex items-center gap-3 transition-all duration-300 ease-out",
+                  "relative z-20 bg-vibra-bg pb-4 flex items-center gap-3 transition-all duration-300 ease-out",
                   isCompact ? "px-4 justify-center" :
                   isMedium ? "px-5 justify-center" :
                   "px-6 justify-center md:justify-start"
                 )}>
-                  <Button
-                    onClick={handleShuffleToggle}
-                    size="icon"
-                    variant="ghost"
-                    className={cn(
-                      "rounded-full border transition-all duration-300 ease-out",
-                      isShuffle
-                        ? "border-primary/50 text-primary bg-primary/20"
-                        : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
-                      isCompact ? "w-10 h-10" : "w-12 h-12"
-                    )}
-                    title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
-                  >
-                    <Shuffle className={cn(
-                      "transition-all duration-300",
-                      isCompact ? "h-4 w-4" : "h-5 w-5"
-                    )} />
-                  </Button>
-
                   <Button
                     onClick={handlePlayAlbum}
                     size="icon"
@@ -437,10 +368,28 @@ const AlbumPage = () => {
                     )}
                   >
                     {isAlbumPlaying ? (
-                      <SharpPause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
+                      <SharpPause className={cn("text-black h-6 w-6")} fill="black"  />
                     ) : (
-                      <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
+                      <SharpPlay className={cn("text-black ml-0.5 h-6 w-6")} fill="black"  />
                     )}
+                  </Button>
+
+                  <Button
+                    onClick={handleShuffleToggle}
+                    size="icon"
+                    variant="ghost"
+                    className={cn(
+                      "rounded-full transition-all duration-300 ease-out hover:scale-105 active:scale-95 hover:bg-transparent",
+                      isShuffle
+                        ? "text-primary"
+                        : "text-vibra-secondary hover:text-white",
+                      isCompact ? "w-10 h-10" : "w-12 h-12"
+                    )}
+                    title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
+                  >
+                    <SharpShuffle className={cn(
+                      "transition-all duration-300 h-6 w-6"
+                    )} />
                   </Button>
 
                   {isAdmin && (
@@ -449,13 +398,11 @@ const AlbumPage = () => {
                       size="icon"
                       onClick={() => setEditDialogOpen(true)}
                       className={cn(
-                        "rounded-full border transition-all duration-300 ease-out border-white/20 text-white/70 hover:text-white hover:border-white/40",
-                        isCompact ? "w-10 h-10" : "w-12 h-12"
+                        "rounded-full transition-all duration-300 ease-out text-vibra-secondary hover:text-white hover:scale-105 active:scale-95 hover:bg-transparent w-10 h-10"
                       )}
                     >
                       <Pencil className={cn(
-                        "text-white/70",
-                        isCompact ? "h-4 w-4" : "h-5 w-5"
+                        "transition-colors h-5 w-5"
                       )} />
                     </Button>
                   )}
@@ -471,7 +418,7 @@ const AlbumPage = () => {
 
                 {/* Songs Section */}
                 <div className="relative min-h-[50vh]">
-                  <div className="absolute inset-0 bg-zinc-900" />
+                  <div className="absolute inset-0 bg-vibra-bg" />
                   <div className="relative">
                     {/* Table Header - Full width only */}
                     {showFullDetails && (

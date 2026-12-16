@@ -58,10 +58,10 @@ const ProfilePage = () => {
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: "100%" }}
       transition={{ type: "spring", damping: 25, stiffness: 200 }}
-      className="fixed inset-0 z-50 bg-zinc-900 lg:relative lg:inset-auto lg:z-auto"
+      className="fixed inset-0 z-50 bg-vibra-bg lg:relative lg:inset-auto lg:z-auto"
     >
       {/* Mobile Header */}
-      <div className="sticky top-0 z-10 bg-zinc-900/95 backdrop-blur-md border-b border-zinc-800 lg:hidden safe-area-top">
+      <div className="sticky top-0 z-10 bg-vibra-bg/95 backdrop-blur-md border-b border-zinc-800 lg:hidden safe-area-top">
         <div className="flex items-center gap-3 p-4">
           <button
             onClick={handleBack}
@@ -91,7 +91,7 @@ const ProfilePage = () => {
         </div>
       </div>
 
-      <ScrollArea className="h-[calc(100vh-64px)] md:h-[calc(100vh-210px)]">
+      <ScrollArea className="h-[calc(100vh-64px)] md:h-[calc(100vh-250px)]">
         <div className="max-w-3xl mx-auto p-4 lg:p-6 space-y-6 pb-32 lg:pb-6">
           
           {/* Profile Header */}
@@ -378,7 +378,7 @@ const LanguageEditorModal = ({ onClose }: { onClose: () => void }) => {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 40 }}
         transition={{ type: "spring", damping: 28, stiffness: 300 }}
-        className="bg-zinc-900 w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl overflow-hidden border border-zinc-800/60 shadow-2xl shadow-black/50 max-h-[85vh] flex flex-col"
+        className="bg-vibra-bg w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl overflow-hidden border border-zinc-800/60 shadow-2xl shadow-black/50 max-h-[85vh] flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-3">

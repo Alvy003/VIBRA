@@ -88,7 +88,7 @@ const RecentlyPlayedPage = () => {
   };
 
   return (
-    <main className="h-full bg-gradient-to-b from-zinc-800 to-zinc-900 rounded-lg overflow-hidden">
+    <main className="h-full bg-gradient-to-b from-zinc-800 to-vibra-bg rounded-lg overflow-hidden">
       <Topbar />
       <ScrollArea className="h-[calc(100vh-55px)] md:h-[calc(100vh-180px)]">
         <MobileSubHeader

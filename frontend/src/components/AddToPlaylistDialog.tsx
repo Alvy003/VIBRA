@@ -1,11 +1,16 @@
 import { useState, useEffect, useCallback } from "react";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { usePlaylistStore } from "@/stores/usePlaylistStore";
-import { ListMusic, X, Check, Music, Loader, Plus } from "lucide-react";
+import { ListMusic, Check, Music, Loader, Plus } from "lucide-react";
 import toast from "react-hot-toast";
 import { Song, Playlist } from "@/types";
 import { axiosInstance } from "@/lib/axios";
+import {
+  VibraModal,
+  VibraFloatingInput,
+  VibraModalPrimaryButton,
+  VibraModalSecondaryButton,
+} from "@/components/ui/VibraModal";
 
 interface AddToPlaylistDialogProps {
   isOpen: boolean;
@@ -77,7 +82,7 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
           <motion.div
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="bg-zinc-900/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
+            className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
           >
             <span className="text-sm">Removed from playlist</span>
           </motion.div>,
@@ -179,183 +184,139 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
     onClose();
   };
 
-  if (!isOpen) return null;
-
-  return createPortal(
-    <>
-      <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black/70 z-[99999]" 
-        onClick={handleClose} 
-      />
-      <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 pointer-events-none">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ type: "spring", duration: 0.3 }}
-          className="bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-800 w-full max-w-md overflow-hidden pointer-events-auto"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Header */}
-          <div className="p-5 pb-4 border-b border-zinc-800">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                {/* <div className="w-10 h-10 rounded-full bg-zinc-800/50 flex items-center justify-center">
-                  <ListMusic className="w-5 h-5 text-vibra-secondary" />
-                </div> */}
-                <div className="min-w-0">
-                <h3 id="edit-playlist-title">Add to Playlist</h3>
-                  <p className="text-sm text-vibra-secondary line-clamp-1">{song.title}</p>
+  return (
+    <VibraModal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Add to playlist"
+      subtitle={song.title}
+      maxWidthClass="max-w-md"
+      footer={
+        <VibraModalPrimaryButton onClick={handleClose}>
+          Done
+        </VibraModalPrimaryButton>
+      }
+    >
+      {/* Content */}
+      <div className="px-4 py-2 max-h-[350px] overflow-y-auto no-scrollbar">
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader className="w-6 h-6 text-primary animate-spin" />
+          </div>
+        ) : (
+          <div className="space-y-1">
+            {/* Create New Button */}
+            {!showCreate ? (
+              <button
+                onClick={() => setShowCreate(true)}
+                className="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-white/10 transition-all"
+              >
+                <div className="w-11 h-11 rounded-md bg-[#3e3e3e] flex items-center justify-center">
+                  <Plus className="w-5 h-5 text-vibra-secondary" />
+                </div>
+                <span className="text-sm font-medium text-white">Create New Playlist</span>
+              </button>
+            ) : (
+              <div className="p-3 rounded-lg bg-white/5 border border-white/10 space-y-3 my-1">
+                <VibraFloatingInput
+                  id="inline-new-playlist"
+                  label="Playlist name"
+                  value={newPlaylistName}
+                  onChange={(e) => setNewPlaylistName(e.target.value)}
+                  placeholder="Playlist name"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && newPlaylistName.trim()) {
+                      handleCreateAndAdd();
+                    }
+                    if (e.key === "Escape") {
+                      setShowCreate(false);
+                      setNewPlaylistName("");
+                    }
+                  }}
+                />
+                <div className="flex justify-end gap-2">
+                  <VibraModalSecondaryButton
+                    onClick={() => {
+                      setShowCreate(false);
+                      setNewPlaylistName("");
+                    }}
+                    className="px-4 py-1.5 text-xs"
+                  >
+                    Cancel
+                  </VibraModalSecondaryButton>
+                  <VibraModalPrimaryButton
+                    onClick={handleCreateAndAdd}
+                    disabled={!newPlaylistName.trim() || isSaving === "new"}
+                    className="px-5 py-1.5 text-xs"
+                  >
+                    {isSaving === "new" ? <Loader className="w-3.5 h-3.5 animate-spin" /> : "Create & Add"}
+                  </VibraModalPrimaryButton>
                 </div>
               </div>
-              <button 
-                onClick={handleClose} 
-                className="p-2 hover:bg-zinc-800 rounded-lg transition-colors"
-              >
-                <X className="w-5 h-5 text-vibra-secondary" />
-              </button>
-            </div>
-          </div>
+            )}
 
-          {/* Content */}
-          <div className="p-3 max-h-[350px] overflow-y-auto no-scrollbar">
-            {isLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader className="w-6 h-6 text-primary animate-spin" />
-              </div>
-            ) : (
-              <div className="space-y-1">
-                {/* Create New Button */}
-                {!showCreate ? (
-                  <button
-                    onClick={() => setShowCreate(true)}
-                    className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-zinc-800/70 transition-all"
-                  >
-                    <div className="w-11 h-11 rounded-lg bg-zinc-800/50 flex items-center justify-center">
-                      <Plus className="w-5 h-5 text-vibra-secondary" />
-                    </div>
-                    <span className="text-sm font-medium text-white">Create New Playlist</span>
-                  </button>
-                ) : (
-                  <div className="p-3 rounded-xl bg-zinc-800/50 space-y-3">
-                    <input
-                      value={newPlaylistName}
-                      onChange={(e) => setNewPlaylistName(e.target.value)}
-                      className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-                      placeholder="Playlist name"
-                      autoFocus
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && newPlaylistName.trim()) {
-                          handleCreateAndAdd();
-                        }
-                        if (e.key === 'Escape') {
-                          setShowCreate(false);
-                          setNewPlaylistName("");
-                        }
-                      }}
-                    />
-                    <div className="flex gap-2">
-                      <button 
-                        onClick={() => {
-                          setShowCreate(false);
-                          setNewPlaylistName("");
-                        }} 
-                        className="flex-1 px-3 py-1.5 rounded-lg bg-zinc-700 hover:bg-zinc-600 text-white text-sm transition-colors"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        onClick={handleCreateAndAdd}
-                        disabled={!newPlaylistName.trim() || isSaving === "new"}
-                        className="flex-1 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary disabled:opacity-50 text-white text-sm flex items-center justify-center transition-colors"
-                      >
-                        {isSaving === "new" ? <Loader className="w-4 h-4 animate-spin" /> : "Create & Add"}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Empty State */}
-                {localPlaylists.length === 0 && !showCreate && !isLoading && (
-                  <div className="text-center py-8 text-vibra-muted">
-                    <Music className="w-11 h-11 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">No playlists yet</p>
-                    <p className="text-xs mt-1">Create one to get started</p>
-                  </div>
-                )}
-
-                {/* Playlist List */}
-                {localPlaylists.map((playlist) => {
-                  const isInPlaylist = isSongInPlaylist(playlist._id);
-                  const isModifying = isSaving === playlist._id;
-                  
-                  return (
-                    <button
-                      key={playlist._id}
-                      onClick={() => handleTogglePlaylist(playlist._id)}
-                      disabled={!!isSaving}
-                      className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${
-                        isInPlaylist 
-                          ? "bg-transparent" 
-                          : "hover:bg-zinc-800/70"
-                      } ${isSaving ? "opacity-70" : ""}`}
-                    >
-
-                      {/* Thumbnail */}
-                      <div className="w-11 h-11 rounded-lg bg-zinc-800 flex items-center justify-center overflow-hidden shrink-0">
-                        {playlist.imageUrl ? (
-                          <img src={playlist.imageUrl} alt="" className="w-full h-full object-cover" />
-                        ) : playlist.songs && playlist.songs.length > 0 && playlist.songs[0].imageUrl ? (
-                          <img src={playlist.songs[0].imageUrl} alt="" className="w-full h-full object-cover" />
-                        ) : (
-                          <ListMusic className="w-5 h-5 text-vibra-muted" />
-                        )}
-                      </div>
-                      
-                      {/* Info */}
-                      <div className="flex-1 text-left min-w-0">
-                        <p className="text-sm font-medium text-white line-clamp-1">{playlist.name}</p>
-                        <p className="text-xs text-vibra-secondary">{playlist.songs?.length || 0} songs</p>
-                      </div>
-
-                      {/* Checkbox */}
-                      <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
-                          isInPlaylist
-                            ? "bg-primary"
-                            : "border-2 border-zinc-600"
-                        }`}
-                      >
-                        {isModifying ? (
-                          <Loader className="w-3 h-3 text-white animate-spin" />
-                        ) : isInPlaylist ? (
-                          <Check className="w-3.5 h-3.5 text-black" strokeWidth={3} />
-                        ) : null}
-                      </div>
-
-                    </button>
-                  );
-                })}
+            {/* Empty State */}
+            {localPlaylists.length === 0 && !showCreate && !isLoading && (
+              <div className="text-center py-8 text-vibra-muted">
+                <Music className="w-11 h-11 mx-auto mb-2 opacity-50" />
+                <p className="text-sm">No playlists yet</p>
+                <p className="text-xs mt-1">Create one to get started</p>
               </div>
             )}
-          </div>
 
-          {/* Footer */}
-          <div className="p-4 border-t border-zinc-800">
-            <button
-              onClick={handleClose}
-              className="w-full px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-medium transition-colors"
-            >
-              Done
-            </button>
+            {/* Playlist List */}
+            {localPlaylists.map((playlist) => {
+              const isInPlaylist = isSongInPlaylist(playlist._id);
+              const isModifying = isSaving === playlist._id;
+
+              return (
+                <button
+                  key={playlist._id}
+                  onClick={() => handleTogglePlaylist(playlist._id)}
+                  disabled={!!isSaving}
+                  className={`w-full flex items-center gap-3 p-2.5 rounded-lg transition-all duration-200 hover:bg-white/10 ${
+                    isSaving ? "opacity-70" : ""
+                  }`}
+                >
+                  {/* Thumbnail */}
+                  <div className="w-11 h-11 rounded-md bg-[#3e3e3e] flex items-center justify-center overflow-hidden shrink-0">
+                    {playlist.imageUrl ? (
+                      <img src={playlist.imageUrl} alt="" className="w-full h-full object-cover" />
+                    ) : playlist.songs && playlist.songs.length > 0 && playlist.songs[0].imageUrl ? (
+                      <img src={playlist.songs[0].imageUrl} alt="" className="w-full h-full object-cover" />
+                    ) : (
+                      <ListMusic className="w-5 h-5 text-vibra-muted" />
+                    )}
+                  </div>
+
+                  {/* Info */}
+                  <div className="flex-1 text-left min-w-0">
+                    <p className="text-sm font-medium text-white line-clamp-1">{playlist.name}</p>
+                    <p className="text-xs text-vibra-secondary">{playlist.songs?.length || 0} songs</p>
+                  </div>
+
+                  {/* Checkbox */}
+                  <div
+                    className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
+                      isInPlaylist
+                        ? "bg-primary"
+                        : "border-2 border-white/30"
+                    }`}
+                  >
+                    {isModifying ? (
+                      <Loader className="w-3 h-3 text-white animate-spin" />
+                    ) : isInPlaylist ? (
+                      <Check className="w-3.5 h-3.5 text-black" strokeWidth={3} />
+                    ) : null}
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        </motion.div>
+        )}
       </div>
-    </>,
-    document.body
+    </VibraModal>
   );
 };
 

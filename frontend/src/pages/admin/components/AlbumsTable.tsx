@@ -307,7 +307,7 @@ const AlbumsTable = () => {
       >
         {/* Header - Desktop only */}
         {!isMobile && (
-          <div className="flex items-center gap-4 px-4 py-2.5 text-xs font-medium text-vibra-muted uppercase tracking-wider border-b border-zinc-800/80 sticky top-0 bg-zinc-900/95 backdrop-blur-sm z-10">
+          <div className="flex items-center gap-4 px-4 py-2.5 text-xs font-medium text-vibra-muted uppercase tracking-wider border-b border-zinc-800/80 sticky top-0 bg-vibra-bg/95 backdrop-blur-sm z-10">
             <div className="w-12"></div>
             <div className="flex-1">Title</div>
             <div className="w-[120px] hidden sm:block">Artist</div>

@@ -82,7 +82,7 @@ const SettingsTabContent = () => {
                 placeholder="https://github.com/..."
                 value={apkLink}
                 onChange={(e) => setApkLink(e.target.value)}
-                className="bg-zinc-900/50 border-zinc-700 focus:ring-primary/50 transition-all font-mono text-sm"
+                className="bg-vibra-bg/50 border-zinc-700 focus:ring-primary/50 transition-all font-mono text-sm"
               />
               <p className="text-[10px] text-vibra-muted">Direct link to the latest .apk file or release page.</p>
             </div>
@@ -94,13 +94,13 @@ const SettingsTabContent = () => {
                 placeholder="1.0.0"
                 value={currentVersion}
                 onChange={(e) => setCurrentVersion(e.target.value)}
-                className="bg-zinc-900/50 border-zinc-700 focus:ring-primary/50 transition-all font-mono text-sm"
+                className="bg-vibra-bg/50 border-zinc-700 focus:ring-primary/50 transition-all font-mono text-sm"
               />
               <p className="text-[10px] text-vibra-muted">Should match the 'version' in mobile/app.json (e.g. 1.0.5).</p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-4 rounded-xl bg-zinc-900/30 border border-zinc-700/50">
+          <div className="flex items-center justify-between p-4 rounded-xl bg-vibra-bg/30 border border-zinc-700/50">
             <div className="space-y-0.5">
               <h4 className="text-sm font-semibold text-zinc-200">Force Update</h4>
               <p className="text-xs text-vibra-muted">Enable this to prevent users from using the app until they update.</p>

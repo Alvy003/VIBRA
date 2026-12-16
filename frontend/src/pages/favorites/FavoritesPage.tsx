@@ -1,10 +1,9 @@
 // src/pages/favorites/FavoritesPage.tsx
 import { useUser } from "@clerk/clerk-react";
-import { SharpPlay, SharpPause } from "@/components/SharpIcons";
-import { Heart, Clock, ChevronLeft, Shuffle } from "lucide-react";
+import { SharpPlay, SharpPause, SharpShuffle } from "@/components/SharpIcons";
+import { Heart, Clock } from "lucide-react";
 import Colors from "@/constants/Colors";
 import { useEffect, useState, useRef, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { MobileOverlaySpacer } from "@/components/MobileOverlaySpacer";
@@ -92,7 +91,6 @@ const useContentWidth = () => {
 
 const FavoritesPage = () => {
   const { isSignedIn, isLoaded, user } = useUser();
-  const navigate = useNavigate();
   const { likedSongs, fetchLikedSongs } = useMusicStore();
   const { currentSong, isPlaying, playAlbum, togglePlay, isShuffle, toggleShuffle } = usePlayerStore();
   const { contentWidth, setContainerRef } = useContentWidth();
@@ -211,50 +209,6 @@ const handlePlaySong = useCallback(async (index: number) => {
             "flex items-center gap-2 px-3 py-2.5 transition-all duration-300",
             !isCompact && "gap-3 px-4 py-3"
           )}>
-            <button
-              onClick={() => navigate(-1)}
-              className="md:hidden p-1.5 rounded-full hover:bg-white/10 active:bg-white/20 transition-colors shrink-0"
-            >
-              <ChevronLeft className="w-5 h-5 text-white" />
-            </button>
-
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <div
-                className={cn(
-                  "rounded-md flex items-center justify-center shrink-0 transition-all duration-300",
-                  isCompact ? "w-8 h-8" : "w-9 h-9"
-                )}
-                style={{ background: `linear-gradient(135deg, ${Colors.primaryDark}, ${Colors.accent})` }}
-              >
-                <Heart className={cn(
-                  "text-white transition-all duration-300",
-                  isCompact ? "w-4 h-4" : "w-5 h-5"
-                )} fill="white" />
-              </div>
-              <span className={cn(
-                "font-semibold text-white truncate transition-all duration-300",
-                isCompact && "text-sm"
-              )}>
-                Liked Songs
-              </span>
-            </div>
-
-            <Button
-              onClick={handleShuffleToggle}
-              size="icon"
-              variant="ghost"
-              className={cn(
-                "rounded-full shrink-0 transition-all duration-300",
-                isShuffle ? "text-primary bg-primary/20" : "text-white/70 hover:text-white",
-                isCompact ? "w-8 h-8" : "w-9 h-9"
-              )}
-            >
-              <Shuffle className={cn(
-                "transition-all duration-300",
-                isCompact ? "h-4 w-4" : "h-5 w-5"
-              )} />
-            </Button>
-
             <Button
               onClick={handlePlayAll}
               size="icon"
@@ -266,11 +220,20 @@ const handlePlaySong = useCallback(async (index: number) => {
               )}
             >
               {isPlayingFavorites ? (
-                <SharpPause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
+                <SharpPause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
               ) : (
-                <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black"  />
+                <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
               )}
             </Button>
+
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <span className={cn(
+                "font-semibold text-white truncate transition-all duration-300",
+                isCompact && "text-sm"
+              )}>
+                Liked Songs
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -287,8 +250,8 @@ const handlePlaySong = useCallback(async (index: number) => {
                   180deg,
                   ${FAVORITES_COLORS.primary} 0%,
                   ${FAVORITES_COLORS.secondary} 40%,
-                  rgba(24,24,27,0.95) 69%,
-                  rgb(24,24,27) 100%
+                  rgb(var(--vibra-bg-rgb) / 0.95) 69%,
+                  rgb(var(--vibra-bg-rgb)) 100%
                 )
               `,
             }}
@@ -296,25 +259,12 @@ const handlePlaySong = useCallback(async (index: number) => {
           />
 
           {/* Base background for songs area */}
-          <div className="absolute inset-0 bg-zinc-900 -z-10" />
+          <div className="absolute inset-0 bg-vibra-bg -z-10" />
 
           <div className="relative z-10">
-            {/* Back Button - Mobile */}
-            <div className="md:hidden sticky top-0 z-20 p-3">
-              <button
-                onClick={() => navigate(-1)}
-                className={cn(
-                  "p-2 rounded-full bg-black/40 backdrop-blur-sm active:bg-white/10 transition-all duration-300",
-                  showStickyHeader && "opacity-0 pointer-events-none"
-                )}
-              >
-                <ChevronLeft className="w-5 h-5 text-white" />
-              </button>
-            </div>
-
             {/* Header Section - Responsive */}
             <div className={cn(
-              "flex flex-col items-center gap-4 pb-6 -mt-12 md:mt-0 transition-all duration-300 ease-out",
+              "flex flex-col items-center gap-4 pb-6 transition-all duration-300 ease-out",
               isCompact ? "p-4" : isMedium ? "p-5" : "p-6",
               showFullDetails && "md:flex-row md:items-end md:gap-6 md:pb-8"
             )}>
@@ -342,25 +292,25 @@ const handlePlaySong = useCallback(async (index: number) => {
               </div>
 
               <div className={cn(
-                "flex flex-col text-center transition-all duration-300 ease-out",
+                "flex flex-col min-w-0 flex-1 text-center transition-all duration-300 ease-out",
                 showFullDetails && "md:ml-4 md:text-left md:justify-end"
               )}>
                 <p className={cn(
-                  "font-semibold uppercase tracking-widest text-white/60 transition-all duration-300",
+                  "font-semibold uppercase tracking-widest text-vibra-secondary transition-all duration-300",
                   isCompact ? "text-[10px]" : "text-xs"
                 )}>
                   Playlist
                 </p>
                 <h1 className={cn(
-                  "font-bold my-2 text-white leading-tight transition-all duration-300 ease-out",
+                  "font-bold my-2 text-white leading-tight line-clamp-2 transition-all duration-300 ease-out",
                   isCompact ? "text-xl" :
                     isMedium ? "text-2xl" :
-                      "text-3xl sm:text-4xl md:text-5xl lg:text-6xl md:my-3"
+                      "text-2xl sm:text-3xl md:text-4xl lg:text-[42px] md:my-2"
                 )}>
                   Liked Songs
                 </h1>
                 <div className={cn(
-                  "flex flex-wrap items-center justify-center gap-1.5 text-white/70 transition-all duration-300",
+                  "flex flex-wrap items-center justify-center gap-1.5 text-vibra-secondary transition-all duration-300",
                   showFullDetails && "md:justify-start",
                   isCompact ? "text-xs" : "text-sm"
                 )}>
@@ -373,56 +323,56 @@ const handlePlaySong = useCallback(async (index: number) => {
 
             {/* Transition Scrim */}
             <div className="relative h-16 -mt-8 z-10">
-              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-zinc-900" />
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-vibra-bg" />
             </div>
 
-            {/* Action Bar with Shuffle */}
+            {/* Action Bar */}
             <div className={cn(
-              "pb-4 flex items-center gap-3 transition-all duration-300 ease-out",
+              "relative z-20 bg-vibra-bg pb-4 flex items-center gap-3 transition-all duration-300 ease-out",
               isCompact ? "px-4 justify-center" :
                 isMedium ? "px-5 justify-center" :
                   "px-6 justify-center md:justify-start"
             )}>
-              <Button
-                onClick={handleShuffleToggle}
-                size="icon"
-                variant="ghost"
-                className={cn(
-                  "rounded-full border transition-all duration-300 ease-out",
-                  isShuffle
-                    ? "border-primary/50 text-primary bg-primary/20"
-                    : "border-white/20 text-white/70 hover:text-white hover:border-white/40",
-                  isCompact ? "w-10 h-10" : "w-12 h-12"
-                )}
-                title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
-              >
-                <Shuffle className={cn(
-                  "transition-all duration-300",
-                  isCompact ? "h-4 w-4" : "h-5 w-5"
-                )} />
-              </Button>
-
               <Button
                 onClick={handlePlayAll}
                 size="icon"
                 disabled={!hasFavourites}
                 className={cn(
                   "rounded-full bg-primary/90 hover:bg-primary flex items-center justify-center shadow-xl",
-                  "transition-all duration-300 ease-out active:scale-95 disabled:opacity-50",
+                  "transition-all duration-300 ease-out hover:scale-105 active:scale-95 disabled:opacity-50",
                   isCompact ? "w-12 h-12" : "w-14 h-14"
                 )}
               >
                 {isPlayingFavorites ? (
-                  <SharpPause className={cn("text-black", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
+                  <SharpPause className={cn("text-black", isCompact ? "h-6 w-6" : "h-8 w-8")} fill="black" />
                 ) : (
-                  <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-5 w-5" : "h-7 w-7")} fill="black"  />
+                  <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-6 w-6" : "h-8 w-8")} fill="black" />
                 )}
+              </Button>
+
+              <Button
+                onClick={handleShuffleToggle}
+                size="icon"
+                variant="ghost"
+                className={cn(
+                  "rounded-full transition-all duration-300 ease-out hover:scale-105 active:scale-95 hover:bg-transparent",
+                  isShuffle
+                    ? "text-primary"
+                    : "text-vibra-secondary hover:text-white",
+                  isCompact ? "w-10 h-10" : "w-12 h-12"
+                )}
+                title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
+              >
+                <SharpShuffle className={cn(
+                  "transition-all duration-300",
+                  isCompact ? "h-6 w-6" : "h-7 w-7"
+                )} />
               </Button>
             </div>
 
             {/* Songs Section */}
             <div className="relative min-h-[50vh]">
-              <div className="absolute inset-0 bg-zinc-900" />
+              <div className="absolute inset-0 bg-vibra-bg" />
               <div className="relative">
                 {/* Table Header - Full width only */}
                 {showFullDetails && (

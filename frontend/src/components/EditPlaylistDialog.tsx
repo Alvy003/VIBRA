@@ -1,7 +1,12 @@
 import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
-import { motion } from "framer-motion";
-import { X, Loader2, Music, FileText, Trash2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
+import {
+  VibraModal,
+  VibraFloatingInput,
+  VibraFloatingTextarea,
+  VibraModalPrimaryButton,
+  VibraModalSecondaryButton,
+} from "@/components/ui/VibraModal";
 import { usePlaylistStore } from "@/stores/usePlaylistStore";
 import { Playlist } from "@/types";
 import toast from "react-hot-toast";
@@ -53,121 +58,99 @@ const EditPlaylistDialog = ({ isOpen, onClose, playlist, onDelete }: EditPlaylis
       toast.success("Playlist deleted");
       onClose();
       onDelete?.();
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete playlist");
     } finally {
       setIsLoading(false);
     }
   };
 
-  if (!isOpen) return null;
-
-  return createPortal(
-    <>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[99999]"
-        onClick={onClose}
-      />
-
-      <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ type: "spring", duration: 0.3 }}
-          className="bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-800 w-full max-w-md overflow-hidden"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Header */}
-          <div className="p-5 pb-4 border-b border-zinc-800">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-              <h3 id="edit-playlist-title">Edit Playlist</h3>
-
-              </div>
-              <button onClick={onClose} disabled={isLoading} className="p-2 hover:bg-zinc-800 rounded-lg transition-colors">
-                <X className="w-5 h-5 text-vibra-secondary" />
-              </button>
-            </div>
+  return (
+    <VibraModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={showDeleteConfirm ? "Delete playlist" : "Edit details"}
+      disabled={isLoading}
+      footer={
+        showDeleteConfirm ? (
+          <div className="flex items-center justify-end gap-3 w-full">
+            <VibraModalSecondaryButton
+              onClick={() => setShowDeleteConfirm(false)}
+              disabled={isLoading}
+            >
+              Cancel
+            </VibraModalSecondaryButton>
+            <button
+              onClick={handleDelete}
+              disabled={isLoading}
+              className="px-6 py-2.5 rounded-full bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-40"
+            >
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Delete"}
+            </button>
           </div>
+        ) : (
+          <div className="flex items-center justify-between w-full">
+            <VibraModalSecondaryButton
+              onClick={() => setShowDeleteConfirm(true)}
+              disabled={isLoading}
+              className="text-red-400 border-red-500/30 hover:border-red-500/60 hover:bg-red-500/10"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete
+            </VibraModalSecondaryButton>
 
-          {showDeleteConfirm ? (
-            <div className="p-5">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center">
-                  <Trash2 className="w-5 h-5 text-red-500" />
-                </div>
-                <div>
-                <p className="text-sm text-vibra-secondary">
-                  Delete <span className="text-white font-medium">{playlist.name}</span>? This cannot be undone.
-                </p>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <button onClick={() => setShowDeleteConfirm(false)} disabled={isLoading} className="flex-1 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-medium transition-colors">
-                  Cancel
-                </button>
-                <button onClick={handleDelete} disabled={isLoading} className="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-medium transition-colors flex items-center justify-center gap-2">
-                  {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Delete"}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="p-5 space-y-4">
-                <div className="space-y-2">
-                  <label className="text-sm text-zinc-300 flex items-center gap-2">
-                    <Music className="w-4 h-4" /> Name
-                  </label>
-                  <input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
-                    placeholder="Playlist name"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm text-zinc-300 flex items-center gap-2">
-                    <FileText className="w-4 h-4" /> Description
-                  </label>
-                  <textarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary resize-none h-20"
-                    placeholder="Add a description..."
-                  />
-                </div>
-              </div>
+            <VibraModalPrimaryButton
+              onClick={handleSubmit}
+              disabled={isLoading || !name.trim()}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                "Save"
+              )}
+            </VibraModalPrimaryButton>
+          </div>
+        )
+      }
+    >
+      {showDeleteConfirm ? (
+        <div className="px-6 py-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center shrink-0">
+            <Trash2 className="w-5 h-5 text-red-500" />
+          </div>
+          <p className="text-sm text-vibra-secondary leading-relaxed">
+            Delete <span className="text-white font-semibold">{playlist.name}</span>? This action cannot be undone.
+          </p>
+        </div>
+      ) : (
+        <div className="px-6 py-3 space-y-4">
+          <VibraFloatingInput
+            id="edit-playlist-name"
+            label="Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Add a name"
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && name.trim()) {
+                handleSubmit();
+              }
+            }}
+          />
 
-              <div className="p-5 pt-2 border-t border-zinc-800">
-                <div className="flex gap-3 mb-3">
-                  <button onClick={onClose} disabled={isLoading} className="flex-1 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-medium transition-colors">
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleSubmit}
-                    disabled={isLoading || !name.trim()}
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary disabled:opacity-50 text-white font-medium transition-colors flex items-center justify-center gap-2"
-                  >
-                    {isLoading ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : "Save"}
-                  </button>
-                </div>
-                <button
-                  onClick={() => setShowDeleteConfirm(true)}
-                  className="w-full px-4 py-3 rounded-xl text-white hover:bg-zinc-700 bg-zinc-800 text-sm font-medium transition-colors flex items-center justify-center gap-2"
-                >
-                  <Trash2 className="w-4 h-4" /> Delete Playlist
-                </button>
-              </div>
-            </>
-          )}
-        </motion.div>
-      </div>
-    </>,
-    document.body
+          <VibraFloatingTextarea
+            id="edit-playlist-desc"
+            label="Description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Add an optional description"
+          />
+        </div>
+      )}
+    </VibraModal>
   );
 };
 

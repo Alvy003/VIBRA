@@ -298,7 +298,7 @@ const savedArtists = savedItems.filter((i) => (i.type as string) === "artist");
   }
 
   return (
-    <main className="h-full bg-gradient-to-b from-zinc-800 via-zinc-900 to-zinc-900 rounded-lg overflow-hidden">
+    <main className="h-full bg-gradient-to-b from-zinc-800 via-vibra-bg to-vibra-bg rounded-lg overflow-hidden">
       <Topbar />
 
       <ScrollArea className="h-[calc(100vh-50px)] lg:h-[calc(100vh-180px)]">

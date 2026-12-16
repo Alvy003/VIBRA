@@ -322,7 +322,7 @@ const Queue = () => {
 
 
   return (
-    <div className="text-white h-full flex flex-col bg-zinc-900/20 rounded-lg overflow-hidden">
+    <div className="text-white h-full flex flex-col bg-vibra-bg/20 rounded-lg overflow-hidden">
       {/* Header */}
       <div className="px-4 py-3 md:-mt-6 shrink-0">
         <div className="md:hidden flex items-center justify-between">

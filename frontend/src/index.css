@@ -98,6 +98,8 @@ body {
     --vibra-accent: #A970FF;
     --vibra-primary: #B57EDC;
     --vibra-primary-dark: #7B2CF5;
+    --vibra-bg-rgb: 18 18 18;
+    --vibra-surface-rgb: 24 24 24;
     --vibra-text-secondary: rgba(255, 255, 255, 0.7);
     --vibra-text-muted: rgba(255, 255, 255, 0.6);
     --destructive: 0 84.2% 60.2%;
@@ -131,6 +133,8 @@ body {
     --vibra-accent: #A970FF;
     --vibra-primary: #B57EDC;
     --vibra-primary-dark: #7B2CF5;
+    --vibra-bg-rgb: 18 18 18;
+    --vibra-surface-rgb: 24 24 24;
     --vibra-text-secondary: rgba(255, 255, 255, 0.7);
     --vibra-text-muted: rgba(255, 255, 255, 0.6);
     --destructive: 0 62.8% 30.6%;

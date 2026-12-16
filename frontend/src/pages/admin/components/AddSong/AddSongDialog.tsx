@@ -924,7 +924,7 @@ const AddSongDialog = () => {
             Add Song
           </Button>
         </DialogTrigger>
-        <DialogContent className="bg-zinc-900 border-zinc-800 p-0 w-[95vw] max-w-md">
+        <DialogContent className="bg-vibra-bg border-zinc-800 p-0 w-[95vw] max-w-md">
           <MobileBlockScreen />
         </DialogContent>
       </Dialog>
@@ -947,7 +947,7 @@ const AddSongDialog = () => {
       <DialogContent
         ref={dialogRef}
         className={cn(
-          "bg-zinc-900 border-zinc-800 overflow-hidden flex flex-col p-0",
+          "bg-vibra-bg border-zinc-800 overflow-hidden flex flex-col p-0",
           "w-[95vw] max-w-4xl max-h-[90vh]",
           "sm:w-full"
         )}
