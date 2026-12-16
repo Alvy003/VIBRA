@@ -160,7 +160,6 @@ const FullscreenPlayer = () => {
             onClick={toggleBrowserFullscreen}
             className="p-2 text-white/70 hover:text-white transition-colors"
             aria-label={isBrowserFullscreen ? "Exit browser fullscreen" : "Enter browser fullscreen"}
-            title={isBrowserFullscreen ? "Exit browser fullscreen" : "Enter browser fullscreen"}
           >
             {isBrowserFullscreen ? (
               <Minimize2 className="w-4 h-4" />

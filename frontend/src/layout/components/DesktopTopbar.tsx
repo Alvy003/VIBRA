@@ -9,6 +9,7 @@ import { useSearchStore } from "@/stores/useSearchStore";
 import { useDebounce } from "@/hooks/useDebounce";
 import { TopbarSearchDropdown, UnifiedSuggestionItem } from "./TopbarSearchDropdown";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DesktopTopbar = () => {
   const navigate = useNavigate();
@@ -143,6 +144,7 @@ const DesktopTopbar = () => {
   };
 
   return (
+    <TooltipProvider delayDuration={200}>
     <header className="h-14 bg-black px-4 flex items-center justify-between gap-4 shrink-0 select-none">
       {/* Left: Brand Logo */}
       <div className="flex items-center gap-2 min-w-[140px]">
@@ -157,21 +159,26 @@ const DesktopTopbar = () => {
 
       {/* Center: Home + Global Search */}
       <div className="flex items-center gap-2 flex-1 max-w-xl justify-center">
-        <NavLink
-          to="/"
-          end
-          className={({ isActive }) =>
-            cn(
-              "size-10 rounded-full flex items-center justify-center transition-colors shrink-0",
-              isActive
-                ? "bg-zinc-800 text-white"
-                : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
-            )
-          }
-          title="Home"
-        >
-          <HomeIcon className="size-5" />
-        </NavLink>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                cn(
+                  "size-10 rounded-full flex items-center justify-center transition-colors shrink-0 focus:outline-none",
+                  isActive
+                    ? "bg-zinc-800 text-white"
+                    : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
+                )
+              }
+              aria-label="Home"
+            >
+              <HomeIcon className="size-5" />
+            </NavLink>
+          </TooltipTrigger>
+          <TooltipContent>Home</TooltipContent>
+        </Tooltip>
 
         <div ref={searchContainerRef} className="relative flex-1 max-w-md">
           <form onSubmit={handleSearchSubmit} className="relative w-full">
@@ -218,74 +225,95 @@ const DesktopTopbar = () => {
       <div className="flex items-center gap-2 min-w-[140px] justify-end">
         <SignedIn>
           {isAdmin && (
-            <NavLink
-              to="/admin"
-              className={({ isActive }) =>
-                cn(
-                  "size-9 rounded-full flex items-center justify-center transition-colors",
-                  isActive
-                    ? "bg-zinc-800 text-white"
-                    : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
-                )
-              }
-              title="Admin Dashboard"
-            >
-              <LayoutGrid className="size-4" />
-            </NavLink>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <NavLink
+                  to="/admin"
+                  className={({ isActive }) =>
+                    cn(
+                      "size-9 rounded-full flex items-center justify-center transition-colors focus:outline-none",
+                      isActive
+                        ? "bg-zinc-800 text-white"
+                        : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
+                    )
+                  }
+                  aria-label="Admin Dashboard"
+                >
+                  <LayoutGrid className="size-4" />
+                </NavLink>
+              </TooltipTrigger>
+              <TooltipContent>Admin Dashboard</TooltipContent>
+            </Tooltip>
           )}
 
-          <button
-            onClick={toggleFriendsSidebar}
-            className={cn(
-              "size-9 rounded-full flex items-center justify-center transition-colors",
-              isFriendsOpen
-                ? "bg-zinc-800 text-white"
-                : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
-            )}
-            title="Friend Activity"
-            aria-label="Friend Activity"
-          >
-            <Users className="size-4" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={toggleFriendsSidebar}
+                className={cn(
+                  "size-9 rounded-full flex items-center justify-center transition-colors focus:outline-none",
+                  isFriendsOpen
+                    ? "bg-zinc-800 text-white"
+                    : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
+                )}
+                aria-label="Friend Activity"
+              >
+                <Users className="size-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Friend Activity</TooltipContent>
+          </Tooltip>
 
-          <NavLink
-            to="/chat"
-            className={({ isActive }) =>
-              cn(
-                "relative size-9 rounded-full flex items-center justify-center transition-colors",
-                isActive
-                  ? "bg-zinc-800 text-white"
-                  : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
-              )
-            }
-            title="Messages"
-          >
-            <MessageCircle className="size-4" />
-            {totalUnread > 0 && (
-              <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />
-            )}
-          </NavLink>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <NavLink
+                to="/chat"
+                className={({ isActive }) =>
+                  cn(
+                    "relative size-9 rounded-full flex items-center justify-center transition-colors focus:outline-none",
+                    isActive
+                      ? "bg-zinc-800 text-white"
+                      : "bg-vibra-bg text-vibra-secondary hover:text-white hover:bg-zinc-800"
+                  )
+                }
+                aria-label="Messages"
+              >
+                <MessageCircle className="size-4" />
+                {totalUnread > 0 && (
+                  <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />
+                )}
+              </NavLink>
+            </TooltipTrigger>
+            <TooltipContent>Messages</TooltipContent>
+          </Tooltip>
 
-          <NavLink
-            to="/profile"
-            className={({ isActive }) =>
-              cn(
-                "size-9 rounded-full overflow-hidden border-2 transition-colors flex items-center justify-center bg-vibra-bg",
-                isActive ? "border-white" : "border-transparent hover:border-white/40"
-              )
-            }
-            title={user?.fullName || "Profile"}
-          >
-            {user?.imageUrl ? (
-              <img
-                src={user.imageUrl}
-                alt={user.fullName || "Profile"}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <UserIcon className="size-4 text-vibra-secondary" />
-            )}
-          </NavLink>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex">
+                <NavLink
+                  to="/profile"
+                  className={({ isActive }) =>
+                    cn(
+                      "size-9 shrink-0 rounded-full overflow-hidden border-2 transition-colors flex items-center justify-center bg-vibra-bg focus:outline-none",
+                      isActive ? "border-white" : "border-transparent hover:border-white/40"
+                    )
+                  }
+                  aria-label={user?.fullName || "Profile"}
+                >
+                  {user?.imageUrl ? (
+                    <img
+                      src={user.imageUrl}
+                      alt={user.fullName || "Profile"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <UserIcon className="size-4 text-vibra-secondary" />
+                  )}
+                </NavLink>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{user?.fullName || "Profile"}</TooltipContent>
+          </Tooltip>
         </SignedIn>
 
         <SignedOut>
@@ -297,6 +325,7 @@ const DesktopTopbar = () => {
         </SignedOut>
       </div>
     </header>
+    </TooltipProvider>
   );
 };
 

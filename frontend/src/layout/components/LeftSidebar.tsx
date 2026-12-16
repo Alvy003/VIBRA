@@ -289,7 +289,7 @@ useEffect(() => {
           </div>
         </Link>
       </TooltipTrigger>
-      <TooltipContent side="right" sideOffset={12} className="bg-vibra-bg text-white border-zinc-800">
+      <TooltipContent side="right" sideOffset={12}>
         <p className="font-medium">{title}</p>
         <p className="text-xs text-vibra-secondary">{subtitle}</p>
       </TooltipContent>
@@ -317,7 +317,7 @@ useEffect(() => {
                     <PanelLeftOpen className="size-5 text-vibra-secondary hover:text-white transition-colors" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={12} className="bg-vibra-bg text-white border-zinc-800">
+              <TooltipContent side="right" sideOffset={12}>
                 Expand sidebar
               </TooltipContent>
             </Tooltip>
@@ -332,7 +332,7 @@ useEffect(() => {
                     </div>
                   </div>
                 </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={12} className="bg-vibra-bg text-white border-zinc-800">
+                <TooltipContent side="right" sideOffset={12}>
                   Create playlist
                 </TooltipContent>
               </Tooltip>
@@ -457,30 +457,37 @@ useEffect(() => {
         <div className="flex-1 min-h-0 rounded-lg bg-vibra-bg pt-3 flex flex-col overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between px-4 mb-3">
-            <button
-              onClick={toggleLeftSidebar}
-              className="flex items-center group"
-            >
-              <span
-                className={cn(
-                  "inline-flex items-center overflow-hidden transition-all duration-200 ease-out",
-                  isTouch || isHovered
-                    ? "w-5 mr-2.5 opacity-100 translate-x-0"
-                    : "w-0 mr-0 opacity-0 -translate-x-2"
-                )}
-              >
-                <PanelLeftClose className="size-5 shrink-0 text-vibra-secondary group-hover:text-white transition-colors" />
-              </span>
-              <span className="font-bold text-base text-white">Your Library</span>
-            </button>
+            <Tooltip delayDuration={0}>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={toggleLeftSidebar}
+                  className="flex items-center group"
+                >
+                  <span
+                    className={cn(
+                      "inline-flex items-center overflow-hidden transition-all duration-200 ease-out",
+                      isTouch || isHovered
+                        ? "w-5 mr-2.5 opacity-100 translate-x-0"
+                        : "w-0 mr-0 opacity-0 -translate-x-2"
+                    )}
+                  >
+                    <PanelLeftClose className="size-5 shrink-0 text-vibra-secondary group-hover:text-white transition-colors" />
+                  </span>
+                  <span className="font-bold text-base text-white">Your Library</span>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={10} align="start">
+                Collapse sidebar
+              </TooltipContent>
+            </Tooltip>
             <SignedIn>
-              <Tooltip delayDuration={300}>
+              <Tooltip delayDuration={0}>
                 <TooltipTrigger asChild>
                   <div className="rounded-full bg-zinc-800/60 hover:bg-zinc-800/60 transition-colors p-0.5">
                     <CreatePlaylistDialog />
                   </div>
                 </TooltipTrigger>
-                <TooltipContent side="top" className="bg-vibra-bg text-white border-zinc-800">
+                <TooltipContent side="top">
                   Create playlist
                 </TooltipContent>
               </Tooltip>
@@ -634,7 +641,6 @@ useEffect(() => {
                 );
               }}
               className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white py-1 px-1.5 rounded transition-colors flex-shrink-0"
-              title="Change sort order"
             >
               <span>{sortBy === "recents" ? "Recents" : sortBy === "name" ? "Name" : "Artist"}</span>
               <ListFilter className="size-3.5" />

@@ -3,6 +3,7 @@ import { usePlayerStore } from "@/stores/usePlayerStore";
 import { useWebConnectStore } from "@/stores/useWebConnectStore";
 import { useUIStore } from "@/stores/useUIStore";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Volume1,
   Volume2,
@@ -435,6 +436,7 @@ useEffect(() => {
 
   return (
     <>
+    <TooltipProvider delayDuration={200}>
     <footer
       onMouseMove={() => isFullscreen && setIsFullscreenControlsVisible(true)}
       className="hidden sm:flex h-20 bg-black items-center px-4 mx-auto w-full"
@@ -493,82 +495,107 @@ useEffect(() => {
       <div className="flex flex-col items-center gap-2 flex-1 max-w-[45%]">
         {/* Control Buttons */}
         <div className="flex items-center gap-4 lg:gap-5">
-          <button
-            className={cn(
-              "p-1.5 rounded-full transition-colors relative",
-              remoteDevice
-                ? "text-zinc-600 opacity-40 cursor-not-allowed"
-                : isShuffle
-                ? "text-primary hover:text-primary"
-                : "text-vibra-secondary hover:text-white",
-              !currentSong && !remoteDevice && "opacity-40 cursor-not-allowed"
-            )}
-            onClick={toggleShuffle}
-            disabled={!currentSong || Boolean(remoteDevice)}
-          >
-            <SharpShuffle size={16} />
-            {!remoteDevice && isShuffle && (
-              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
-            )}
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                className={cn(
+                  "p-1.5 rounded-full transition-colors relative focus:outline-none focus-visible:outline-none",
+                  remoteDevice
+                    ? "text-zinc-600 opacity-40 cursor-not-allowed"
+                    : isShuffle
+                    ? "text-primary hover:text-primary"
+                    : "text-vibra-secondary hover:text-white",
+                  !currentSong && !remoteDevice && "opacity-40 cursor-not-allowed"
+                )}
+                onClick={toggleShuffle}
+                disabled={!currentSong || Boolean(remoteDevice)}
+              >
+                <SharpShuffle size={16} />
+                {!remoteDevice && isShuffle && (
+                  <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
+                )}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{isShuffle ? "Disable shuffle" : "Enable shuffle"}</TooltipContent>
+          </Tooltip>
 
-          <button
-            onClick={handlePrev}
-            disabled={!hasPlayableTrack}
-            className={cn(
-              "p-1.5 text-vibra-secondary hover:text-white transition-colors",
-              !hasPlayableTrack && "opacity-40 cursor-not-allowed"
-            )}
-          >
-            <SharpSkipBack size={16} />
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={handlePrev}
+                disabled={!hasPlayableTrack}
+                className={cn(
+                  "p-1.5 text-vibra-secondary hover:text-white transition-colors focus:outline-none focus-visible:outline-none",
+                  !hasPlayableTrack && "opacity-40 cursor-not-allowed"
+                )}
+              >
+                <SharpSkipBack size={16} />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Previous</TooltipContent>
+          </Tooltip>
 
-          <button
-            className={cn(
-              "h-9 w-9 rounded-full flex items-center justify-center transition-all",
-              hasPlayableTrack
-                ? "bg-white hover:bg-white/90 text-black"
-                : "bg-zinc-700 text-vibra-muted cursor-not-allowed"
-            )}
-            onClick={handlePlayPause}
-            disabled={!hasPlayableTrack}
-          >
-            {effectiveIsPlaying ? (
-              <SharpPause size={18} />
-            ) : (
-              <SharpPlay size={18} className="ml-0.5" />
-            )}
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                className={cn(
+                  "h-9 w-9 rounded-full flex items-center justify-center transition-all focus:outline-none focus-visible:outline-none",
+                  hasPlayableTrack
+                    ? "bg-white hover:bg-white/90 text-black"
+                    : "bg-zinc-700 text-vibra-muted cursor-not-allowed"
+                )}
+                onClick={handlePlayPause}
+                disabled={!hasPlayableTrack}
+              >
+                {effectiveIsPlaying ? (
+                  <SharpPause size={18} />
+                ) : (
+                  <SharpPlay size={18} className="ml-0.5" />
+                )}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{effectiveIsPlaying ? "Pause" : "Play"}</TooltipContent>
+          </Tooltip>
 
-          <button
-            onClick={handleNext}
-            disabled={!hasPlayableTrack}
-            className={cn(
-              "p-1.5 text-vibra-secondary hover:text-white transition-colors",
-              !hasPlayableTrack && "opacity-40 cursor-not-allowed"
-            )}
-          >
-            <SharpSkipNext size={16} />
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={handleNext}
+                disabled={!hasPlayableTrack}
+                className={cn(
+                  "p-1.5 text-vibra-secondary hover:text-white transition-colors focus:outline-none focus-visible:outline-none",
+                  !hasPlayableTrack && "opacity-40 cursor-not-allowed"
+                )}
+              >
+                <SharpSkipNext size={16} />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Next</TooltipContent>
+          </Tooltip>
 
-          <button
-            className={cn(
-              "p-1.5 rounded-full transition-colors relative",
-              remoteDevice
-                ? "text-zinc-600 opacity-40 cursor-not-allowed"
-              : isRepeat
-                  ? "text-primary hover:text-primary"
-                  : "text-vibra-secondary hover:text-white",
-                !currentSong && !remoteDevice && "opacity-40 cursor-not-allowed"
-            )}
-            onClick={toggleRepeat}
-            disabled={!currentSong || Boolean(remoteDevice)}
-          >
-            <SharpRepeat size={16} />
-            {!remoteDevice && isRepeat && (
-              <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
-            )}
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                className={cn(
+                  "p-1.5 rounded-full transition-colors relative focus:outline-none focus-visible:outline-none",
+                  remoteDevice
+                    ? "text-zinc-600 opacity-40 cursor-not-allowed"
+                  : isRepeat
+                      ? "text-primary hover:text-primary"
+                      : "text-vibra-secondary hover:text-white",
+                    !currentSong && !remoteDevice && "opacity-40 cursor-not-allowed"
+                )}
+                onClick={toggleRepeat}
+                disabled={!currentSong || Boolean(remoteDevice)}
+              >
+                <SharpRepeat size={16} />
+                {!remoteDevice && isRepeat && (
+                  <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
+                )}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{isRepeat ? "Disable repeat" : "Enable repeat"}</TooltipContent>
+          </Tooltip>
         </div>
 
         {/* Progress Bar - Custom Slider */}
@@ -596,93 +623,115 @@ useEffect(() => {
       {/* Right: Volume & Extra Controls */}
       <div className="flex items-center gap-1 min-w-[140px] sm:min-w-[160px] lg:min-w-[180px] w-[30%] justify-end">
         {/* Lyrics Toggle */}
-        <button
-          onClick={() => {
-            if (isFullscreen) {
-              setIsFullscreenLyrics(!isFullscreenLyrics);
-              return;
-            }
-            if (isOnLyricsPage) {
-              navigate(-1);
-            } else {
-              navigate("/lyrics");
-            }
-          }}
-          disabled={!currentSong}
-          className={cn(
-            "p-2 rounded-lg transition-colors relative",
-            (isFullscreen ? isFullscreenLyrics : isOnLyricsPage)
-              ? "text-primary hover:text-primary"
-              : hasLyrics
-                ? "text-vibra-secondary hover:text-white"
-                : "opacity-30"
-          )}
-          title="Lyrics"
-        >
-          <MicVocal className="h-4 w-4" />
-          {(isFullscreen ? isFullscreenLyrics : isOnLyricsPage) && <ActiveDot />}
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              onClick={() => {
+                if (isFullscreen) {
+                  setIsFullscreenLyrics(!isFullscreenLyrics);
+                  return;
+                }
+                if (isOnLyricsPage) {
+                  navigate(-1);
+                } else {
+                  navigate("/lyrics");
+                }
+              }}
+              disabled={!currentSong}
+              className={cn(
+                "p-2 rounded-lg transition-colors relative focus:outline-none focus-visible:outline-none",
+                (isFullscreen ? isFullscreenLyrics : isOnLyricsPage)
+                  ? "text-primary hover:text-primary"
+                  : hasLyrics
+                    ? "text-vibra-secondary hover:text-white"
+                    : "opacity-30"
+              )}
+              aria-label="Lyrics"
+            >
+              <MicVocal className="h-4 w-4" />
+              {(isFullscreen ? isFullscreenLyrics : isOnLyricsPage) && <ActiveDot />}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>Lyrics</TooltipContent>
+        </Tooltip>
 
         {/* Queue Toggle */}
-        <button
-          onClick={() => {
-            if (isRightSidebarCollapsed || sidePanelView !== "queue") {
-              setRightSidebarCollapsed(false);
-              setSidePanelView("queue");
-            } else {
-              setRightSidebarCollapsed(true);
-            }
-          }}
-          disabled={Boolean(remoteDevice)}
-          className={cn(
-            "p-2 rounded-lg transition-colors relative",
-            remoteDevice
-              ? "text-zinc-600 opacity-40 cursor-not-allowed"
-              : sidePanelView === "queue" && !isRightSidebarCollapsed
-              ? "text-primary hover:text-primary"
-              : "text-vibra-secondary hover:text-white"
-          )}
-        >
-          <QueueIcon size={16} />
-          {!remoteDevice && sidePanelView === "queue" && !isRightSidebarCollapsed && <ActiveDot />}
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              onClick={() => {
+                if (isRightSidebarCollapsed || sidePanelView !== "queue") {
+                  setRightSidebarCollapsed(false);
+                  setSidePanelView("queue");
+                } else {
+                  setRightSidebarCollapsed(true);
+                }
+              }}
+              disabled={Boolean(remoteDevice)}
+              className={cn(
+                "p-2 rounded-lg transition-colors relative focus:outline-none focus-visible:outline-none",
+                remoteDevice
+                  ? "text-zinc-600 opacity-40 cursor-not-allowed"
+                  : sidePanelView === "queue" && !isRightSidebarCollapsed
+                  ? "text-primary hover:text-primary"
+                  : "text-vibra-secondary hover:text-white"
+              )}
+              aria-label="Queue"
+            >
+              <QueueIcon size={16} />
+              {!remoteDevice && sidePanelView === "queue" && !isRightSidebarCollapsed && <ActiveDot />}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>Queue</TooltipContent>
+        </Tooltip>
 
         {/* Connect Device Picker */}
-        <button
-          onClick={() => {
-            if (isRightSidebarCollapsed || sidePanelView !== "connect") {
-              setRightSidebarCollapsed(false);
-              setSidePanelView("connect");
-            } else {
-              setRightSidebarCollapsed(true);
-            }
-          }}
-          className={cn(
-            "p-2 rounded-lg transition-colors relative",
-            (sidePanelView === "connect" && !isRightSidebarCollapsed) || remoteDevice
-              ? "text-primary hover:text-primary"
-              : "text-vibra-secondary hover:text-white"
-          )}
-          aria-label="Connect to a device"
-        >
-          <SharpDevice size={17} />
-          {((sidePanelView === "connect" && !isRightSidebarCollapsed) || Boolean(remoteDevice)) && <ActiveDot />}
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              onClick={() => {
+                if (isRightSidebarCollapsed || sidePanelView !== "connect") {
+                  setRightSidebarCollapsed(false);
+                  setSidePanelView("connect");
+                } else {
+                  setRightSidebarCollapsed(true);
+                }
+              }}
+              className={cn(
+                "p-2 rounded-lg transition-colors relative focus:outline-none focus-visible:outline-none",
+                (sidePanelView === "connect" && !isRightSidebarCollapsed) || remoteDevice
+                  ? "text-primary hover:text-primary"
+                  : "text-vibra-secondary hover:text-white"
+              )}
+              aria-label="Connect to a device"
+            >
+              <SharpDevice size={17} />
+              {((sidePanelView === "connect" && !isRightSidebarCollapsed) || Boolean(remoteDevice)) && <ActiveDot />}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>Connect to a device</TooltipContent>
+        </Tooltip>
 
         {/* Volume Controls */}
         <div className="flex items-center gap-1">
-          <button
-            className="p-1 text-vibra-secondary hover:text-white transition-colors"
-            onClick={toggleMute}
-          >
-            {isMuted || volume === 0 ? (
-              <VolumeX className="h-4 w-4" />
-            ) : volume < 50 ? (
-              <Volume1 className="h-4 w-4" />
-            ) : (
-              <Volume2 className="h-4 w-4" />
-            )}
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                className="p-1 text-vibra-secondary hover:text-white transition-colors focus:outline-none focus-visible:outline-none"
+                onClick={toggleMute}
+                aria-label={isMuted || volume === 0 ? "Unmute" : "Mute"}
+              >
+                {isMuted || volume === 0 ? (
+                  <VolumeX className="h-4 w-4" />
+                ) : volume < 50 ? (
+                  <Volume1 className="h-4 w-4" />
+                ) : (
+                  <Volume2 className="h-4 w-4" />
+                )}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{isMuted || volume === 0 ? "Unmute" : "Mute"}</TooltipContent>
+          </Tooltip>
           
           <VolumeSlider
             value={volume}
@@ -692,23 +741,29 @@ useEffect(() => {
         </div>
 
         {/* Fullscreen */}
-        <button
-          className={cn(
-            "p-2 text-vibra-secondary hover:text-white transition-colors",
-            !currentSong && "opacity-40 cursor-not-allowed"
-          )}
-          onClick={isFullscreen ? closeFullscreen : openFullscreen}
-          disabled={!currentSong}
-          aria-label={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
-        >
-          {isFullscreen ? (
-            <Minimize className="h-4 w-4" />
-          ) : (
-            <Maximize className="h-4 w-4" />
-          )}
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              className={cn(
+                "p-2 text-vibra-secondary hover:text-white transition-colors focus:outline-none focus-visible:outline-none",
+                !currentSong && "opacity-40 cursor-not-allowed"
+              )}
+              onClick={isFullscreen ? closeFullscreen : openFullscreen}
+              disabled={!currentSong}
+              aria-label={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            >
+              {isFullscreen ? (
+                <Minimize className="h-4 w-4" />
+              ) : (
+                <Maximize className="h-4 w-4" />
+              )}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>{isFullscreen ? "Exit Fullscreen" : "Fullscreen"}</TooltipContent>
+        </Tooltip>
       </div>
     </footer>
+    </TooltipProvider>
       {/* Desktop Context Menu */}
       {songOptionsOpen && currentSong && contextMenuPos && (
         <div

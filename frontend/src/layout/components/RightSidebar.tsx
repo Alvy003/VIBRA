@@ -56,9 +56,16 @@ const RightSidebar = () => {
     return (
       <TooltipProvider>
         <div 
-          className="relative h-full rounded-lg bg-vibra-bg flex items-center justify-center overflow-hidden group/collapsed"
+          onClick={() => {
+            setSidePanelView("nowPlaying");
+            toggleRightSidebar();
+          }}
+          className="relative h-full rounded-lg bg-vibra-bg flex items-center justify-center overflow-hidden group/collapsed cursor-pointer"
           onMouseEnter={() => !isTouch && setIsHovered(true)}
           onMouseLeave={() => !isTouch && setIsHovered(false)}
+          role="button"
+          tabIndex={0}
+          aria-label="Expand sidebar"
         >
           {/* Low-opacity Now Playing peek on hover */}
           <div className="absolute inset-0 w-[300px] opacity-0 group-hover/collapsed:opacity-20 transition-opacity duration-300 pointer-events-none select-none overflow-hidden pt-2">
@@ -80,7 +87,7 @@ const RightSidebar = () => {
                 )} />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="left" sideOffset={12} className="bg-vibra-bg text-white border-zinc-800">
+            <TooltipContent side="top" sideOffset={5} align="end">
               Expand Now Playing
             </TooltipContent>
           </Tooltip>
@@ -114,7 +121,7 @@ const RightSidebar = () => {
                   <PanelRightClose className="size-5 shrink-0 text-vibra-secondary group-hover:text-white transition-colors" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="left" className="bg-vibra-bg text-white border-zinc-800">
+              <TooltipContent side="top" sideOffset={10}>
                 Collapse sidebar
               </TooltipContent>
             </Tooltip>
@@ -128,21 +135,29 @@ const RightSidebar = () => {
                 : "Now Playing"}
             </h2>
           </div>
+
           {sidePanelView === "nowPlaying" && (
-            <button
-              onClick={toggleBrowserFullscreen}
-              className="size-8 rounded-lg hover:bg-zinc-800/60 transition-all flex items-center justify-center text-vibra-secondary hover:text-white opacity-0 group-hover/right:opacity-100"
-              title={isBrowserFullscreen ? "Exit browser fullscreen" : "Enter browser fullscreen"}
-              aria-label={isBrowserFullscreen ? "Exit browser fullscreen" : "Enter browser fullscreen"}
-            >
-              {isBrowserFullscreen ? (
-                <Minimize2 className="size-4" />
-              ) : (
-                <Maximize2 className="size-4" />
-              )}
-            </button>
+            <Tooltip delayDuration={0}>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={toggleBrowserFullscreen}
+                  className="size-8 rounded-lg hover:bg-zinc-800/60 transition-all flex items-center justify-center text-vibra-secondary hover:text-white opacity-0 group-hover/right:opacity-100"
+                  aria-label={isBrowserFullscreen ? "Exit browser fullscreen" : "Enter browser fullscreen"}
+                >
+                  {isBrowserFullscreen ? (
+                    <Minimize2 className="size-4" />
+                  ) : (
+                    <Maximize2 className="size-4" />
+                  )}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={10} align="end">
+                {isBrowserFullscreen ? "Exit browser fullscreen" : "Enter browser fullscreen"}
+              </TooltipContent>
+            </Tooltip>
           )}
         </div>
+
 
         {/* Content */}
         <div className="flex-1 min-h-0 relative">
