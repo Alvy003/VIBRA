@@ -352,9 +352,9 @@ useEffect(() => {
   // Fullscreen handlers
   const openFullscreen = useCallback(() => {
     setIsFullscreen(true);
-    setIsFullscreenLyrics(false);
+    setIsFullscreenLyrics(isOnLyricsPage);
     setIsFullscreenControlsVisible(true);
-  }, [setIsFullscreen, setIsFullscreenLyrics, setIsFullscreenControlsVisible]);
+  }, [isOnLyricsPage, setIsFullscreen, setIsFullscreenLyrics, setIsFullscreenControlsVisible]);
 
   const closeFullscreen = useCallback(() => {
     setIsFullscreen(false);
