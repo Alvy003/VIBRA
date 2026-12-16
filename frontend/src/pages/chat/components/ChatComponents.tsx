@@ -43,7 +43,7 @@ export const shouldShowDateSeparator = (currentMsg: any, prevMsg: any) => {
 export function DateSeparator({ date }: { date: string }) {
   return (
     <div className="flex items-center justify-center py-3">
-      <div className="bg-[#11111a]/90 backdrop-blur-sm text-vibra-secondary text-[11px] font-medium px-3 py-1.5 rounded-lg border border-[#2a2a35]/40">
+      <div className="bg-[#121212]/90 backdrop-blur-sm text-vibra-secondary text-[11px] font-medium px-3 py-1.5 rounded-lg border border-[#282828]/40">
         {formatDateSeparator(date)}
       </div>
     </div>
@@ -75,7 +75,7 @@ export function TypingIndicator({ userName }: { userName: string }) {
       exit={{ opacity: 0, y: 10 }}
       className="flex items-center gap-2"
     >
-      <div className="bg-[#1c1c24] rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-2 border border-[#2a2a35]/50">
+      <div className="bg-[#242424] rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-2 border border-[#282828]/50">
         <div className="flex gap-1">
           <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0 }} className="w-2 h-2 bg-vibra-muted rounded-full" />
           <motion.div animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.6, delay: 0.15 }} className="w-2 h-2 bg-vibra-muted rounded-full" />
@@ -102,14 +102,14 @@ export function ReplyInputPreview({ replyTo, onCancel }: { replyTo: any; onCance
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 10 }}
-      className="flex items-center gap-2 px-4 py-2 bg-[#1c1c24]/95 backdrop-blur-sm border-l-2 border-primary mx-3 rounded-lg mb-2"
+      className="flex items-center gap-2 px-4 py-2 bg-[#242424]/95 backdrop-blur-sm border-l-2 border-primary mx-3 rounded-lg mb-2"
     >
       <Reply className="w-4 h-4 text-primary shrink-0" />
       <div className="flex-1 min-w-0">
         <p className="text-xs text-primary font-medium">Reply to message</p>
         <p className="text-sm text-zinc-300 truncate">{getPreviewText()}</p>
       </div>
-      <button onClick={onCancel} className="p-1.5 hover:bg-[#2a2a35] rounded-full transition-colors">
+      <button onClick={onCancel} className="p-1.5 hover:bg-[#282828] rounded-full transition-colors">
         <X className="w-4 h-4 text-vibra-secondary" />
       </button>
     </motion.div>
@@ -127,7 +127,7 @@ export function EmptyConversation({ user }: { user: any }) {
         className="relative"
       >
         <div className="w-24 h-24 rounded-full bg-gradient-to-br from-primary to-primary flex items-center justify-center mb-6 shadow-xl shadow-primary/20">
-          <Avatar className="size-20 ring-4 ring-[#0a0a0f]">
+          <Avatar className="size-20 ring-4 ring-[#121212]">
             <AvatarImage src={user.imageUrl || undefined} />
           </Avatar>
         </div>
@@ -196,7 +196,7 @@ export function DeleteDialog({
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-[#1c1c24] rounded-2xl shadow-2xl border border-[#2a2a35] w-full max-w-md overflow-hidden"
+              className="bg-[#242424] rounded-2xl shadow-2xl border border-[#282828] w-full max-w-md overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-6 pb-4">
@@ -211,7 +211,7 @@ export function DeleteDialog({
               <div className="flex gap-3 p-6 pt-4">
                 <button 
                   onClick={onClose} 
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-[#2a2a35] hover:bg-[#3a3a45] text-white font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-[#282828] hover:bg-[#282828] text-white font-medium transition-colors"
                 >
                   Cancel
                 </button>
@@ -257,12 +257,12 @@ export function FloatingReactionBar({
         ),
       }}
     >
-      <div className="flex gap-1 bg-[#1c1c24] rounded-full px-2 py-0 shadow-2xl border border-[#2a2a35]">
+      <div className="flex gap-1 bg-[#242424] rounded-full px-2 py-0 shadow-2xl border border-[#282828]">
         {REACTION_EMOJIS.map((emoji) => (
           <button
             key={emoji}
             onClick={() => onReaction(emoji)}
-            className="text-xl p-2 hover:bg-[#2a2a35] active:scale-125 rounded-full transition-all"
+            className="text-xl p-2 hover:bg-[#282828] active:scale-125 rounded-full transition-all"
           >
             {emoji}
           </button>
@@ -298,12 +298,12 @@ export function MessageContextMenu({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95, y: -5 }}
       transition={{ duration: 0.12 }}
-      className="fixed bg-[#1c1c24] rounded-xl shadow-2xl border border-[#2a2a35] overflow-hidden z-50 min-w-[180px]"
+      className="fixed bg-[#242424] rounded-xl shadow-2xl border border-[#282828] overflow-hidden z-50 min-w-[180px]"
       style={{ top: position.y, left: position.x }}
       onClick={(e) => e.stopPropagation()}
     >
       {/* Quick reactions row */}
-      <div className="flex gap-1 p-2 border-b border-[#2a2a35]">
+      <div className="flex gap-1 p-2 border-b border-[#282828]">
         {REACTION_EMOJIS.map((emoji) => (
           <button
             key={emoji}
@@ -311,7 +311,7 @@ export function MessageContextMenu({
               onReaction(emoji); // Pass emoji to handler
               onClose(); 
             }}
-            className="text-xl p-2 hover:bg-[#2a2a35] rounded-lg transition-colors"
+            className="text-xl p-2 hover:bg-[#282828] rounded-lg transition-colors"
           >
             {emoji}
           </button>
@@ -321,7 +321,7 @@ export function MessageContextMenu({
       <div className="py-1">
         <button 
           onClick={() => { onReply(); onClose(); }} 
-          className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-[#2a2a35] transition-colors text-zinc-200 text-sm"
+          className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-[#282828] transition-colors text-zinc-200 text-sm"
         >
           <Reply className="w-4 h-4 text-vibra-secondary" />
           <span>Reply</span>
@@ -330,7 +330,7 @@ export function MessageContextMenu({
         {hasText && onCopy && (
           <button 
             onClick={() => { onCopy(); onClose(); }} 
-            className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-[#2a2a35] transition-colors text-zinc-200 text-sm"
+            className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-[#282828] transition-colors text-zinc-200 text-sm"
           >
             <Copy className="w-4 h-4 text-vibra-secondary" />
             <span>Copy</span>
@@ -339,10 +339,10 @@ export function MessageContextMenu({
         
         {mine && onDelete && (
           <>
-            <div className="h-px bg-[#2a2a35] my-1" />
+            <div className="h-px bg-[#282828] my-1" />
             <button 
               onClick={() => { onDelete(); onClose(); }} 
-              className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-[#2a2a35] transition-colors text-red-400 text-sm"
+              className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-[#282828] transition-colors text-red-400 text-sm"
             >
               <Trash2 className="w-4 h-4" />
               <span>Delete</span>

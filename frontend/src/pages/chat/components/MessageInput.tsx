@@ -126,9 +126,9 @@ function EmojiPicker({
       transition={{ duration: 0.15 }}
       className="absolute bottom-full mb-0.5 left-2 right-2 sm:left-2 md:right-auto md:left-2 sm:right-auto sm:w-[340px] z-50"
     >
-      <div className="bg-[#1c1c24] rounded-2xl border border-[#2a2a35] shadow-2xl overflow-hidden">
+      <div className="bg-[#242424] rounded-2xl border border-[#282828] shadow-2xl overflow-hidden">
         {/* Search bar placeholder - optional */}
-        <div className="px-3 py-2 border-b border-[#2a2a35]">
+        <div className="px-3 py-2 border-b border-[#282828]">
           <div className="text-xs text-vibra-muted font-medium">{categories.find(c => c.key === activeCategory)?.label}</div>
         </div>
 
@@ -141,7 +141,7 @@ function EmojiPicker({
                 onClick={() => {
                   onSelect(emoji);
                 }}
-                className="p-2 text-2xl hover:bg-[#2a2a35] rounded-lg transition-colors active:scale-90 flex items-center justify-center"
+                className="p-2 text-2xl hover:bg-[#282828] rounded-lg transition-colors active:scale-90 flex items-center justify-center"
               >
                 {emoji}
               </button>
@@ -150,7 +150,7 @@ function EmojiPicker({
         </div>
 
         {/* Category tabs */}
-        <div className="flex border-t border-[#2a2a35] px-1 py-1 gap-0.5 bg-[#15151d]">
+        <div className="flex border-t border-[#282828] px-1 py-1 gap-0.5 bg-[#181818]">
           {categories.map((cat) => (
             <button
               key={cat.key}
@@ -158,7 +158,7 @@ function EmojiPicker({
               className={`flex-1 py-2 rounded-lg text-lg transition-colors ${
                 activeCategory === cat.key
                   ? "bg-primary/20 text-primary"
-                  : "hover:bg-[#2a2a35] text-vibra-muted"
+                  : "hover:bg-[#282828] text-vibra-muted"
               }`}
               title={cat.label}
             >
@@ -207,7 +207,7 @@ function AlertDialog({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: "spring", duration: 0.3 }}
-              className="bg-[#1c1c24] rounded-2xl shadow-2xl border border-[#2a2a35] w-full max-w-sm overflow-hidden"
+              className="bg-[#242424] rounded-2xl shadow-2xl border border-[#282828] w-full max-w-sm overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-6">
@@ -222,7 +222,7 @@ function AlertDialog({
               <div className="flex justify-end p-4 pt-0">
                 <button
                   onClick={onClose}
-                  className="px-5 py-2 rounded-lg bg-[#2a2a35] hover:bg-[#3a3a45] text-white font-medium transition-colors text-sm"
+                  className="px-5 py-2 rounded-lg bg-[#282828] hover:bg-[#282828] text-white font-medium transition-colors text-sm"
                 >
                   Got it
                 </button>
@@ -635,7 +635,7 @@ const MessageInput = ({ onFocus }: Props) => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
-              className="mb-2 p-2.5 bg-[#1c1c24]/95 backdrop-blur-md rounded-2xl border border-[#2a2a35]/60 shadow-xl"
+              className="mb-2 p-2.5 bg-[#242424]/95 backdrop-blur-md rounded-2xl border border-[#282828]/60 shadow-xl"
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs text-vibra-secondary">
@@ -651,14 +651,14 @@ const MessageInput = ({ onFocus }: Props) => {
 
               <div className="flex flex-wrap gap-2">
                 {selectedFiles.map((fp, index) => (
-                  <div key={index} className="relative group bg-[#2a2a35] rounded-xl overflow-hidden">
+                  <div key={index} className="relative group bg-[#282828] rounded-xl overflow-hidden">
                     {fp.type === 'image' && fp.preview ? (
                       <div className="w-14 h-14 relative">
                         <img src={fp.preview} alt={fp.file.name} className="w-full h-full object-cover" />
                       </div>
                     ) : (
                       <div className="w-16 h-14 p-2 flex flex-col items-center justify-center gap-1">
-                        <div className="p-1 bg-[#3a3a45] rounded text-vibra-secondary">
+                        <div className="p-1 bg-[#282828] rounded text-vibra-secondary">
                           {getFileIcon(fp.type)}
                         </div>
                         <span className="text-[8px] text-vibra-secondary truncate w-full text-center">
@@ -686,10 +686,10 @@ const MessageInput = ({ onFocus }: Props) => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
-              className="mb-2 px-3 py-2 bg-[#1c1c24]/95 backdrop-blur-md 
-                         rounded-2xl border border-[#2a2a35]/60"
+              className="mb-2 px-3 py-2 bg-[#242424]/95 backdrop-blur-md 
+                         rounded-2xl border border-[#282828]/60"
             >
-              <div className="h-1.5 bg-[#2a2a35] rounded-full overflow-hidden">
+              <div className="h-1.5 bg-[#282828] rounded-full overflow-hidden">
                 <motion.div
                   className="h-full bg-primary rounded-full"
                   initial={{ width: 0 }}
@@ -721,8 +721,8 @@ const MessageInput = ({ onFocus }: Props) => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
-              className="mb-2 px-4 py-3 bg-[#1c1c24]/95 backdrop-blur-md 
-                         rounded-2xl border border-[#2a2a35]/60 shadow-xl"
+              className="mb-2 px-4 py-3 bg-[#242424]/95 backdrop-blur-md 
+                         rounded-2xl border border-[#282828]/60 shadow-xl"
             >
               <div className="flex items-center justify-between">
                 {/* Cancel button */}
@@ -785,9 +785,9 @@ const MessageInput = ({ onFocus }: Props) => {
           {/* Text Input Container - hide during recording */}
           {!isRecording ? (
             <div
-              className="flex-1 flex items-center bg-[#1c1c24]/90 
+              className="flex-1 flex items-center bg-[#242424]/90 
                           backdrop-blur-md rounded-full border 
-                          border-[#2a2a35]/60 shadow-xl min-h-[48px]"
+                          border-[#282828]/60 shadow-xl min-h-[48px]"
             >
               {/* Emoji Button */}
               <button

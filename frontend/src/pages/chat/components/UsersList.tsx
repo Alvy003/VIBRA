@@ -280,19 +280,19 @@ const UsersList = () => {
 
   return (
 <div
-  className={`md:border-r md:border-zinc-800 h-full bg-[#121318]/85
+  className={`md:border-r md:border-zinc-800 h-full bg-[#121212]/85
     ${selectedUser ? "hidden sm:hidden lg:block" : "block"}`}
 >
 
         <div className="flex flex-col h-full">
-          <div className="p-2">
+          <div className="pt-3 px-3">
             <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-vibra-secondary" size={18} />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search"
-                className="w-full bg-[#1c1c24]/90 text-1.5sm placeholder:text-vibra-secondary text-white py-2.5 lg:py-2 pl-10 pr-3 rounded-full border border-[#2a2a35]/60 shadow-none focus:outline-none"
+                className="w-full bg-[#242424]/90 text-1.5sm placeholder:text-vibra-secondary text-white py-2.5 lg:py-2 pl-10 pr-3 rounded-full border border-[#282828]/60 shadow-none focus:outline-none"
               />
                 {q.length > 0 && (
                 <button
@@ -306,7 +306,7 @@ const UsersList = () => {
             </div>
           </div>
 
-          <ScrollArea className="h-[calc(100vh-125px)] md:h-[calc(100vh-240px)]" type="hover">
+          <ScrollArea className="h-[calc(100vh-125px)] md:h-[calc(100vh-210px)]" type="hover">
             <div className="space-y-1 p-1 md:p-2">
               {showSkeleton  ? (
                 <UsersListSkeleton />
@@ -365,8 +365,8 @@ const UsersList = () => {
                         className={`flex items-center gap-3 py-2.5 px-3 rounded-lg cursor-pointer select-none
                           ${
                             isSelected
-                              ? "bg-[#1c1c24]/90"
-                              : "hover:bg-[#1c1c24]/50 transition-all duration-150"
+                              ? "bg-[#242424]/90"
+                              : "hover:bg-[#242424]/50 transition-all duration-150"
                           }`}
                                               >
                         {/* Avatar section */}
@@ -378,7 +378,7 @@ const UsersList = () => {
                             </AvatarFallback>
                           </Avatar>
                           <div
-                            className={`absolute bottom-0 right-0 h-2 w-2 rounded-full ring-2 ring-[#0f0f13] ${
+                            className={`absolute bottom-0 right-0 h-2 w-2 rounded-full ring-2 ring-[#121212] ${
                               isOnline ? "bg-primary" : "bg-zinc-600"
                             }`}
                           />

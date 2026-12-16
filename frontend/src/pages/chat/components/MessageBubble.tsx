@@ -128,15 +128,15 @@ const COLORS = {
   // Sent message bubble (dark violet)
   sent: {
     bg: "#2d1f3d", // Dark violet
-    text: "#e9edef",
+    text: "#ffffff",
     time: "rgba(233, 237, 239, 0.6)",
     replyBg: "rgba(0, 0, 0, 0.2)",
     replyBorder: "rgba(167, 139, 250, 0.6)",
   },
   // Received message bubble
   received: {
-    bg: "#1c1c24", // Dark slate with slight purple tint
-    text: "#e9edef",
+    bg: "#242424", // Dark slate with slight purple tint
+    text: "#ffffff",
     time: "rgba(233, 237, 239, 0.5)",
     replyBg: "rgba(0, 0, 0, 0.15)",
     replyBorder: "#8b5cf6",
@@ -173,7 +173,7 @@ function ReactionPicker({
       } ${mine ? "right-0" : "left-0"}`}
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex gap-1 bg-[#1c1c24] rounded-full px-2 py-1.5 shadow-2xl border border-[#2a2a35]">
+      <div className="flex gap-1 bg-[#242424] rounded-full px-2 py-1.5 shadow-2xl border border-[#282828]">
         {REACTION_EMOJIS.map((emoji) => (
           <button
             key={emoji}
@@ -181,7 +181,7 @@ function ReactionPicker({
               onSelect(emoji);
               onClose();
             }}
-            className="text-xl p-1.5 hover:bg-[#2a2a35] rounded-full transition-all active:scale-110"
+            className="text-xl p-1.5 hover:bg-[#282828] rounded-full transition-all active:scale-110"
           >
             {emoji}
           </button>
@@ -223,11 +223,11 @@ function MessageReactions({
             className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs shadow-md border transition-transform active:scale-95 ${
               hasMyReaction
                 ? "bg-[#2d1f3d]/50 border-[#2d1f3d]"
-                : "bg-[#1c1c24]/50 border-[#1c1c24]"
+                : "bg-[#242424]/50 border-[#242424]"
             }`}
           >
             <span>{emoji}</span>
-            {count > 1 && <span className="text-[#e9edef]/70 text-[10px]">{count}</span>}
+            {count > 1 && <span className="text-[#ffffff]/70 text-[10px]">{count}</span>}
           </button>
         );
       })}
@@ -744,14 +744,14 @@ export function MessageBubble({
               className="p-1.5 rounded-full transition-colors"
               title="React"
             >
-              <Smile className="w-4 h-4 text-[#8696a0]" />
+              <Smile className="w-4 h-4 text-[#b3b3b3]" />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); onReply(); }}
               className="p-1.5 rounded-full transition-colors"
               title="Reply"
             >
-              <Reply className="w-4 h-4 text-[#8696a0]" />
+              <Reply className="w-4 h-4 text-[#b3b3b3]" />
             </button>
           </div>
         )}
@@ -772,7 +772,7 @@ export function MessageBubble({
         <div
           ref={bubbleRef}
           className={`relative ${isMediaOnly ? 'p-[3px]' : 'px-[9px] py-[6px]'} ${
-            isSelected ? 'ring-2 ring-primary ring-offset-2 ring-offset-[#0a0a0f]' : ''
+            isSelected ? 'ring-2 ring-primary ring-offset-2 ring-offset-[#121212]' : ''
           }`}
           style={{
             backgroundColor: colors.bg,

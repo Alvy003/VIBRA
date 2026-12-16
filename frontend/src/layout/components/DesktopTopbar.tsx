@@ -285,7 +285,7 @@ const DesktopTopbar = () => {
                 >
                   <MessageCircle className="size-4" />
                   {totalUnread > 0 && (
-                    <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />
+                    <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-white" />
                   )}
                 </NavLink>
               </span>

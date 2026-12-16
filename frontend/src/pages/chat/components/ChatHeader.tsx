@@ -79,7 +79,7 @@ const ChatHeader = ({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -60, opacity: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="absolute inset-x-0 top-0 z-50 bg-[#1a1a22] px-2 py-2 sm:py-3 flex items-center gap-2 border-b border-zinc-800"
+            className="absolute inset-x-0 top-0 z-50 bg-[#181818] px-2 py-2 sm:py-3 flex items-center gap-2 border-b border-zinc-800"
           >
             <button
               onClick={onCancelSelection}
@@ -126,13 +126,13 @@ const ChatHeader = ({
         )}
       </AnimatePresence>
       {/* Normal Header */}
-      <div className={`px-2 py-2 sm:px-4 sm:py-3 md:border-b border-zinc-800 bg-[#121318] ${selectionMode ? 'invisible' : ''}`}>
+      <div className={`px-2 py-2 sm:px-4 sm:py-3 md:border-b border-zinc-800 bg-[#121212] ${selectionMode ? 'invisible' : ''}`}>
         <div className="flex items-center justify-between gap-2">
           {/* Left side */}
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <button
               onClick={() => setSelectedUser(null)}
-              className="lg:hidden p-2 -ml-1 text-vibra-secondary hover:text-white transition-colors rounded-full hover:bg-[#2a2a35]/50"
+              className="lg:hidden p-2 -ml-1 text-vibra-secondary hover:text-white transition-colors rounded-full hover:bg-[#282828]/50"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -140,13 +140,13 @@ const ChatHeader = ({
             {/* User info */}
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <div className="relative shrink-0">
-                <Avatar className="size-10 ring-2 ring-[#2a2a35]/50">
+                <Avatar className="size-10 ring-2 ring-[#282828]/50">
                   <AvatarImage src={selectedUser.imageUrl || undefined} />
                   <AvatarFallback className="bg-zinc-800 text-vibra-secondary">
                     {selectedUser.fullName?.[0] || "U"}
                   </AvatarFallback>
                 </Avatar>
-                <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-[#121318] ${
+                <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-[#121212] ${
                   isOnline ? "bg-primary" : "bg-zinc-600"
                 }`} />
               </div>
@@ -222,7 +222,7 @@ const ChatHeader = ({
                     actions.startCall(selectedUser.clerkId);
                     actions.setMinimized(false);
                   }}
-                  className="p-2.5 rounded-full text-vibra-secondary hover:text-white hover:bg-[#2a2a35]/50 transition-all active:scale-95"
+                  className="p-2.5 rounded-full text-vibra-secondary hover:text-white hover:bg-[#282828]/50 transition-all active:scale-95"
                   title="Voice call"
                 >
                   <Phone className="w-5 h-5" />
