@@ -3,7 +3,7 @@ import { useUser } from "@clerk/clerk-react";
 import { useOnboardingStore } from "@/stores/useOnboardingStore";
 import { useStreamStore } from "@/stores/useStreamStore";
 import { motion, AnimatePresence } from "framer-motion";
-import { Music, ChevronRight, Check, Globe } from "lucide-react";
+import { ChevronRight, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const OnboardingModal = () => {
@@ -56,7 +56,7 @@ const OnboardingModal = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 60 }}
           transition={{ type: "spring", damping: 28, stiffness: 280 }}
-          className="bg-vibra-bg w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl overflow-hidden border border-zinc-800/60 shadow-2xl shadow-black/50 max-h-[90vh] flex flex-col"
+          className="bg-[#282828] w-full sm:max-w-md sm:rounded-xl rounded-t-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.75)] max-h-[90vh] flex flex-col"
         >
           {/* Step Indicator */}
           <div className="flex items-center gap-1.5 px-6 pt-5 pb-1">
@@ -66,8 +66,8 @@ const OnboardingModal = () => {
                 className={cn(
                   "h-1 rounded-full transition-all duration-300",
                   s <= step
-                    ? "bg-primary flex-[2]"
-                    : "bg-zinc-700/60 flex-1"
+                    ? "bg-white/90 flex-[2]"
+                    : "bg-white/15 flex-1"
                 )}
               />
             ))}
@@ -83,26 +83,11 @@ const OnboardingModal = () => {
                 transition={{ duration: 0.2 }}
                 className="p-6 flex flex-col items-center text-center"
               >
-                {/* Animated Icon */}
-                <motion.div
-                  initial={{ scale: 0.5, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.1, type: "spring", damping: 15 }}
-                  className="relative mb-5"
-                >
-                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/20 to-fuchsia-600/20 flex items-center justify-center border border-primary/10">
-                    <Music className="w-9 h-9 text-primary" />
-                  </div>
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 0.3, type: "spring", damping: 12 }}
-                    className="absolute -top-1.5 -right-1.5 w-7 h-7 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/30"
-                  >
-                    <span className="text-sm">✨</span>
-                  </motion.div>
-                </motion.div>
-
+                <img
+                  src="/vibra-white.png"
+                  alt="Vibra"
+                  className="size-16"
+                />
                 <h2 className="text-2xl font-bold text-white mb-2 tracking-tight">
                   Welcome to Vibra
                 </h2>
@@ -113,15 +98,11 @@ const OnboardingModal = () => {
 
                 <button
                   onClick={handleContinue}
-                  className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-primary hover:bg-primary active:bg-primary text-white font-semibold rounded-xl transition-all active:scale-[0.98]"
+                  className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-white/90 text-black font-semibold rounded-full transition-all active:scale-[0.98]"
                 >
                   Get Started
                   <ChevronRight className="w-4 h-4" />
                 </button>
-
-                <p className="text-[11px] text-zinc-600 mt-4">
-                  Takes less than 10 seconds
-                </p>
               </motion.div>
             )}
 
@@ -137,9 +118,6 @@ const OnboardingModal = () => {
                 {/* Header */}
                 <div className="px-6 pt-4 pb-3">
                   <div className="flex items-center gap-3 mb-1">
-                    <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center">
-                      <Globe className="w-4.5 h-4.5 text-primary" />
-                    </div>
                     <div>
                       <h2 className="text-lg font-bold text-white leading-tight">
                         Music Languages
@@ -164,10 +142,10 @@ const OnboardingModal = () => {
                           whileTap={{ scale: 0.96 }}
                           onClick={() => toggleLanguage(lang.id)}
                           className={cn(
-                            "relative flex items-center gap-2.5 p-3 rounded-xl border transition-all duration-200 text-left",
+                            "relative flex items-center gap-2.5 p-3 rounded-lg border transition-all duration-200 text-left",
                             isSelected
-                              ? "bg-primary/15 border-primary/40"
-                              : "bg-zinc-800/40 border-zinc-700/30 hover:bg-zinc-800/70 hover:border-zinc-600/40"
+                              ? "bg-white/15 border-white/40"
+                              : "bg-white/5 border-white/10 hover:bg-white/10"
                           )}
                         >
                           <span
@@ -184,12 +162,12 @@ const OnboardingModal = () => {
                             className={cn(
                               "w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-200",
                               isSelected
-                                ? "bg-primary scale-100"
-                                : "bg-zinc-700/50 scale-90"
+                                ? "bg-white text-black scale-100"
+                                : "bg-white/10 scale-90"
                             )}
                           >
                             {isSelected && (
-                              <Check className="w-3 h-3 text-white" strokeWidth={3} />
+                              <Check className="w-3 h-3" strokeWidth={3} />
                             )}
                           </div>
                         </motion.button>
@@ -224,10 +202,10 @@ const OnboardingModal = () => {
                     onClick={handleContinue}
                     disabled={selectedCount === 0}
                     className={cn(
-                      "w-full flex items-center justify-center gap-2 px-6 py-3.5 font-semibold rounded-xl transition-all active:scale-[0.98]",
+                      "w-full flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-full transition-all active:scale-[0.98]",
                       selectedCount > 0
-                        ? "bg-primary hover:bg-primary active:bg-primary text-white"
-                        : "bg-zinc-800 text-vibra-muted cursor-not-allowed"
+                        ? "bg-white hover:bg-white/90 text-black"
+                        : "bg-white/20 text-white/40 cursor-not-allowed"
                     )}
                   >
                     {selectedCount > 0 ? "Continue" : "Select at least 1"}
