@@ -57,7 +57,7 @@ const NowPlayingPanel = () => {
 
   return (
     <ScrollArea className="h-full">
-      <div className="p-4 space-y-4">
+      <div className="px-4 pb-4 pt-1 space-y-4">
         {/* Cover Art */}
         <div className="w-full aspect-square rounded-lg overflow-hidden shadow-lg bg-zinc-800">
           <img

@@ -2,8 +2,7 @@
 import { useUIStore } from "@/stores/useUIStore";
 import FriendsActivity from "../components/FriendsActivity" 
 import { AnimatePresence, motion } from "framer-motion";
-import { PanelRightClose, Users, ChevronLeft, Music2, Maximize2, Minimize2 } from "lucide-react";
-import { QueueIcon, SharpDevice } from "@/components/SharpIcons";
+import { PanelRightClose, ChevronLeft, Maximize2, Minimize2 } from "lucide-react";
 import ConnectPanel from "./ConnectPanel";
 import NowPlayingPanel from "./NowPlayingPanel";
 import { cn } from "@/lib/utils";
@@ -57,10 +56,15 @@ const RightSidebar = () => {
     return (
       <TooltipProvider>
         <div 
-          className="h-full rounded-lg bg-vibra-bg flex items-center justify-center"
+          className="relative h-full rounded-lg bg-vibra-bg flex items-center justify-center overflow-hidden group/collapsed"
           onMouseEnter={() => !isTouch && setIsHovered(true)}
           onMouseLeave={() => !isTouch && setIsHovered(false)}
         >
+          {/* Low-opacity Now Playing peek on hover */}
+          <div className="absolute inset-0 w-[300px] opacity-0 group-hover/collapsed:opacity-20 transition-opacity duration-300 pointer-events-none select-none overflow-hidden pt-2">
+            <NowPlayingPanel />
+          </div>
+
           <Tooltip delayDuration={0}>
             <TooltipTrigger asChild>
               <button
@@ -68,7 +72,7 @@ const RightSidebar = () => {
                   setSidePanelView("nowPlaying");
                   toggleRightSidebar();
                 }}
-                className="size-10 rounded-lg transition-colors flex items-center justify-center"
+                className="relative z-10 size-10 rounded-lg transition-colors flex items-center justify-center"
               >
                 <ChevronLeft className={cn(
                   "size-7 transition-colors",
@@ -77,7 +81,7 @@ const RightSidebar = () => {
               </button>
             </TooltipTrigger>
             <TooltipContent side="left" sideOffset={12} className="bg-vibra-bg text-white border-zinc-800">
-              Expand sidebar
+              Expand Now Playing
             </TooltipContent>
           </Tooltip>
         </div>
@@ -95,33 +99,26 @@ const RightSidebar = () => {
       >
         {/* Header with collapse button */}
         <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center">
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
                 <button
                   onClick={toggleRightSidebar}
-                  className="size-8 rounded-lg hover:bg-zinc-800/60 transition-colors flex items-center justify-center"
-                >
-                  {isTouch || isHovered ? (
-                    <PanelRightClose className="size-5 text-vibra-secondary hover:text-white transition-colors" />
-                  ) : (
-                    sidePanelView === "queue" ? (
-                      <QueueIcon size={16} className="text-vibra-secondary" />
-                    ) : sidePanelView === "connect" ? (
-                      <SharpDevice size={18} className="text-vibra-secondary" />
-                    ) : sidePanelView === "friends" ? (
-                      <Users className="size-5 text-vibra-secondary" />
-                    ) : (
-                      <Music2 className="size-5 text-vibra-secondary" />
-                    )
+                  className={cn(
+                    "inline-flex items-center overflow-hidden transition-all duration-200 ease-out group",
+                    isTouch || isHovered
+                      ? "w-5 mr-2.5 opacity-100 translate-x-0"
+                      : "w-0 mr-0 opacity-0 -translate-x-2"
                   )}
+                >
+                  <PanelRightClose className="size-5 shrink-0 text-vibra-secondary group-hover:text-white transition-colors" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="left" className="bg-vibra-bg text-white border-zinc-800">
                 Collapse sidebar
               </TooltipContent>
             </Tooltip>
-            <h2 className="font-bold text-sm text-zinc-300">
+            <h2 className="font-bold text-base text-white">
               {sidePanelView === "queue"
                 ? "Queue"
                 : sidePanelView === "connect"

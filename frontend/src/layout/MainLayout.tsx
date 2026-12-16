@@ -94,6 +94,7 @@ const MainLayout = () => {
         <div 
           className={cn(
             "shrink-0 transition-[width,opacity] duration-300 ease-out overflow-hidden will-change-[width]",
+            !isFullscreen && isRightSidebarCollapsed && "hover:!w-[55px]",
             isFullscreen && (isRightSidebarCollapsed || sidePanelView === "nowPlaying") && "opacity-0 pointer-events-none",
             isFullscreen && !isRightSidebarCollapsed && sidePanelView !== "nowPlaying" && "ml-2"
           )}

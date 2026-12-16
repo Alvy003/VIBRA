@@ -314,11 +314,7 @@ useEffect(() => {
                   onClick={toggleLeftSidebar}
                   className="flex items-center justify-center size-10 pl-2 rounded-lg hover:bg-zinc-800/60 transition-colors mb-2"
                 >
-                  {isTouch || isHovered ? (
                     <PanelLeftOpen className="size-5 text-vibra-secondary hover:text-white transition-colors" />
-                  ) : (
-                    <Library className="size-5 text-vibra-secondary" />
-                  )}
                 </button>
               </TooltipTrigger>
               <TooltipContent side="right" sideOffset={12} className="bg-vibra-bg text-white border-zinc-800">
@@ -463,14 +459,19 @@ useEffect(() => {
           <div className="flex items-center justify-between px-4 mb-3">
             <button
               onClick={toggleLeftSidebar}
-              className="flex items-center gap-3 group"
+              className="flex items-center group"
             >
-              {isTouch || isHovered ? (
-                <PanelLeftClose className="size-5 text-vibra-secondary group-hover:text-white transition-colors" />
-              ) : (
-                <Library className="size-5 text-vibra-secondary" />
-              )}
-              <span className="font-semibold text-sm text-zinc-200">Your Library</span>
+              <span
+                className={cn(
+                  "inline-flex items-center overflow-hidden transition-all duration-200 ease-out",
+                  isTouch || isHovered
+                    ? "w-5 mr-2.5 opacity-100 translate-x-0"
+                    : "w-0 mr-0 opacity-0 -translate-x-2"
+                )}
+              >
+                <PanelLeftClose className="size-5 shrink-0 text-vibra-secondary group-hover:text-white transition-colors" />
+              </span>
+              <span className="font-bold text-base text-white">Your Library</span>
             </button>
             <SignedIn>
               <Tooltip delayDuration={300}>
@@ -576,7 +577,7 @@ useEffect(() => {
             )}
             </div>
             {canScrollRight && (
-              <div className="absolute right-0 top-0 bottom-0 z-10 flex items-center pr-1 pl-3 bg-gradient-to-l from-vibra-bg via-vibra-bg/95 to-transparent opacity-0 group-hover/sidebar:opacity-100 transition-opacity">
+              <div className="absolute right-0 top-0 bottom-0 z-10 flex items-center pr-1 pl-3 bg-gradient-to-l from-vibra-bg via-vibra-bg/95 to-transparent">
                 <button
                   onClick={() => pillsScrollRef.current?.scrollBy({ left: 120, behavior: "smooth" })}
                   aria-label="Scroll filters right"

@@ -178,6 +178,7 @@ const DesktopTopbar = () => {
             <input
               ref={searchInputRef}
               type="text"
+              spellCheck={false}
               value={searchQuery}
               onChange={handleSearchChange}
               onFocus={() => setIsDropdownOpen(true)}
