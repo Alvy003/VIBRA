@@ -7,18 +7,13 @@ import { usePlayerStore } from "@/stores/usePlayerStore";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Sparkles,
-  TrendingUp,
   Music2,
   Disc3,
   ChevronLeft,
   ChevronRight,
-  // Clock removed
   Loader2,
   ListMusic,
-  Star,
   BarChart3,
-  // Trophy,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -386,8 +381,7 @@ const ExternalCard = ({
 const SectionHeader = ({
   title,
 }: {
-  icon?: React.ElementType;
-  title: string;
+  title?: string;
   showAll?: boolean;
   gradient?: string;
   seeAllLink?: string;
@@ -932,8 +926,6 @@ const HomePage = () => {
             className="pt-14 md:pt-2 relative"
           >
             <SectionHeader
-              icon={Music2}
-              title="Quick Picks"
               gradient="bg-gradient-to-br from-emerald-500/20 to-teal-500/20"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 px-4 sm:px-6">
@@ -1005,7 +997,7 @@ const HomePage = () => {
         {homepageData?.newAlbums && homepageData.newAlbums.length > 0 && (
           <LazySection fallbackHeight={280}>
             <section>
-              <SectionHeader icon={Star} title="New Releases" gradient="bg-gradient-to-br from-amber-500/20 to-orange-500/20" />
+              <SectionHeader title="New Releases" gradient="bg-gradient-to-br from-amber-500/20 to-orange-500/20" />
               <ResponsiveRail isTouchDevice={isTouchDevice}>
                 {homepageData.newAlbums.slice(0, 12).map((album) => (
                   <div key={album.externalId} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
@@ -1028,7 +1020,7 @@ const HomePage = () => {
         {homepageData?.charts && homepageData.charts.length > 0 && (
           <LazySection fallbackHeight={280}>
             <section>
-              <SectionHeader icon={BarChart3} title="Top Charts" gradient="bg-gradient-to-br from-cyan-500/20 to-blue-500/20" />
+              <SectionHeader title="Top Charts" gradient="bg-gradient-to-br from-cyan-500/20 to-blue-500/20" />
               <ResponsiveRail isTouchDevice={isTouchDevice}>
                 {homepageData.charts.slice(0, 10).map((chart) => (
                   <div key={chart.externalId} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
@@ -1051,7 +1043,7 @@ const HomePage = () => {
         {homepageData?.topPlaylists && homepageData.topPlaylists.length > 0 && (
           <LazySection fallbackHeight={280}>
             <section>
-              <SectionHeader icon={ListMusic} title="Featured Playlists" gradient="bg-gradient-to-br from-pink-500/20 to-rose-500/20" />
+              <SectionHeader title="Featured Playlists" gradient="bg-gradient-to-br from-pink-500/20 to-rose-500/20" />
               <ResponsiveRail isTouchDevice={isTouchDevice}>
                 {homepageData.topPlaylists.slice(0, 12).map((playlist) => (
                   <div key={playlist.externalId} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
@@ -1113,7 +1105,6 @@ const HomePage = () => {
           <LazySection fallbackHeight={280}>
             <section>
               <SectionHeader
-                icon={Sparkles}
                 title="Rediscover Favorites"
                 gradient="bg-gradient-to-br from-rose-500/20 to-pink-500/20"
               />
@@ -1140,7 +1131,7 @@ const HomePage = () => {
             {dailyMixSongs.length > 0 && (
               <LazySection fallbackHeight={280}>
                 <section>
-                  <SectionHeader icon={Music2} title="Daily Mix (Vibra Originals)" gradient="bg-gradient-to-br from-emerald-500/20 to-teal-500/20" />
+                  <SectionHeader title="Daily Mix (Vibra Originals)" gradient="bg-gradient-to-br from-emerald-500/20 to-teal-500/20" />
                   <ResponsiveRail isTouchDevice={isTouchDevice}>
                     {dailyMixSongs.slice(0, 12).map((song) => (
                       <div key={song._id} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
@@ -1163,7 +1154,7 @@ const HomePage = () => {
             {trendingSongs.length > 0 && (
               <LazySection fallbackHeight={280}>
                 <section>
-                  <SectionHeader icon={TrendingUp} title="Trending Now" gradient="bg-gradient-to-br from-orange-500/20 to-red-500/20" />
+                  <SectionHeader title="Trending Now" gradient="bg-gradient-to-br from-orange-500/20 to-red-500/20" />
                   <ResponsiveRail isTouchDevice={isTouchDevice}>
                     {trendingSongs.slice(0, 12).map((song) => (
                       <div key={song._id} className="w-36 lg:w-40 xl:w-44 flex-shrink-0">
