@@ -9,7 +9,7 @@ import { SignedIn, useUser } from "@clerk/clerk-react";
 import { 
   Library, Search, Heart, 
   ListMusic, Disc3, PanelLeftClose, PanelLeftOpen, X, User as UserIcon,
-  ChevronLeft, ChevronRight, ListFilter
+  ChevronLeft, ChevronRight, ListFilter, Plus, Link2, Music
 } from "lucide-react";
 import { SharpDownload } from "@/components/SharpIcons";
 import Colors from "@/constants/Colors";
@@ -17,6 +17,13 @@ import { keys } from "idb-keyval";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { CreatePlaylistDialog } from "../../components/CreatePlaylistDialog";
+import { ImportPlaylistDialog } from "../../components/ImportPlaylistDialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Song } from "@/types";
 import {
   Tooltip,
@@ -88,13 +95,9 @@ const MosaicThumbnail = ({
 
 
   if (covers.length === 0) {
-    const gradientClass = type === 'playlist' 
-      ? 'from-primary/30 to-fuchsia-600/30' 
-      : 'from-primary/30 to-primary/30';
-    
     return (
-      <div className={cn("size-10 rounded-sm flex-shrink-0 bg-gradient-to-br flex items-center justify-center", gradientClass)}>
-        <Icon className="size-5 text-primary/70" />
+      <div className="size-10 rounded-sm flex-shrink-0 bg-[#282828] flex items-center justify-center">
+        <Icon className="size-5 text-[#7f7f7f]" />
       </div>
     );
   }
@@ -153,6 +156,9 @@ const FilterChip = ({
 );
 
 const LeftSidebar = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
   const { fetchAlbums, likedSongs, fetchLikedSongs, isLoading: isAlbumLoading } = useMusicStore();
   const { playlists, fetchUserPlaylists, isLoading: isPlaylistLoading } = usePlaylistStore();
   const { isSignedIn, isLoaded } = useUser();
@@ -405,8 +411,8 @@ useEffect(() => {
                           <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
                         </div>
                       ) : (
-                        <div className="size-10 rounded-sm bg-gradient-to-br from-primary/30 to-fuchsia-600/30 flex items-center justify-center">
-                          <ListMusic className="size-5 text-primary/70" />
+                        <div className="size-10 rounded-sm bg-[#282828] flex items-center justify-center">
+                          <ListMusic className="size-5 text-[#7f7f7f]" />
                         </div>
                       )
                     }
@@ -481,16 +487,77 @@ useEffect(() => {
               </TooltipContent>
             </Tooltip>
             <SignedIn>
-              <Tooltip delayDuration={0}>
-                <TooltipTrigger asChild>
-                  <div className="rounded-full bg-zinc-800/60 hover:bg-zinc-800/60 transition-colors p-0.5">
-                    <CreatePlaylistDialog />
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent side="top">
-                  Create playlist
-                </TooltipContent>
-              </Tooltip>
+              <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
+                <Tooltip delayDuration={0}>
+                  <TooltipTrigger asChild>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label={menuOpen ? "Close menu" : "Create or import playlist"}
+                        className="h-9 w-9 rounded-full bg-zinc-800/60 hover:bg-zinc-700/70 data-[state=open]:bg-zinc-700/70 data-[state=open]:text-white text-vibra-secondary hover:text-white transition-colors flex items-center justify-center focus:outline-none"
+                      >
+                        <Plus
+                          className={cn(
+                            "size-5 transition-transform duration-200",
+                            menuOpen && "rotate-45"
+                          )}
+                        />
+                      </button>
+                    </DropdownMenuTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">
+                    {menuOpen ? "Close" : "Create or import playlist"}
+                  </TooltipContent>
+                </Tooltip>
+                <DropdownMenuContent
+                  align="start"
+                  sideOffset={8}
+                  className="w-64 bg-[#282828] text-white rounded-lg shadow-[0_16px_40px_rgba(0,0,0,0.65)]"
+                >
+                  <DropdownMenuItem
+                    onClick={() => setCreateDialogOpen(true)}
+                    className="flex items-start gap-3 px-3 py-2.5 rounded-lg cursor-pointer focus:bg-white/10 focus:text-white"
+                  >
+                    <div className="size-10 rounded-full bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
+                      <Music className="size-5 text-white" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-white">
+                        New playlist
+                      </div>
+                      <div className="text-xs text-vibra-secondary">
+                        Start a fresh empty collection
+                      </div>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setImportDialogOpen(true)}
+                    className="flex items-start gap-3 px-3 py-2.5 rounded-lg cursor-pointer focus:bg-white/10 focus:text-white"
+                  >
+                    <div className="size-10 rounded-full bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
+                      <Link2 className="size-5 text-white" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-white">
+                        Import playlist
+                      </div>
+                      <div className="text-xs text-vibra-secondary">
+                        From Spotify or YouTube
+                      </div>
+                    </div>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <CreatePlaylistDialog
+                open={createDialogOpen}
+                onOpenChange={setCreateDialogOpen}
+                hideTrigger
+              />
+              <ImportPlaylistDialog
+                open={importDialogOpen}
+                onOpenChange={setImportDialogOpen}
+              />
             </SignedIn>
           </div>
 
@@ -744,8 +811,8 @@ useEffect(() => {
                   {item.imageUrl ? (
                     <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/30 to-fuchsia-600/30">
-                      <ListMusic className="size-5 text-primary/70" />
+                    <div className="w-full h-full flex items-center justify-center bg-[#282828]">
+                      <ListMusic className="size-5 text-[#7f7f7f]" />
                     </div>
                   )}
                 </div>

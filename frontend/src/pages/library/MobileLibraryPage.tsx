@@ -91,19 +91,9 @@ const MosaicThumbnail = ({
       : (songs || []).map((s) => s.imageUrl).filter(Boolean).slice(0, 4);
 
   if (covers.length === 0) {
-    const gradientClass =
-      type === "playlist"
-        ? "from-primary/30 to-fuchsia-600/30"
-        : "from-primary/30 to-primary/30";
-
     return (
-      <div
-        className={cn(
-          "size-12 rounded-md flex items-center justify-center bg-gradient-to-br",
-          gradientClass
-        )}
-      >
-        <Icon className="size-6 text-primary/70" />
+      <div className="size-12 rounded-md flex items-center justify-center bg-[#282828]">
+        <Icon className="size-6 text-[#7f7f7f]" />
       </div>
     );
   }
@@ -592,8 +582,8 @@ const savedArtists = savedItems.filter((i) => (i.type as string) === "artist");
                                 {item.imageUrl ? (
                                   <img src={item.imageUrl} alt={item.title} loading="lazy" className="w-full h-full object-cover" />
                                 ) : (
-                                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/30 to-fuchsia-600/30">
-                                    <ListMusic className="size-6 text-primary/70" />
+                                  <div className="w-full h-full flex items-center justify-center bg-[#282828]">
+                                    <ListMusic className="size-5 text-[#7f7f7f]" />
                                   </div>
                                 )}
                               </div>
@@ -677,8 +667,8 @@ const savedArtists = savedItems.filter((i) => (i.type as string) === "artist");
                             {item.imageUrl ? (
                               <img src={item.imageUrl} alt={item.title} loading="lazy" className="w-full h-full object-cover" />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/30 to-primary/30">
-                                <Disc3 className="size-6 text-primary/70" />
+                              <div className="w-full h-full flex items-center justify-center bg-[#282828]">
+                                <Disc3 className="size-6 text-[#7f7f7f]" />
                               </div>
                             )}
                           </div>

@@ -121,7 +121,38 @@ function App() {
             </Routes>
           </Suspense>
          </ErrorBoundary>
-        <Toaster />
+        <Toaster
+          position="bottom-center"
+          containerStyle={{ bottom: 84 }}
+          toastOptions={{
+            duration: 2800,
+            style: {
+              background: "#ffffff",
+              color: "#121212",
+              fontWeight: 600,
+              fontSize: "14px",
+              borderRadius: "8px",
+              padding: "10px 18px",
+              boxShadow: "0 12px 32px rgba(0, 0, 0, 0.45)",
+            },
+            success: {
+              iconTheme: {
+                primary: "#121212",
+                secondary: "#ffffff",
+              },
+            },
+            error: {
+              style: {
+                background: "#e22134",
+                color: "#ffffff",
+              },
+              iconTheme: {
+                primary: "#ffffff",
+                secondary: "#e22134",
+              },
+            },
+          }}
+        />
       </AccentToastProvider>
   );
 }

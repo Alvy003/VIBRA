@@ -10,8 +10,24 @@ import {
 import { usePlaylistStore } from "@/stores/usePlaylistStore";
 import toast from "react-hot-toast";
 
-export const CreatePlaylistDialog = () => {
-  const [isOpen, setIsOpen] = useState(false);
+interface CreatePlaylistDialogProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}
+
+export const CreatePlaylistDialog = ({
+  open,
+  onOpenChange,
+  hideTrigger = false,
+}: CreatePlaylistDialogProps = {}) => {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? open : internalOpen;
+  const setIsOpen = (val: boolean) => {
+    if (!isControlled) setInternalOpen(val);
+    onOpenChange?.(val);
+  };
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -50,14 +66,16 @@ export const CreatePlaylistDialog = () => {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={handleOpen}
-        className="h-8 w-8 text-vibra-secondary p-2 md:p-0 md:bg-transparent rounded-full font-semibold active:text-white"
-      >
-        <Plus className="size-5" />
-      </Button>
+      {!hideTrigger && (
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleOpen}
+          className="h-8 w-8 text-vibra-secondary p-2 md:p-0 md:bg-transparent rounded-full font-semibold active:text-white"
+        >
+          <Plus className="size-5" />
+        </Button>
+      )}
 
       <VibraModal
         isOpen={isOpen}

@@ -95,8 +95,8 @@ const PlaylistCover = ({ songs, imageUrl, className }: { songs: Song[]; imageUrl
 
   if (covers.length === 0) {
     return (
-      <div className={cn("w-full h-full bg-gradient-to-br from-primary/30 to-fuchsia-600/30 flex items-center justify-center rounded-lg", className)}>
-        <ListMusic className="w-16 h-16 text-primary/50" />
+      <div className={cn("w-full h-full bg-[#282828] flex items-center justify-center rounded-lg", className)}>
+        <ListMusic className="w-16 h-16 text-[#7f7f7f]" />
       </div>
     );
   }
@@ -274,8 +274,8 @@ const PlaylistPage = () => {
               background: `
                 linear-gradient(
                   180deg,
-                  ${colors.primary} 0%,
-                  ${colors.secondary} 40%,
+                  ${!currentPlaylist?.imageUrl && (!currentPlaylist?.songs || currentPlaylist.songs.length === 0) ? "#525252" : colors.primary} 0%,
+                  ${!currentPlaylist?.imageUrl && (!currentPlaylist?.songs || currentPlaylist.songs.length === 0) ? "#2a2a2a" : colors.secondary} 40%,
                   rgb(var(--vibra-bg-rgb) / 0.95) 69%,
                   rgb(var(--vibra-bg-rgb)) 100%
                 )
