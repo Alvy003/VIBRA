@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { usePlaylistStore } from "@/stores/usePlaylistStore";
-import { ListMusic, Check, Music, Loader, Plus } from "lucide-react";
+import { ListMusic, Check, Music, Loader, Plus, Heart } from "lucide-react";
+import { useMusicStore } from "@/stores/useMusicStore";
+import Colors from "@/constants/Colors";
 import toast from "react-hot-toast";
 import { Song, Playlist } from "@/types";
 import { axiosInstance } from "@/lib/axios";
@@ -28,6 +30,31 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
   const [showCreate, setShowCreate] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState("");
   const [isInitialized, setIsInitialized] = useState(false);
+  const { likedSongs, likeSong, unlikeSong } = useMusicStore();
+
+  const songId = song?._id || (song as any)?.externalId || "";
+  const isLiked = likedSongs.some((s) => {
+    const id = s._id || (s as any).externalId;
+    return id === songId || ((song as any)?.externalId && id === (song as any).externalId);
+  });
+
+  const handleToggleLiked = async () => {
+    if (!songId || isSaving) return;
+    setIsSaving("liked");
+    try {
+      if (isLiked) {
+        await unlikeSong(songId);
+        toast.success("Removed from Liked Songs");
+      } else {
+        await likeSong(songId, song);
+        toast.success("Added to Liked Songs");
+      }
+    } catch {
+      toast.error("Failed to update Liked Songs");
+    } finally {
+      setIsSaving(null);
+    }
+  };
 
   // Fetch playlists directly - bypassing store to avoid re-renders
   useEffect(() => {
@@ -255,6 +282,43 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
                 </div>
               </div>
             )}
+
+            {/* Liked Songs Row */}
+            <button
+              type="button"
+              onClick={handleToggleLiked}
+              disabled={isSaving === "liked"}
+              className="w-full flex items-center justify-between p-2.5 rounded-lg hover:bg-white/10 transition-all group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className="w-11 h-11 rounded-md flex items-center justify-center shrink-0"
+                  style={{ background: `linear-gradient(135deg, ${Colors.primaryDark}, ${Colors.accent})` }}
+                >
+                  <Heart className="w-5 h-5 text-white fill-white" />
+                </div>
+                <div className="text-left min-w-0">
+                  <p className="text-sm font-medium text-white truncate">Liked Songs</p>
+                  <p className="text-xs text-vibra-secondary">
+                    {(() => {
+                      const count = likedSongs.filter((s: any) => s.externalId?.startsWith("jiosaavn_")).length;
+                      return `${count} ${count === 1 ? "song" : "songs"}`;
+                    })()}
+                  </p>
+                </div>
+              </div>
+              <div className="shrink-0 ml-2">
+                {isSaving === "liked" ? (
+                  <Loader className="w-5 h-5 animate-spin text-vibra-secondary" />
+                ) : isLiked ? (
+                  <div className="w-6 h-6 rounded-full bg-vibra-accent flex items-center justify-center">
+                    <Check className="w-3.5 h-3.5 text-black stroke-[3]" />
+                  </div>
+                ) : (
+                  <div className="w-6 h-6 rounded-full border-2 border-zinc-500 group-hover:border-white transition-colors" />
+                )}
+              </div>
+            </button>
 
             {/* Empty State */}
             {localPlaylists.length === 0 && !showCreate && !isLoading && (

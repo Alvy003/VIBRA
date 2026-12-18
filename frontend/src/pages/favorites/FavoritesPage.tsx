@@ -91,7 +91,11 @@ const useContentWidth = () => {
 
 const FavoritesPage = () => {
   const { isSignedIn, isLoaded, user } = useUser();
-  const { likedSongs, fetchLikedSongs } = useMusicStore();
+  const { likedSongs: rawLikedSongs, fetchLikedSongs } = useMusicStore();
+  const likedSongs = useMemo(
+    () => rawLikedSongs.filter((s: any) => s.externalId?.startsWith("jiosaavn_")),
+    [rawLikedSongs]
+  );
   const { currentSong, isPlaying, playAlbum, togglePlay, isShuffle, toggleShuffle } = usePlayerStore();
   const { contentWidth, setContainerRef } = useContentWidth();
 

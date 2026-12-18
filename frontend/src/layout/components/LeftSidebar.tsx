@@ -375,7 +375,7 @@ useEffect(() => {
                       </div>
                     }
                     title="Liked Songs"
-                    subtitle={`Playlist • ${likedSongs?.length || 0} songs`}
+                    subtitle={`Playlist • ${likedSongs?.filter((s: any) => s.externalId?.startsWith("jiosaavn_")).length || 0} songs`}
                     isActive={location.pathname === "/favorites"}
                   />
                 </SignedIn>
@@ -762,7 +762,7 @@ useEffect(() => {
                 <div className="flex-1 min-w-0">
                   <p className="font-normal truncate text-sm text-white">Liked Songs</p>
                   <p className="text-xs text-vibra-secondary truncate">
-                    Playlist • {likedSongs?.length || 0} songs
+                    Playlist • {likedSongs?.filter((s: any) => s.externalId?.startsWith("jiosaavn_")).length || 0} songs
                   </p>
                 </div>
               </div>

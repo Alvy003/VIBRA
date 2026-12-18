@@ -459,20 +459,10 @@ const toggleLike = async () => {
     try {
       if (isLiked) {
         await unlikeSong(songId);
-        toast.custom(
-          <div className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10">
-            <span className="text-sm">Removed from Liked Songs</span>
-          </div>,
-          { duration: 1300 }
-        );
+        toast.success("Removed from Liked Songs");
       } else {
         await likeSong(songId, song);
-        toast.custom(
-          <div className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20">
-            <span className="text-sm">Added to Liked Songs</span>
-          </div>,
-          { duration: 1300 }
-        );
+        toast.success("Added to Liked Songs");
       }
     } catch (err) {
       console.error("Like toggle failed:", err);

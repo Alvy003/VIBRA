@@ -718,6 +718,7 @@ export const useMusicStore = create<MusicStore>((set, get) => ({
       get()._markFetched("likedSongs");
     } catch (err: any) {
       console.error("Error liking song", err);
+      throw err;
     }
   },
 
@@ -746,6 +747,7 @@ export const useMusicStore = create<MusicStore>((set, get) => ({
       get()._markFetched("likedSongs");
     } catch (err: any) {
       console.error("Error unliking song", err);
+      throw err;
     }
   },
 

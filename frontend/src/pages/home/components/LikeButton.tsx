@@ -1,11 +1,13 @@
 // src/pages/home/components/LikeButton.tsx
 import { useAuth } from "@clerk/clerk-react";
 import { useMusicStore } from "@/stores/useMusicStore";
+import { usePlaylistStore } from "@/stores/usePlaylistStore";
 import { PlusCircle, CheckCircle2 } from "lucide-react";
 import Colors from "@/constants/Colors";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { Song } from "@/types";
+import AddToPlaylistDialog from "@/components/AddToPlaylistDialog";
 
 interface LikeButtonProps {
   song: Song;
@@ -17,8 +19,10 @@ interface LikeButtonProps {
 
 const LikeButton = ({ song, songId: legacySongId, className, size = 5 }: LikeButtonProps) => {
   const { isSignedIn } = useAuth();
-  const { likedSongs, likeSong, unlikeSong } = useMusicStore();
+  const { likedSongs, likeSong } = useMusicStore();
+  const { playlists } = usePlaylistStore();
   const [loading, setLoading] = useState(false);
+  const [showAddToPlaylist, setShowAddToPlaylist] = useState(false);
 
   // Determine the ID to use for matching
   const songId = song?._id || song?.externalId || legacySongId || "";
@@ -26,32 +30,56 @@ const LikeButton = ({ song, songId: legacySongId, className, size = 5 }: LikeBut
   // Check if liked — match by _id OR externalId
   const isLiked = likedSongs.some((s) => {
     const likedId = s._id || (s as any).externalId;
-    return likedId === songId || likedId === song?.externalId;
+    return likedId === songId || (song?.externalId && likedId === song.externalId);
   });
+
+  // Check if song is in any user playlist
+  const isInPlaylist = playlists.some((p) =>
+    p.songs?.some((s) => {
+      const id = typeof s === "string" ? s : s._id || (s as any).externalId;
+      return id === songId || (song?.externalId && id === song.externalId);
+    })
+  );
+
+  const isSaved = isLiked || isInPlaylist;
 
   const handleClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
 
     if (!isSignedIn) {
-      toast.custom(
-        <div className="bg-red-800/95 text-white px-4 py-2 rounded-full shadow-lg border border-red-400/30">
-          <span className="text-sm">Please sign in to Like Songs</span>
-        </div>,
-        { duration: 1500 }
-      );
+      toast.error("Please sign in to Like Songs");
+      return;
+    }
+
+    if (isSaved) {
+      setShowAddToPlaylist(true);
       return;
     }
 
     try {
       setLoading(true);
-      if (isLiked) {
-        await unlikeSong(songId);
-      } else {
-        // Pass full song data for external songs
-        await likeSong(songId, song);
-      }
+      await likeSong(songId, song);
+      toast(
+        (t) => (
+          <div className="flex items-center gap-4">
+            <span>Added to Liked Songs.</span>
+            <button
+              type="button"
+              onClick={() => {
+                toast.dismiss(t.id);
+                setShowAddToPlaylist(true);
+              }}
+              className="font-bold text-[#121212] underline underline-offset-2 hover:opacity-75"
+            >
+              Change
+            </button>
+          </div>
+        ),
+        { duration: 3500 }
+      );
     } catch (err) {
-      console.error("Error toggling like:", err);
+      console.error("Error liking song:", err);
+      toast.error("Failed to add to Liked Songs");
     } finally {
       setLoading(false);
     }
@@ -60,23 +88,33 @@ const LikeButton = ({ song, songId: legacySongId, className, size = 5 }: LikeBut
   const sizeClass = `size-${size}`;
 
   return (
-    <button
-      onClick={handleClick}
-      disabled={loading}
-      className={className || "focus:outline-none"}
-      aria-label={isLiked ? "Unlike song" : "Like song"}
-    >
-      {isLiked ? (
-        <CheckCircle2
-          className={`${sizeClass} transition ${loading ? "opacity-50" : ""}`}
-          style={{ color: '#000000', fill: Colors.accent }}
-        />
-      ) : (
-        <PlusCircle
-          className={`${sizeClass} transition text-vibra-secondary hover:text-white ${loading ? "opacity-50" : ""}`}
+    <>
+      <button
+        onClick={handleClick}
+        disabled={loading}
+        className={className || "focus:outline-none"}
+        aria-label={isSaved ? "Add to playlist" : "Add to Liked Songs"}
+      >
+        {isSaved ? (
+          <CheckCircle2
+            className={`${sizeClass} transition ${loading ? "opacity-50" : ""}`}
+            style={{ color: "#000000", fill: Colors.accent }}
+          />
+        ) : (
+          <PlusCircle
+            className={`${sizeClass} transition text-vibra-secondary hover:text-white ${loading ? "opacity-50" : ""}`}
+          />
+        )}
+      </button>
+
+      {showAddToPlaylist && (
+        <AddToPlaylistDialog
+          isOpen={showAddToPlaylist}
+          onClose={() => setShowAddToPlaylist(false)}
+          song={song}
         />
       )}
-    </button>
+    </>
   );
 };
 
