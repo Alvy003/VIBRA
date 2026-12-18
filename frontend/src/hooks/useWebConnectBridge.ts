@@ -89,15 +89,15 @@ export function useWebConnectBridge(
     if (socketRef.current) return;
 
     const connectSocket = async () => {
-      console.log("[WebConnect] fetching token...");
+      // console.log("[WebConnect] fetching token...");
       const token = await getTokenRef.current({ template: "api" }).catch(() => null);
-      console.log("[WebConnect] token result:", !!token);
+      // console.log("[WebConnect] token result:", !!token);
       if (!token) {
-        console.warn("[WebConnect] No Clerk token available");
+        // console.warn("[WebConnect] No Clerk token available");
         return;
       }
       if (socketRef.current) {
-        console.log("[WebConnect] socketRef already exists");
+        // console.log("[WebConnect] socketRef already exists");
         return;
       }
 
@@ -118,7 +118,7 @@ export function useWebConnectBridge(
         const state = usePlayerStore.getState();
         if (!state.currentSong || useWebConnectStore.getState().selectedDeviceId) return;
         const audio = audioRef.current;
-        console.log("[WebConnect] registering tab", deviceIdRef.current);
+        // console.log("[WebConnect] registering tab", deviceIdRef.current);
         socket.emit("connect:register", {
           deviceId: deviceIdRef.current,
           name: getBrowserLabel(),
@@ -131,7 +131,7 @@ export function useWebConnectBridge(
       };
 
       socket.on("connect", () => {
-        console.log("[WebConnect] connected", socket.id);
+        // console.log("[WebConnect] connected", socket.id);
         useWebConnectStore.getState().setConnected(true);
         socket.emit("connect:get_devices");
         registerNow();

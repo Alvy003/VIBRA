@@ -32,7 +32,7 @@ export const initializeConnectSocket = (io) => {
         socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, "");
 
       if (!authToken) {
-        console.log("[/connect] Rejected: missing session token");
+        // console.log("[/connect] Rejected: missing session token");
         return next(new Error("Unauthorized: missing session token"));
       }
 
@@ -41,21 +41,21 @@ export const initializeConnectSocket = (io) => {
       });
 
       if (!payload?.sub) {
-        console.log("[/connect] Rejected: invalid session token");
+        // console.log("[/connect] Rejected: invalid session token");
         return next(new Error("Unauthorized: invalid session token"));
       }
 
       socket.data.userId = payload.sub;
       return next();
     } catch (err) {
-      console.log("[/connect] Rejected:", err?.message || "token verification failed");
+      // console.log("[/connect] Rejected:", err?.message || "token verification failed");
       return next(new Error("Unauthorized: token verification failed"));
     }
   });
 
   connectNs.on("connection", (socket) => {
     const userId = socket.data.userId;
-    console.log(`[/connect] Connected: userId=${userId} socketId=${socket.id}`);
+    // console.log(`[/connect] Connected: userId=${userId} socketId=${socket.id}`);
     socket.join(`user:${userId}`);
 
     // Send current device list immediately on connect
@@ -79,7 +79,7 @@ export const initializeConnectSocket = (io) => {
       } = payload;
       if (!deviceId || typeof deviceId !== "string") return;
       const normalizedType = type === "mobile" ? "mobile" : "web";
-      console.log(`[/connect] Registered: userId=${userId} deviceId=${deviceId} type=${normalizedType} name=${name} isPlaying=${isPlaying}`);
+      // console.log(`[/connect] Registered: userId=${userId} deviceId=${deviceId} type=${normalizedType} name=${name} isPlaying=${isPlaying}`);
 
       socket.data.deviceId = deviceId;
 
