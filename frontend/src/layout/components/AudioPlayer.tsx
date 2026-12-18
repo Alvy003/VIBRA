@@ -234,7 +234,12 @@ const AudioPlayer = () => {
   const getAudioSrc = (song: any): string | null => {
     if (!song) return null;
     if (song.audioBlob instanceof Blob) return null;
-    const url = song.audioUrl || song.streamUrl;
+    let url = song.audioUrl || song.streamUrl;
+    if (!url && (song.source === "jiosaavn" || song.externalId?.startsWith("jiosaavn_"))) {
+      const rawId = song.externalId || song._id || "";
+      const cleanId = String(rawId).replace(/^(jiosaavn_track_|jiosaavn_album_|jiosaavn_playlist_|jiosaavn_)/, "");
+      if (cleanId) url = `/api/stream/play/jiosaavn/${cleanId}`;
+    }
     if (!url) return null;
     return proxyIfNeeded(url);
   };
@@ -474,6 +479,9 @@ const AudioPlayer = () => {
 
     if (newSrc) {
       smoothSwitchAudio(audio, newSrc, shouldAutoPlay, thisSwitchId);
+    } else {
+      audio.pause();
+      audio.src = "";
     }
 
     // Media Session metadata

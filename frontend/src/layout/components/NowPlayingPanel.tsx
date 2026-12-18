@@ -23,7 +23,7 @@ const NowPlayingPanel = () => {
 
     let cancelled = false;
     axiosInstance
-      .get(`/stream/artists/search?name=${encodeURIComponent(primaryArtist)}`)
+      .get(`/stream/artist/info`, { params: { artistName: primaryArtist } })
       .then((res) => {
         if (!cancelled && res.data?.imageUrl) {
           setArtistImageUrl(res.data.imageUrl);
