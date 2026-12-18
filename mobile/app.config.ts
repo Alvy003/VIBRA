@@ -1,3 +1,17 @@
+import os from 'os';
+
+function getLocalLanIp(): string | undefined {
+  const interfaces = os.networkInterfaces();
+  for (const name of Object.keys(interfaces)) {
+    for (const iface of interfaces[name] ?? []) {
+      if (iface.family === 'IPv4' && !iface.internal) {
+        return iface.address;
+      }
+    }
+  }
+  return undefined;
+}
+
 // Robust detection for development mode
 const IS_DEV = process.env.APP_VARIANT
   ? process.env.APP_VARIANT === 'development'
@@ -5,7 +19,7 @@ const IS_DEV = process.env.APP_VARIANT
     // Special check for local developer runs where APP_VARIANT might be missing
     (process.env.npm_lifecycle_event && process.env.npm_lifecycle_event.includes('dev'));
 
-const DEV_IP = process.env.EXPO_PUBLIC_LOCAL_DEV_IP;
+const DEV_IP = getLocalLanIp() || process.env.EXPO_PUBLIC_LOCAL_DEV_IP || 'localhost';
 const API_URL = IS_DEV ? `http://${DEV_IP}:5000` : process.env.EXPO_PUBLIC_API_URL;
 const AUDIO_PROXY_URL = process.env.EXPO_PUBLIC_AUDIO_PROXY_URL;
 
