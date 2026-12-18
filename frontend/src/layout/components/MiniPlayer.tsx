@@ -351,15 +351,19 @@ const MiniPlayer = () => {
                 </div>
                 <div className="flex items-center gap-0.5">
                   <div className="mt-1 mr-2" onClick={(e) => e.stopPropagation()}>
-                    <LikeButton song={currentSong} />
+                    <LikeButton song={currentSong} size={7} />
                   </div>
 
                   <Button
                     size="icon"
-                    className="bg-transparent text-white active:bg-white/10 rounded-full h-9 w-9 shadow-lg transition-transform"
+                    className="bg-transparent text-white h-9 w-9 shadow-lg transition-transform"
                     onClick={(e) => { e.stopPropagation(); togglePlay(); }}
                   >
-                    {isPlaying ? <SharpPause size={16} /> : <SharpPlay size={16} className="ml-0.5" />}
+                      {isPlaying ? (
+                        <SharpPause className="size-6" /> 
+                      ) : (
+                        <SharpPlay className="size-6 ml-0.5" />
+                      )}
                   </Button>
 
                   <Button
@@ -369,9 +373,9 @@ const MiniPlayer = () => {
                       e.stopPropagation();
                       playNext();
                     }}
-                    className="text-white h-9 w-9 rounded-full active:bg-white/20 transition-colors duration-200"
+                    className="text-white h-9 w-9 transition-colors duration-200"
                   >
-                    <SharpSkipNext size={16} />
+                    <SharpSkipNext className="size-4" />
                   </Button>
                 </div>
               </div>
@@ -552,14 +556,6 @@ const MiniPlayer = () => {
 
                 {/* Compact controls */}
                 <div className="flex items-center justify-center gap-8">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="text-vibra-secondary h-10 w-10 active:scale-90 transition-transform"
-                    onClick={playPrevious}
-                  >
-                    <SharpSkipBack size={20} color="rgba(255,255,255,0.7)" />
-                  </Button>
                   
                   <Button
                     size="icon"
@@ -567,19 +563,10 @@ const MiniPlayer = () => {
                     onClick={togglePlay}
                   >
                     {isPlaying ? (
-                      <SharpPause size={24} color="black" />
+                      <SharpPause className="size-6" color="black" />
                     ) : (
-                      <SharpPlay size={24} color="black" className="ml-0.5" />
+                      <SharpPlay className="size-6 ml-0.5" color="black" />
                     )}
-                  </Button>
-                  
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="text-vibra-secondary h-10 w-10 active:scale-90 transition-transform"
-                    onClick={playNext}
-                  >
-                    <SharpSkipNext size={20} color="rgba(255,255,255,0.7)" />
                   </Button>
                 </div>
               </div>
@@ -666,7 +653,7 @@ const MiniPlayer = () => {
                     </AnimatePresence>
                   </div>
                   <div className="flex-shrink-0">
-                    <LikeButton song={currentSong} />
+                    <LikeButton song={currentSong} size={7} />
                   </div>
                 </div>
 
@@ -708,7 +695,7 @@ const MiniPlayer = () => {
                     )}
                     onClick={toggleShuffle}
                   >
-                    <SharpShuffle size={20} />
+                    <SharpShuffle className="size-5" />
                   </Button>
 
                   <Button
@@ -717,7 +704,7 @@ const MiniPlayer = () => {
                     className="text-white h-14 w-14 active:bg-white/10 active:scale-90 transition-transform"
                     onClick={playPrevious}
                   >
-                    <SharpSkipBack size={28} color="white" />
+                    <SharpSkipBack className="size-5" color="white" />
                   </Button>
 
                   <Button
@@ -726,9 +713,9 @@ const MiniPlayer = () => {
                     onClick={togglePlay}
                   >
                     {isPlaying ? (
-                      <SharpPause size={28} color="black" />
+                      <SharpPause className="size-6" color="black" />
                     ) : (
-                      <SharpPlay size={28} color="black" className="ml-1" />
+                      <SharpPlay className="size-6 ml-1" color="black" />
                     )}
                   </Button>
 
@@ -738,7 +725,7 @@ const MiniPlayer = () => {
                     className="text-white h-14 w-14 active:bg-white/10 active:scale-90 transition-transform"
                     onClick={playNext}
                   >
-                    <SharpSkipNext size={28} color="white" />
+                    <SharpSkipNext className="size-5" color="white" />
                   </Button>
 
                   <Button
@@ -752,7 +739,7 @@ const MiniPlayer = () => {
                     )}
                     onClick={toggleRepeat}
                   >
-                    <SharpRepeat size={20} />
+                    <SharpRepeat className="size-5" />
                   </Button>
                 </div>
                 
@@ -768,7 +755,7 @@ const MiniPlayer = () => {
                     onClick={() => setLyricsVisible(true)}
                   >
 
-                    <MicVocal className="h-5 w-5" />
+                    <MicVocal className="size-5" />
                   </Button>
 
                   <Button
@@ -777,7 +764,7 @@ const MiniPlayer = () => {
                     className="text-white/80 h-12 w-12 active:scale-90 transition-transform"
                     onClick={() => setQueueOpen(true)}
                   >
-                    <QueueIcon size={22} />
+                    <QueueIcon className="size-5" />
                   </Button>
                 </div>
               </div>

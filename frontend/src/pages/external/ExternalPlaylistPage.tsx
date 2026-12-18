@@ -172,7 +172,7 @@ const ExternalPlaylistPage = () => {
             songCount: playlist.songCount || playlist.songs?.length || 0,
           }}
           variant="button"
-          size={isCompact ? "md" : "lg"}
+          size="md"
         />
       }
       cover={

@@ -95,7 +95,7 @@ const SaveToLibraryButton = ({
       onClick={handleToggle}
       disabled={isSaving}
       className={cn(
-        "rounded-full transition-all duration-300 ease-out flex items-center justify-center hover:scale-105 active:scale-95",
+        "rounded-full transition-all duration-300 ease-out flex items-center justify-center active:scale-95",
         sizeClasses[size],
         isSaving && "opacity-50",
         className
