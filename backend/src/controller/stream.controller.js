@@ -144,8 +144,14 @@ export const redirectStream = async (req, res) => {
           return res.redirect(`/api/stream/proxy/audio?url=${encodeURIComponent(song.streamUrl)}`);
         }
 
+        // For browser <audio> requests, route through external audio proxy (e.g. Cloudflare Worker)
+        // so Referer: https://www.jiosaavn.com/ is injected without using Render bandwidth.
+        const audioProxy = (process.env.AUDIO_PROXY_URL || process.env.VITE_AUDIO_PROXY_URL || "").replace(/\/+$/, "");
+        if (audioProxy && req.headers["sec-fetch-dest"] === "audio") {
+          return res.redirect(`${audioProxy}?url=${encodeURIComponent(song.streamUrl)}`);
+        }
+
         // Direct CDN redirect (eliminates Render outbound audio bandwidth)
-          // console.log(`[Stream Redirect] Song: "${song.title}" -> Direct 302 to CDN (${song.streamUrl.substring(0, 45)}...)`);
         return res.redirect(song.streamUrl);
       }
     }
