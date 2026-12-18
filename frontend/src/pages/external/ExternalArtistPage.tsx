@@ -1,81 +1,33 @@
 // src/pages/external/ExternalArtistPage.tsx
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { SharpPlay, SharpPause, SharpShuffle } from "@/components/SharpIcons";
+import { SharpPlay } from "@/components/SharpIcons";
 import { useParams, useNavigate } from "react-router-dom";
 import { useStreamStore } from "@/stores/useStreamStore";
 import { usePlayerStore } from "@/stores/usePlayerStore";
-import { Button } from "@/components/ui/button";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Music,
-  User,
-  Disc3,
-  Users,
-  BadgeCheck,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, User, Disc3, Users } from "lucide-react";
 import { Song, ExternalSong, ExternalAlbum } from "@/types";
 import { cn } from "@/lib/utils";
 import { useImageColors } from "@/hooks/useImageColors";
 import { MobileOverlaySpacer } from "@/components/MobileOverlaySpacer";
 import SongOptions from "../album/components/SongOptions";
+import SaveToLibraryButton from "@/components/SaveToLibraryButton";
 import { useIsTouchDevice } from "@/hooks/useIsTouchDevice";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
 import { axiosInstance } from "@/lib/axios";
+import {
+  CollectionPageShell,
+  CollectionTrackList,
+  useCollectionLayout,
+} from "@/components/CollectionPageShell";
 
-// ─── Helpers ───
 const formatDuration = (seconds: number) => {
-  if (!seconds) return "";
+  if (!seconds) return "—";
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 };
 
-// ─── Responsive Width Hook ───
-const useContentWidth = () => {
-  const [contentWidth, setContentWidth] = useState<"compact" | "medium" | "full">("full");
-  const containerRef = useRef<HTMLElement | null>(null);
-  const observerRef = useRef<ResizeObserver | null>(null);
-
-  useEffect(() => {
-    const checkWidth = () => {
-      if (containerRef.current) {
-        const width = containerRef.current.getBoundingClientRect().width;
-        if (width < 500) setContentWidth("compact");
-        else if (width < 700) setContentWidth("medium");
-        else setContentWidth("full");
-      }
-    };
-    checkWidth();
-    observerRef.current = new ResizeObserver((entries) => {
-      requestAnimationFrame(() => {
-        for (const entry of entries) {
-          const width = entry.contentRect.width;
-          if (width < 500) setContentWidth("compact");
-          else if (width < 700) setContentWidth("medium");
-          else setContentWidth("full");
-        }
-      });
-    });
-    if (containerRef.current) observerRef.current.observe(containerRef.current);
-    window.addEventListener("resize", checkWidth);
-    return () => {
-      observerRef.current?.disconnect();
-      window.removeEventListener("resize", checkWidth);
-    };
-  }, []);
-
-  const setContainerRef = useCallback((node: HTMLElement | null) => {
-    if (observerRef.current && containerRef.current) observerRef.current.unobserve(containerRef.current);
-    containerRef.current = node;
-    if (observerRef.current && node) observerRef.current.observe(node);
-  }, []);
-
-  return { contentWidth, setContainerRef };
-};
-
-// ─── Horizontal Rail (for albums) ───
 const HorizontalRail = ({
   children,
   className,
@@ -113,11 +65,18 @@ const HorizontalRail = ({
   const scroll = (direction: "left" | "right") => {
     const el = scrollRef.current;
     if (!el) return;
-    el.scrollBy({ left: direction === "left" ? -el.clientWidth * 0.8 : el.clientWidth * 0.8, behavior: "smooth" });
+    el.scrollBy({
+      left: direction === "left" ? -el.clientWidth * 0.8 : el.clientWidth * 0.8,
+      behavior: "smooth",
+    });
   };
 
   return (
-    <div className={cn("relative", className)} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
+    <div
+      className={cn("relative", className)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       <AnimatePresence>
         {!isTouchDevice && isHovered && canScrollLeft && (
           <motion.button
@@ -144,7 +103,11 @@ const HorizontalRail = ({
           </motion.button>
         )}
       </AnimatePresence>
-      <div ref={scrollRef} className="overflow-x-auto scrollbar-none scroll-smooth" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
+      <div
+        ref={scrollRef}
+        className="overflow-x-auto scrollbar-none scroll-smooth"
+        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+      >
         <div className="flex gap-4 pb-2">{children}</div>
       </div>
     </div>
@@ -152,143 +115,31 @@ const HorizontalRail = ({
 };
 
 const MobileHorizontalScroll = ({ children }: { children: React.ReactNode }) => (
-  <div className="overflow-x-auto scrollbar-none -mx-4 px-4" style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}>
+  <div
+    className="overflow-x-auto scrollbar-none -mx-4 px-4"
+    style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}
+  >
     <div className="flex gap-4 pb-2 w-max">{children}</div>
   </div>
 );
 
-const ResponsiveRail = ({ children, isTouchDevice }: { children: React.ReactNode; isTouchDevice: boolean }) => (
+const ResponsiveRail = ({
+  children,
+  isTouchDevice,
+}: {
+  children: React.ReactNode;
+  isTouchDevice: boolean;
+}) => (
   <>
-    <div className="md:hidden"><MobileHorizontalScroll>{children}</MobileHorizontalScroll></div>
-    <div className="hidden md:block"><HorizontalRail isTouchDevice={isTouchDevice}>{children}</HorizontalRail></div>
+    <div className="md:hidden">
+      <MobileHorizontalScroll>{children}</MobileHorizontalScroll>
+    </div>
+    <div className="hidden md:block">
+      <HorizontalRail isTouchDevice={isTouchDevice}>{children}</HorizontalRail>
+    </div>
   </>
 );
 
-// ─── Skeleton ───
-const SongSkeletonRow = ({
-  variant,
-}: {
-  variant: "compact" | "medium" | "full";
-}) => {
-  const isCompact = variant === "compact";
-  const showDuration = variant === "full";
-
-  return (
-    <div
-      className={cn(
-        "flex items-center gap-3 px-2 animate-pulse",
-        isCompact ? "py-2.5" : "py-3"
-      )}
-    >
-      {/* Index - only desktop */}
-      {variant === "full" && (
-        <div className="w-6 h-4 rounded bg-white/[0.06]" />
-      )}
-
-      {/* Thumbnail */}
-      <div
-        className={cn(
-          "rounded bg-white/[0.06]",
-          isCompact ? "w-9 h-9" : "w-10 h-10"
-        )}
-      />
-
-      {/* Text */}
-      <div className="flex-1 space-y-1.5">
-        <div className="h-3.5 w-36 rounded bg-white/[0.06]" />
-        <div className="h-3 w-24 rounded bg-white/[0.06]" />
-      </div>
-
-      {/* Duration - only desktop */}
-      {showDuration && (
-        <div className="h-3 w-10 rounded bg-white/[0.06]" />
-      )}
-    </div>
-  );
-};
-
-// ─── Song Row ───
-const ArtistSongRow = ({
-  song,
-  index,
-  isCurrentSong,
-  isPlaying,
-  variant,
-  onPlay,
-  songAsSongType,
-  isTouch,
-}: {
-  song: ExternalSong;
-  index: number;
-  isCurrentSong: boolean;
-  isPlaying: boolean;
-  variant: "compact" | "medium" | "full";
-  onPlay: (index: number) => void;
-  songAsSongType: Song;
-  isTouch: boolean;
-}) => {
-  const isCompact = variant === "compact";
-  const showDuration = variant === "full";
-
-  return (
-    <div
-      onClick={() => onPlay(index)}
-      className={cn(
-        "group flex items-center gap-3 rounded-lg cursor-pointer transition-all",
-        isCompact ? "px-2 py-2" : "px-2 py-2.5",
-        isCurrentSong ? "bg-primary/10 hover:bg-primary/15" : "hover:bg-white/[0.04] active:bg-white/[0.06]"
-      )}
-    >
-{/* Index / Play indicator - only on desktop */}
-{variant === "full" && (
-  <div className="w-6 text-center shrink-0">
-    {isCurrentSong && isPlaying ? (
-      <div className="flex items-center justify-center gap-[2px]">
-        <span className="w-[3px] h-3 bg-primary rounded-full animate-pulse" />
-        <span className="w-[3px] h-4 bg-primary rounded-full animate-pulse" style={{ animationDelay: "0.15s" }} />
-        <span className="w-[3px] h-2.5 bg-primary rounded-full animate-pulse" style={{ animationDelay: "0.3s" }} />
-      </div>
-    ) : (
-      <>
-        <span className={cn("text-xs tabular-nums group-hover:hidden", isCurrentSong ? "text-primary font-semibold" : "text-zinc-500")}>{index + 1}</span>
-        <SharpPlay className="w-3.5 h-3.5 text-white hidden group-hover:block mx-auto"  />
-      </>
-    )}
-  </div>
-)}
-
-      <div className={cn("rounded overflow-hidden bg-zinc-800 shrink-0", isCompact ? "w-9 h-9" : "w-10 h-10")}>
-        {song.imageUrl ? (
-          <img src={song.imageUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center"><Music className="w-4 h-4 text-zinc-600" /></div>
-        )}
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <p className={cn("font-medium line-clamp-1 leading-tight", isCompact ? "text-[13px]" : "text-sm", isCurrentSong ? "text-primary" : "text-white")}>{song.title}</p>
-        <p className={cn("text-zinc-400 line-clamp-1", isCompact ? "text-[11px]" : "text-xs")}>{song.album || song.artist}</p>
-      </div>
-      {showDuration && song.duration > 0 && (
-        <span className="text-[11px] text-zinc-400 tabular-nums shrink-0 min-w-[40px] text-right">
-          {formatDuration(song.duration)}
-        </span>
-      )}
-
-      <div
-        className={cn(
-          "shrink-0 transition-opacity",
-          isTouch ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-        )}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <SongOptions song={songAsSongType} />
-      </div>
-    </div>
-  );
-};
-
-// ─── Album Card ───
 const ArtistAlbumCard = ({
   album,
   onClick,
@@ -298,20 +149,29 @@ const ArtistAlbumCard = ({
   onClick: () => void;
   isTouchDevice: boolean;
 }) => (
-  <motion.div whileTap={{ scale: 0.98 }} className="group cursor-pointer w-[140px] sm:w-[150px] flex-shrink-0" onClick={onClick}>
+  <motion.div
+    whileTap={{ scale: 0.98 }}
+    className="group cursor-pointer w-[140px] sm:w-[150px] flex-shrink-0"
+    onClick={onClick}
+  >
     <div className="relative aspect-square rounded-lg overflow-hidden shadow-lg shadow-black/40 group-hover:shadow-xl transition-shadow mb-2 bg-zinc-800">
       {album.imageUrl ? (
-        <img src={album.imageUrl} alt={album.title} className="w-full h-full object-cover" loading="lazy" />
+        <img
+          src={album.imageUrl}
+          alt={album.title}
+          className="w-full h-full object-cover"
+          loading="lazy"
+        />
       ) : (
-        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary to-primary">
-          <Disc3 className="w-10 h-10 text-white/30" />
+        <div className="w-full h-full flex items-center justify-center bg-[#282828]">
+          <Disc3 className="w-10 h-10 text-[#7f7f7f]" />
         </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       {!isTouchDevice && (
         <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all">
           <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-xl">
-            <SharpPlay className="w-5 h-5 text-black ml-0.5" fill="black"  />
+            <SharpPlay className="w-5 h-5 text-black ml-0.5" fill="black" />
           </div>
         </div>
       )}
@@ -323,10 +183,6 @@ const ArtistAlbumCard = ({
   </motion.div>
 );
 
-// ═══════════════════════════════════════════════════════════
-// MAIN COMPONENT
-// ═══════════════════════════════════════════════════════════
-
 const ExternalArtistPage = () => {
   const { source, id } = useParams<{ source: string; id: string }>();
   const navigate = useNavigate();
@@ -336,35 +192,20 @@ const ExternalArtistPage = () => {
     fetchExternalArtist,
     clearDetail,
   } = useStreamStore();
-  const { currentSong, isPlaying, initializeQueue, togglePlay } = usePlayerStore();
-  const { contentWidth, setContainerRef } = useContentWidth();
+  const { currentSong, isPlaying, initializeQueue, togglePlay, isShuffle, toggleShuffle } = usePlayerStore();
+  const { isCompact, showFullDetails } = useCollectionLayout();
   const isTouchDevice = useIsTouchDevice();
-  const [isShuffle, setIsShuffle] = useState(false);
-  const [showStickyHeader, setShowStickyHeader] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
 
   const colors = useImageColors(artist?.imageUrl);
 
   useEffect(() => {
     if (source && id) fetchExternalArtist(source, id);
     return () => clearDetail();
-  }, [source, id]);
-
-  // Scroll detection
-  useEffect(() => {
-    const container = scrollRef.current;
-    if (!container) return;
-    const handleScroll = () => {
-      const threshold = contentWidth === "compact" ? 280 : contentWidth === "medium" ? 320 : 360;
-      setShowStickyHeader(container.scrollTop > threshold);
-    };
-    container.addEventListener("scroll", handleScroll, { passive: true });
-    return () => container.removeEventListener("scroll", handleScroll);
-  }, [artist, contentWidth]);
+  }, [source, id, fetchExternalArtist, clearDetail]);
 
   const topSongsAsSongType: Song[] = useMemo(() => {
     if (!artist?.topSongs) return [];
-    return artist.topSongs.map((s: ExternalSong) => ({
+    return artist.topSongs.slice(0, 20).map((s: ExternalSong) => ({
       _id: s.externalId,
       title: s.title,
       artist: s.artist,
@@ -431,12 +272,9 @@ const ExternalArtistPage = () => {
     else handlePlayTopSongs(0);
   }, [artist, currentSong, togglePlay, handlePlayTopSongs]);
 
-  const isArtistPlaying = artist?.topSongs?.some((s) => s.externalId === currentSong?._id) && isPlaying;
-
-  const isCompact = contentWidth === "compact";
-  const isMedium = contentWidth === "medium";
-  const showFullDetails = contentWidth === "full";
-  const variant = isCompact ? "compact" : isMedium ? "medium" : "full";
+  const isArtistPlaying = Boolean(
+    artist?.topSongs?.some((s) => s.externalId === currentSong?._id) && isPlaying
+  );
 
   const formatFollowers = (count: number) => {
     if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1)}M`;
@@ -444,290 +282,139 @@ const ExternalArtistPage = () => {
     return count.toLocaleString();
   };
 
-  // ─── Loading ───
   if (isLoadingDetail) {
     return (
-      <main ref={setContainerRef} className="h-full rounded-lg overflow-hidden bg-vibra-bg">
-        <div className="h-full overflow-hidden">
-          <div className={cn("p-6 flex flex-col items-center gap-4", showFullDetails && "md:flex-row md:items-end")}>
-            <div className={cn("rounded-full bg-white/[0.06] animate-shimmer", isCompact ? "w-[160px] h-[160px]" : "w-[200px] h-[200px]")} />
-            <div className="flex flex-col items-center md:items-start gap-3">
-              <div className="h-10 w-48 rounded bg-white/[0.06] animate-shimmer" />
-              <div className="h-4 w-32 rounded bg-white/[0.06] animate-shimmer" />
-              <div className="h-4 w-24 rounded bg-white/[0.06] animate-shimmer" />
-            </div>
-          </div>
-          <div className="px-6 pb-4 flex items-center gap-3 justify-center md:justify-start">
-            <div className="w-12 h-12 rounded-full bg-white/[0.06] animate-shimmer" />
-            <div className="w-14 h-14 rounded-full bg-white/[0.06] animate-shimmer" />
-          </div>
-          <div className="px-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <SongSkeletonRow key={i} variant={variant} />
-            ))}
+      <main className="h-full rounded-lg overflow-hidden bg-vibra-bg p-6">
+        <div className={cn("flex flex-col items-center gap-4", showFullDetails && "md:flex-row md:items-end")}>
+          <div className={cn("rounded-full bg-white/[0.06] animate-shimmer", isCompact ? "w-[160px] h-[160px]" : "w-[200px] h-[200px]")} />
+          <div className="flex flex-col items-center md:items-start gap-3">
+            <div className="h-10 w-48 rounded bg-white/[0.06] animate-shimmer" />
+            <div className="h-4 w-32 rounded bg-white/[0.06] animate-shimmer" />
           </div>
         </div>
       </main>
     );
   }
 
-  // ─── Not Found ───
   if (!artist) {
     return (
       <main className="h-full rounded-lg bg-gradient-to-b from-zinc-800 to-vibra-bg flex flex-col items-center justify-center gap-4">
         <User className="w-12 h-12 text-zinc-600" />
         <p className="text-zinc-400">Artist not found</p>
-        <button onClick={() => navigate(-1)} className="text-sm text-primary hover:text-primary">Go back</button>
+        <button onClick={() => navigate(-1)} className="text-sm text-primary hover:text-primary">
+          Go back
+        </button>
       </main>
     );
   }
 
-  const hasTopSongs = artist.topSongs && artist.topSongs.length > 0;
-  const hasAlbums = artist.topAlbums && artist.topAlbums.length > 0;
+  const hasTopSongs = (artist.topSongs?.length ?? 0) > 0;
+  const hasAlbums = (artist.topAlbums?.length ?? 0) > 0;
 
   return (
-    <main ref={setContainerRef} className="h-full rounded-lg overflow-hidden relative">
-      {/* ─── Sticky Header ─── */}
-      <div
-        className={cn(
-          "absolute top-0 left-0 right-0 z-30 transition-all duration-300 ease-out",
-          showStickyHeader ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-full pointer-events-none"
+    <CollectionPageShell
+      title={artist.name}
+      typeLabel="Artist"
+      colors={colors}
+      isPlaying={isArtistPlaying}
+      onPlayToggle={hasTopSongs ? handlePlayPause : undefined}
+      playDisabled={!hasTopSongs}
+      isShuffle={isShuffle}
+      onShuffleToggle={hasTopSongs ? toggleShuffle : undefined}
+      extraActions={
+        <SaveToLibraryButton
+          itemData={{
+            type: "artist",
+            source: (source as "jiosaavn" | "youtube") || "jiosaavn",
+            externalId: artist.externalId || `jiosaavn_artist_${id}`,
+            title: artist.name,
+            artist: "",
+            description: artist.bio || "",
+            imageUrl: artist.imageUrl || "",
+            year: null,
+            language: null,
+            songCount: artist.topSongs?.length || 0,
+          }}
+          variant="follow"
+        />
+      }
+      coverShape="circle"
+      cover={
+        artist.imageUrl ? (
+          <img src={artist.imageUrl} alt={artist.name} className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full bg-[#282828] flex items-center justify-center">
+            <User className="w-16 h-16 text-[#7f7f7f]" />
+          </div>
+        )
+      }
+      subtitle={artist.bio || undefined}
+      meta={
+        <>
+          {(artist.followerCount ?? 0) > 0 && (
+            <span className="flex items-center gap-1">
+              <Users className="w-3.5 h-3.5" />
+              {formatFollowers(artist.followerCount!)} followers
+            </span>
+          )}
+          {hasTopSongs && (
+            <>
+              {(artist.followerCount ?? 0) > 0 && <span className="text-white/40">•</span>}
+              <span>{artist.topSongs!.length} popular songs</span>
+            </>
+          )}
+          {hasAlbums && (
+            <>
+              <span className="text-white/40">•</span>
+              <span>{artist.topAlbums!.length} albums</span>
+            </>
+          )}
+        </>
+      }
+    >
+      <div className="relative bg-vibra-bg space-y-8 pb-4">
+        {hasTopSongs && (
+          <section>
+            <div className="px-4 sm:px-6 mb-2 pt-2">
+              <h2 className={cn("font-bold text-white", isCompact ? "text-base" : "text-lg")}>
+                Popular
+              </h2>
+            </div>
+            <CollectionTrackList
+              songs={topSongsAsSongType}
+              currentSong={currentSong}
+              isPlaying={isPlaying}
+              onPlaySong={(_song, idx) => handlePlayTopSongs(idx)}
+              formatTime={formatDuration}
+              renderActions={(song) => <SongOptions song={song} />}
+            />
+          </section>
         )}
-      >
-        <div
-          className="border-b border-white/5"
-          style={{ backgroundColor: colors.primary === "transparent" ? "rgb(var(--vibra-bg-rgb))" : colors.secondary }}
-        >
-          <div className={cn("flex items-center gap-2 px-3 py-2.5 transition-all duration-300", !isCompact && "gap-3 px-4 py-3")}>
-            {hasTopSongs && (
-              <Button
-                onClick={handlePlayPause}
-                size="icon"
-                className={cn(
-                  "rounded-full bg-primary/90 hover:bg-primary flex items-center justify-center shadow-xl shrink-0",
-                  "transition-all duration-300 hover:scale-105 active:scale-95",
-                  isCompact ? "w-9 h-9" : "w-10 h-10"
-                )}
-              >
-                {isArtistPlaying ? (
-                  <SharpPause className={cn("text-black", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
-                ) : (
-                  <SharpPlay className={cn("text-black ml-0.5", isCompact ? "h-4 w-4" : "h-5 w-5")} fill="black" />
-                )}
-              </Button>
-            )}
-            <div className="flex items-center gap-1.5 flex-1 min-w-0">
-              <span className={cn("font-semibold text-white truncate", isCompact && "text-sm")}>{artist.name}</span>
-              {artist.isVerified && <BadgeCheck className="w-4 h-4 text-blue-400 shrink-0" />}
-            </div>
-          </div>
-        </div>
+
+        {hasAlbums && (
+          <section className={cn("pb-4", isCompact ? "px-4" : "px-4 sm:px-6")}>
+            <h2 className={cn("font-bold text-white mb-3", isCompact ? "text-base" : "text-lg")}>
+              Albums
+            </h2>
+            <ResponsiveRail isTouchDevice={isTouchDevice}>
+              {artist.topAlbums!.map((album: ExternalAlbum) => (
+                <ArtistAlbumCard
+                  key={album.externalId}
+                  album={album}
+                  onClick={() => {
+                    const albumId =
+                      album._id || album.externalId.replace("jiosaavn_album_", "");
+                    navigate(`/albums/external/jiosaavn/${albumId}`);
+                  }}
+                  isTouchDevice={isTouchDevice}
+                />
+              ))}
+            </ResponsiveRail>
+          </section>
+        )}
       </div>
-
-      {/* ─── Main Scroll Container ─── */}
-      <div
-        ref={scrollRef}
-        className="h-full overflow-y-auto overflow-x-hidden scrollbar-none"
-        style={{ scrollbarWidth: "none", msOverflowStyle: "none", WebkitOverflowScrolling: "touch" }}
-      >
-        <div className="relative min-h-full">
-          {/* Gradient Hero */}
-          <div
-            className="absolute inset-x-0 top-0 pointer-events-none"
-            style={{
-              height: "calc(var(--album-hero-height, 480px))",
-              background: `linear-gradient(180deg, ${colors.primary} 0%, ${colors.secondary} 35%, rgb(var(--vibra-bg-rgb) / 0.95) 65%, rgb(var(--vibra-bg-rgb)) 100%)`,
-            }}
-          />
-          <div className="absolute inset-0 bg-vibra-bg -z-10" />
-
-          <div className="relative z-10">
-            {/* ─── Artist Header ─── */}
-            <div
-              className={cn(
-                "flex flex-col items-center gap-4 pb-6 transition-all duration-300 ease-out",
-                isCompact ? "p-4" : isMedium ? "p-5" : "p-6",
-                showFullDetails && "md:flex-row md:items-end md:gap-6 md:pb-8 md:mt-0"
-              )}
-            >
-              {/* Artist Image (Circle) */}
-              <div
-                className="shrink-0 transition-all duration-500 ease-out"
-                style={{
-                  boxShadow: colors.primary === "transparent" ? "0 25px 50px -12px rgba(0,0,0,0.5)" : `0 25px 50px -12px ${colors.primary}60`,
-                }}
-              >
-                <div
-                  className={cn(
-                    "rounded-full overflow-hidden shadow-2xl transition-all duration-300 ease-out bg-zinc-800 ring-4 ring-white/10",
-                    isCompact ? "w-[160px] h-[160px]" : isMedium ? "w-[180px] h-[180px]" : "w-[220px] h-[220px] md:w-[200px] md:h-[200px]"
-                  )}
-                >
-                  {artist.imageUrl ? (
-                    <img src={artist.imageUrl} alt={artist.name} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-700 to-zinc-800">
-                      <User className="w-16 h-16 text-white/20" />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Artist Info */}
-              <div className={cn("flex flex-col min-w-0 flex-1 text-center transition-all duration-300 ease-out", showFullDetails && "md:ml-4 md:text-left md:justify-end")}>
-                <p className={cn("font-semibold uppercase tracking-widest text-vibra-secondary transition-all duration-300", isCompact ? "text-[10px]" : "text-xs")}>
-                  Artist
-                </p>
-                <div className={cn("flex items-center justify-center gap-2 my-2", showFullDetails && "md:justify-start")}>
-                  <h1
-                    className={cn(
-                      "font-bold text-white leading-tight line-clamp-2 transition-all duration-300 ease-out",
-                      isCompact ? "text-2xl" : isMedium ? "text-3xl" : "text-2xl sm:text-3xl md:text-4xl lg:text-[42px]",
-                      showFullDetails && "md:text-left"
-                    )}
-                  >
-                    {artist.name}
-                  </h1>
-                  {artist.isVerified && (
-                    <BadgeCheck className={cn("text-blue-400 shrink-0", isCompact ? "w-5 h-5" : "w-6 h-6")} />
-                  )}
-                </div>
-                {artist.bio && (
-                  <p className={cn("text-vibra-secondary line-clamp-2 break-words mb-2 max-w-xl transition-all duration-300", isCompact ? "text-xs" : "text-sm", showFullDetails ? "md:text-left" : "mx-auto")}>
-                    {artist.bio}
-                  </p>
-                )}
-                <div
-                  className={cn(
-                    "flex flex-wrap items-center justify-center gap-1.5 text-vibra-secondary transition-all duration-300",
-                    showFullDetails && "md:justify-start",
-                    isCompact ? "text-xs" : "text-sm"
-                  )}
-                >
-                  {(artist.followerCount ?? 0) > 0 && (
-                    <span className="flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5" />
-                      {formatFollowers(artist.followerCount!)} followers
-                    </span>
-                  )}
-                  {hasTopSongs && (
-                    <>
-                      {(artist.followerCount ?? 0) > 0 && <span className="text-white/40">•</span>}
-                      <span>{artist.topSongs!.length} popular songs</span>
-                    </>
-                  )}
-                  {hasAlbums && (
-                    <>
-                      <span className="text-white/40">•</span>
-                      <span>{artist.topAlbums!.length} albums</span>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Transition Scrim */}
-            <div className="relative h-16 -mt-8 z-10">
-              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-vibra-bg" />
-            </div>
-
-            {/* ─── Action Bar ─── */}
-            {hasTopSongs && (
-              <div
-                className={cn(
-                  "relative z-20 bg-vibra-bg pb-4 flex items-center gap-3 transition-all duration-300 ease-out",
-                  isCompact ? "px-4 justify-center" : isMedium ? "px-5 justify-center" : "px-6 justify-center md:justify-start"
-                )}
-              >
-                <Button
-                  onClick={handlePlayPause}
-                  size="icon"
-                  className={cn(
-                    "rounded-full bg-primary hover:bg-primary flex items-center justify-center shadow-xl",
-                    "transition-all duration-300 ease-out hover:scale-105 active:scale-95",
-                    isCompact ? "w-12 h-12" : "w-14 h-14"
-                  )}
-                >
-                  {isArtistPlaying ? (
-                    <SharpPause className={cn("text-black h-6 w-6")} fill="black"  />
-                  ) : (
-                    <SharpPlay className={cn("text-black ml-0.5 h-6 w-6")} fill="black"  />
-                  )}
-                </Button>
-
-                <Button
-                  onClick={() => setIsShuffle(!isShuffle)}
-                  size="icon"
-                  variant="ghost"
-                  className={cn(
-                    "rounded-full transition-all duration-300 ease-out hover:scale-105 active:scale-95 hover:bg-transparent",
-                    isShuffle ? "text-primary" : "text-vibra-secondary hover:text-white",
-                    isCompact ? "w-10 h-10" : "w-12 h-12"
-                  )}
-                  title={isShuffle ? "Shuffle enabled" : "Enable shuffle"}
-                >
-                  <SharpShuffle className={cn("transition-all duration-300 h-6 w-6")} />
-                </Button>
-              </div>
-            )}
-
-            {/* ─── Content ─── */}
-            <div className="relative">
-              <div className="absolute inset-0 bg-vibra-bg" />
-              <div className="relative space-y-8">
-                {/* Popular Songs */}
-                {hasTopSongs && (
-                  <section>
-                    <div className={cn("px-4 sm:px-6 mb-3")}>
-                      <h2 className={cn("font-bold text-white", isCompact ? "text-base" : "text-lg")}>Popular</h2>
-                    </div>
-                    <div className={cn("transition-all duration-300 ease-out", isCompact ? "px-1" : isMedium ? "px-2" : "px-2 md:px-4")}>
-                      {artist.topSongs!.slice(0, 20).map((song: ExternalSong, index: number) => {
-                        const isCurrentSong = currentSong?._id === song.externalId;
-                        return (
-                          <ArtistSongRow
-                            key={song.externalId}
-                            song={song}
-                            index={index}
-                            isCurrentSong={isCurrentSong}
-                            isPlaying={isPlaying}
-                            variant={variant}
-                            onPlay={handlePlayTopSongs}
-                            songAsSongType={topSongsAsSongType[index]}
-                            isTouch={isTouchDevice}
-                          />
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
-
-                {/* Albums */}
-                {hasAlbums && (
-                  <section className={cn("pb-4", isCompact ? "px-4" : "px-4 sm:px-6")}>
-                    <h2 className={cn("font-bold text-white mb-3", isCompact ? "text-base" : "text-lg")}>Albums</h2>
-                    <ResponsiveRail isTouchDevice={isTouchDevice}>
-                      {artist.topAlbums!.map((album: ExternalAlbum) => (
-                        <ArtistAlbumCard
-                          key={album.externalId}
-                          album={album}
-                          onClick={() => {
-                            const albumId = album._id || album.externalId.replace("jiosaavn_album_", "");
-                            navigate(`/albums/external/jiosaavn/${albumId}`);
-                          }}
-                          isTouchDevice={isTouchDevice}
-                        />
-                      ))}
-                    </ResponsiveRail>
-                  </section>
-                )}
-              </div>
-            </div>
-          </div>
-          <MobileOverlaySpacer />
-        </div>
-      </div>
-    </main>
+      <MobileOverlaySpacer />
+    </CollectionPageShell>
   );
 };
 

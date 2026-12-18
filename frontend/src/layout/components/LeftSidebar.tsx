@@ -512,7 +512,7 @@ useEffect(() => {
                 <DropdownMenuContent
                   align="start"
                   sideOffset={8}
-                  className="w-64 bg-[#282828] text-white rounded-lg shadow-[0_16px_40px_rgba(0,0,0,0.65)]"
+                  className="w-64 bg-[#1f1f1f] text-white rounded-lg shadow-[0_16px_40px_rgba(0,0,0,0.65)]"
                 >
                   <DropdownMenuItem
                     onClick={() => setCreateDialogOpen(true)}

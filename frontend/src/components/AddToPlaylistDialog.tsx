@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
 import { usePlaylistStore } from "@/stores/usePlaylistStore";
 import { ListMusic, Check, Music, Loader, Plus, Heart } from "lucide-react";
 import { useMusicStore } from "@/stores/useMusicStore";
@@ -105,16 +104,7 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
         setLocalPlaylists((prev) =>
           prev.map((p) => (p._id === playlistId ? res.data : p))
         );
-        toast.custom(
-          <motion.div
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
-          >
-            <span className="text-sm">Removed from playlist</span>
-          </motion.div>,
-          { duration: 1500 }
-        );
+        toast.success("Removed from playlist");
       } else {
         // Send songData for external songs so backend can create a Song document
         const isExternal = !/^[0-9a-fA-F]{24}$/.test(song._id);
@@ -137,16 +127,7 @@ const AddToPlaylistDialog = ({ isOpen, onClose, song }: AddToPlaylistDialogProps
         setLocalPlaylists((prev) =>
           prev.map((p) => (p._id === playlistId ? res.data : p))
         );
-        toast.custom(
-          <motion.div
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20"
-          >
-            <span className="text-sm">Added to playlist</span>
-          </motion.div>,
-          { duration: 1500 }
-        );
+        toast.success("Added to playlist");
       }
     } catch (error) {
       console.error("Failed to update playlist:", error);

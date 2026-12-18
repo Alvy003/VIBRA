@@ -37,7 +37,7 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    allowedHosts: ['abler-unperceptively-nicki.ngrok-free.dev'], 
+    // allowedHosts: ['abler-unperceptively-nicki.ngrok-free.dev'], 
     proxy: {
       "/api": {
         target: "http://localhost:5000",

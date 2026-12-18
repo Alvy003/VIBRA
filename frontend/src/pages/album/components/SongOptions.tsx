@@ -7,7 +7,6 @@ import {
   MoreVertical,
   ListPlus,
   Heart,
-  PlusSquare,
   Check,
   Pencil,
   FolderOpen,
@@ -186,7 +185,7 @@ const DesktopContextMenu = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.1 }}
-            className="fixed z-[9999] w-48 bg-vibra-bg border border-white/10 rounded-xl shadow-2xl p-1 overflow-hidden"
+            className="fixed z-[9999] w-48 bg-[#1f1f1f] rounded-xl shadow-2xl p-1 overflow-hidden"
             style={{
               left: adjustedPosition.x,
               top: adjustedPosition.y,
@@ -402,17 +401,7 @@ const SongOptions: React.FC<Props> = ({
     if (Array.isArray(displayQueue) && typeof reorderQueue === "function") {
       const upcoming = displayQueue.slice(currentIndex + 1).filter((s: any) => s._id !== song._id);
       reorderQueue([song, ...upcoming]);
-      toast.custom(
-        <motion.div
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-white/10"
-        >
-          <ListStart className="h-4 w-4 text-primary" />
-          <span className="text-sm">Playing next</span>
-        </motion.div>,
-        { duration: 1500 }
-      );
+      toast.success("Playing next");
     }
     close();
   }, [song, close]);
@@ -428,29 +417,14 @@ const SongOptions: React.FC<Props> = ({
         (s: any, idx: number, arr: any[]) => arr.findIndex((x: any) => x._id === s._id) === idx
       );
       reorderQueue(upcomingNew);
-      toast.custom(
-        <motion.div
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 border border-white/10"
-        >
-          <PlusSquare className="h-4 w-4 text-primary" />
-          <span className="text-sm">Added to queue</span>
-        </motion.div>,
-        { duration: 1500 }
-      );
+      toast.success("Added to queue");
     }
     close();
   }, [song, close]);
 
 const toggleLike = async () => {
     if (!isSignedIn) {
-      toast.custom(
-        <div className="bg-red-800/95 text-white px-4 py-2 rounded-full shadow-lg border border-red-400/30">
-          <span className="text-sm">Please sign in to Like Songs</span>
-        </div>,
-        { duration: 1500 }
-      );
+      toast.error("Please sign in to Like Songs");
       return;
     }
 
@@ -472,39 +446,19 @@ const toggleLike = async () => {
 
   const handleDownload = async () => {
     if (!isSignedIn) {
-      toast.custom(
-        <div className="bg-red-800/95 text-white px-4 py-2 rounded-full shadow-lg border border-red-400/30">
-          <span className="text-sm">Please sign in to download</span>
-        </div>,
-        { duration: 1500 }
-      );
+      toast.error("Please sign in to download");
       return;
     }
     try {
       if (downloadState === "completed") {
         await remove();
-        toast.custom(
-          <div className="bg-vibra-bg/90 text-white px-4 py-2 rounded-full shadow-lg border border-white/10">
-            <span className="text-sm">Removed from Downloads</span>
-          </div>,
-          { duration: 1500 }
-        );
+        toast.success("Removed from Downloads");
       } else if (downloadState === "idle") {
         await start();
-        toast.custom(
-          <div className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/30">
-            <span className="text-sm">Download completed</span>
-          </div>,
-          { duration: 1500 }
-        );
+        toast.success("Download completed");
       }
     } catch (err) {
-      toast.custom(
-        <div className="bg-red-500/90 text-white px-4 py-2 rounded-full shadow-lg border border-red-400/30">
-          <span className="text-sm">Download failed</span>
-        </div>,
-        { duration: 1500 }
-      );
+      toast.error("Download failed");
     }
     close();
   };

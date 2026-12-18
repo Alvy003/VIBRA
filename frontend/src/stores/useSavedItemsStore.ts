@@ -6,7 +6,7 @@ import { axiosInstance } from "@/lib/axios";
 export interface SavedItem {
   _id: string;
   userId: string;
-  type: "album" | "playlist";
+  type: "album" | "playlist" | "artist";
   source: "jiosaavn" | "youtube";
   externalId: string;
   title: string;
@@ -26,7 +26,7 @@ interface SavedItemsStore {
   _savedIds: Set<string>;
   _hasFetched: boolean;
 
-  fetchSavedItems: (type?: "album" | "playlist") => Promise<void>;
+  fetchSavedItems: (type?: "album" | "playlist" | "artist") => Promise<void>;
   saveItem: (data: Omit<SavedItem, "_id" | "userId" | "createdAt">) => Promise<void>;
   unsaveItem: (externalId: string) => Promise<void>;
   isSaved: (externalId: string) => boolean;

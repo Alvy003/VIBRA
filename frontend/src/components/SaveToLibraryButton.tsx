@@ -10,7 +10,7 @@ import toast from "react-hot-toast";
 
 interface SaveToLibraryButtonProps {
   itemData: Omit<SavedItem, "_id" | "userId" | "createdAt">;
-  variant?: "icon" | "button";
+  variant?: "icon" | "button" | "follow";
   size?: "sm" | "md" | "lg"; // sm = sticky header, md = compact action bar, lg = full action bar
   className?: string;
 }
@@ -31,16 +31,7 @@ const SaveToLibraryButton = ({
     e.preventDefault();
 
     if (!isSignedIn) {
-      toast.custom(
-        <motion.div
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
-        >
-          <span className="text-sm">Sign in to save to library</span>
-        </motion.div>,
-        { duration: 2000 }
-      );
+      toast.error("Sign in to save to library");
       return;
     }
 
@@ -50,27 +41,13 @@ const SaveToLibraryButton = ({
     try {
       if (saved) {
         await unsaveItem(itemData.externalId);
-        toast.custom(
-          <motion.div
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
-          >
-            <span className="text-sm">Removed from library</span>
-          </motion.div>,
-          { duration: 1500 }
+        toast.success(
+          variant === "follow" ? `Unfollowed ${itemData.title}` : "Removed from library"
         );
       } else {
         await saveItem(itemData);
-        toast.custom(
-          <motion.div
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20"
-          >
-            <span className="text-sm">Saved to library</span>
-          </motion.div>,
-          { duration: 1500 }
+        toast.success(
+          variant === "follow" ? `Following ${itemData.title}` : "Saved to library"
         );
       }
     } catch {
@@ -92,6 +69,26 @@ const SaveToLibraryButton = ({
     md: "w-7 h-7",
     lg: "w-8 h-8",
   };
+
+  if (variant === "follow") {
+    return (
+      <button
+        type="button"
+        onClick={handleToggle}
+        disabled={isSaving}
+        className={cn(
+          "px-4 py-1.5 rounded-full text-xs font-bold tracking-wide border transition-all duration-200 hover:scale-105 active:scale-95",
+          saved
+            ? "border-white/40 text-white hover:border-white"
+            : "border-white/30 text-white hover:border-white",
+          isSaving && "opacity-50",
+          className
+        )}
+      >
+        {saved ? "Following" : "Follow"}
+      </button>
+    );
+  }
 
   return (
     <button

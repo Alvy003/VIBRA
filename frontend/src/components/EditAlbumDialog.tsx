@@ -1,6 +1,5 @@
 // components/EditAlbumDialog.tsx
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { Loader, ImagePlus, Trash2, Grid2X2 } from "lucide-react";
 import { axiosInstance } from "@/lib/axios";
@@ -61,16 +60,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
       await fetchAlbumById(album._id);
       await fetchAlbums();
       
-      toast.custom(
-        <motion.div
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20"
-        >
-          <span className="text-sm">Playlist artwork updated</span>
-        </motion.div>,
-        { duration: 1500 }
-      );
+      toast.success("Playlist artwork updated");
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Failed to update artwork");
     } finally {
@@ -92,16 +82,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
       await fetchAlbumById(album._id);
       await fetchAlbums();
 
-      toast.custom(
-        <motion.div
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
-        >
-          <span className="text-sm">Playlist artwork removed</span>
-        </motion.div>,
-        { duration: 1500 }
-      );
+      toast.success("Playlist artwork removed");
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Failed to remove artwork");
     } finally {
@@ -132,16 +113,7 @@ const EditAlbumDialog = ({ isOpen, onClose, album }: EditAlbumDialogProps) => {
       await fetchAlbums(true);
       
       
-      toast.custom(
-        <motion.div
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20"
-        >
-          <span className="text-sm">Playlist updated successfully</span>
-        </motion.div>,
-        { duration: 1500 }
-      );
+      toast.success("Playlist updated successfully");
       onClose();
     } catch (error: any) {
       console.error("Error updating album:", error);

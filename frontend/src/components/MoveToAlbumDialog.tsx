@@ -1,6 +1,5 @@
 // components/MoveToAlbumDialog.tsx
 import { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
 import { useMusicStore } from "@/stores/useMusicStore";
 import { Disc3, Check, Music, Loader } from "lucide-react";
 import { axiosInstance } from "@/lib/axios";
@@ -104,16 +103,7 @@ const MoveToAlbumDialog = ({ isOpen, onClose, song }: MoveToAlbumDialogProps) =>
           return newSet;
         });
   
-        toast.custom(
-          <motion.div
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            className="bg-vibra-bg/95 text-white px-4 py-2 rounded-full shadow-lg border border-white/10"
-          >
-            <span className="text-sm">Removed from album</span>
-          </motion.div>,
-          { duration: 1500 }
-        );
+        toast.success("Removed from album");
       } else {
         // Send songData for external songs
         const isExternal = !/^[0-9a-fA-F]{24}$/.test(song._id);
@@ -140,16 +130,7 @@ const MoveToAlbumDialog = ({ isOpen, onClose, song }: MoveToAlbumDialogProps) =>
           return newSet;
         });
   
-        toast.custom(
-          <motion.div
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            className="bg-primary/90 text-white px-4 py-2 rounded-full shadow-lg border border-primary/20"
-          >
-            <span className="text-sm">Added to album</span>
-          </motion.div>,
-          { duration: 1500 }
-        );
+        toast.success("Added to album");
       }
     } catch (error) {
       console.error("Failed to update album:", error);
