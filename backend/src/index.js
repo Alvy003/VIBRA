@@ -146,7 +146,7 @@ app.use(
 // Serve frontend public assets (albums, cover-images, songs) for mobile access
 // __dirname is now backend/src, so we go up twice to reach Vibra/
 const publicDir = path.resolve(__dirname, "../../frontend/public");
-console.log("[Backend] Static assets directory (Surgical):", publicDir);
+// console.log("[Backend] Static assets directory (Surgical):", publicDir);
 
 if (fs.existsSync(publicDir)) {
 	const staticOptions = {
@@ -158,7 +158,7 @@ if (fs.existsSync(publicDir)) {
 	app.use("/albums", express.static(path.join(publicDir, "albums"), staticOptions));
 	app.use("/cover-images", express.static(path.join(publicDir, "cover-images"), staticOptions));
 	app.use("/songs", express.static(path.join(publicDir, "songs"), staticOptions));
-	console.log("[Backend] Serving albums, cover-images, and songs from frontend public.");
+	// console.log("[Backend] Serving albums, cover-images, and songs from frontend public.");
 } else {
 	console.warn("[Backend] Warning: Frontend public directory not found at", publicDir);
 }

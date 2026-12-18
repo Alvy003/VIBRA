@@ -3,6 +3,7 @@ import { PlayHistory } from "../models/playHistory.model.js";
 import { Song } from "../models/song.model.js";
 import { FEATURES, getPlayableMatch } from "../config/features.js";
 import { jiosaavn, youtube } from "../lib/streamProviders.js";
+import { getYouTubeMusicRelated } from "../services/youtube.service.js";
 import fetch from "node-fetch";
 import { pipeline } from "stream/promises";
 import {
@@ -410,6 +411,62 @@ export const searchAll = async (req, res) => {
 };
 
 /**
+ * Spread out tracks by primary artist so no single artist dominates or plays back-to-back.
+ */
+function diversifyRecommendations(tracks, maxPerArtist = 2) {
+  if (!Array.isArray(tracks) || tracks.length <= 2) return tracks || [];
+
+  const primary = [];
+  const overflow = [];
+  const artistCounts = new Map();
+
+  for (const track of tracks) {
+    const artistKey = (track.artist || "").split(",")[0].trim().toLowerCase();
+    const count = artistCounts.get(artistKey) || 0;
+    if (!artistKey || count < maxPerArtist) {
+      primary.push(track);
+      if (artistKey) artistCounts.set(artistKey, count + 1);
+    } else {
+      overflow.push(track);
+    }
+  }
+
+  // Avoid immediate back-to-back same primary artist in the primary list
+  const spaced = [];
+  const deferred = [];
+  for (const track of primary) {
+    const artistKey = (track.artist || "").split(",")[0].trim().toLowerCase();
+    const lastArtist = spaced.length > 0
+      ? (spaced[spaced.length - 1].artist || "").split(",")[0].trim().toLowerCase()
+      : "";
+    if (artistKey && artistKey === lastArtist) {
+      deferred.push(track);
+    } else {
+      spaced.push(track);
+    }
+  }
+
+  return [...spaced, ...deferred, ...overflow];
+}
+
+/**
+ * Lightly shuffle within small windows so cached recommendations stay fresh without losing relevance.
+ */
+function windowShuffle(tracks, windowSize = 4) {
+  if (!Array.isArray(tracks) || tracks.length <= 2) return tracks || [];
+  const result = [];
+  for (let i = 0; i < tracks.length; i += windowSize) {
+    const chunk = tracks.slice(i, i + windowSize);
+    for (let j = chunk.length - 1; j > 0; j--) {
+      const k = Math.floor(Math.random() * (j + 1));
+      [chunk[j], chunk[k]] = [chunk[k], chunk[j]];
+    }
+    result.push(...chunk);
+  }
+  return result;
+}
+
+/**
  * Get recommendations for a song
  * GET /api/stream/recommendations/:source/:id?limit=20
  */
@@ -417,17 +474,15 @@ export const getRecommendations = async (req, res) => {
   try {
     const { source, id } = req.params;
     const { limit = 20 } = req.query;
-
-    // console.log(`[Stream] Getting recommendations: source=${source}, id=${id}`);
+    const parsedLimit = Math.min(Math.max(parseInt(limit) || 20, 1), 50);
 
     if (source === "jiosaavn") {
       const languages = req.query.languages || "hindi,english";
-      // Normalize language order
       const langArray = languages.split(",").map(l => l.trim().toLowerCase());
       langArray.sort();
       const normalizedLanguages = langArray.join(",");
 
-      const cacheKey = `recommendation:v1:jiosaavn:${id}:${normalizedLanguages}`;
+      const cacheKey = `recommendation:v2:jiosaavn:${id}:${normalizedLanguages}`;
 
       let cachedData = null;
       try {
@@ -440,7 +495,7 @@ export const getRecommendations = async (req, res) => {
         if (process.env.NODE_ENV === "development") {
           console.log(`[Cache Hit] jiosaavn recommendations endpoint: ${id}:${normalizedLanguages}`);
         }
-        return res.json({ results: cachedData.slice(0, parseInt(limit)) });
+        return res.json({ results: windowShuffle(cachedData, 4).slice(0, parsedLimit) });
       }
       if (process.env.NODE_ENV === "development") {
         console.log(`[Cache Miss] jiosaavn recommendations endpoint: ${id}:${normalizedLanguages}`);
@@ -448,14 +503,14 @@ export const getRecommendations = async (req, res) => {
 
       const results = await jiosaavn.getRecommendations(
         id,
-        parseInt(limit) * 2,
+        parsedLimit * 2,
         languages
       );
 
-      // *** DEDUPLICATE HERE ***
       const deduplicated = deduplicateSongs(results, 90);
+      const diversified = diversifyRecommendations(deduplicated, 2);
 
-      const finalTracks = deduplicated.map(song => {
+      const finalTracks = diversified.map(song => {
         const rawId = song.externalId || song._id || song.id;
         const cleanId = String(rawId).replace(/^(jiosaavn_track_|jiosaavn_album_|jiosaavn_playlist_|jiosaavn_|yt_|youtube_)/, "");
         const redirectUrl = `/api/stream/play/jiosaavn/${cleanId}`;
@@ -466,21 +521,23 @@ export const getRecommendations = async (req, res) => {
         };
       });
 
-      try {
-        // Cache results for 36 hours (129600 seconds)
-        await setCache(cacheKey, finalTracks, 129600);
-      } catch (err) {
-        console.warn(`[Cache Fallback] jiosaavn recommendations: ${id} (Redis write error, failed to write cache)`);
+      if (finalTracks.length > 0) {
+        try {
+          // Cache results for 36 hours (129600 seconds)
+          await setCache(cacheKey, finalTracks, 129600);
+        } catch (err) {
+          console.warn(`[Cache Fallback] jiosaavn recommendations: ${id} (Redis write error, failed to write cache)`);
+        }
       }
 
       return res.json({
-        results: finalTracks.slice(0, parseInt(limit))
+        results: windowShuffle(finalTracks, 4).slice(0, parsedLimit)
       });
     }
 
-    // YouTube fallback...
+    // YouTube Music Up Next Radio (with Invidious search fallback)
     if (source === "youtube" || source === "yt") {
-      const cacheKey = `recommendation:v1:youtube:${id}`;
+      const cacheKey = `recommendation:v2:youtube:${id}`;
 
       let cachedData = null;
       try {
@@ -493,22 +550,29 @@ export const getRecommendations = async (req, res) => {
         if (process.env.NODE_ENV === "development") {
           console.log(`[Cache Hit] youtube recommendations endpoint: ${id}`);
         }
-        return res.json({ results: cachedData.slice(0, parseInt(limit)) });
+        return res.json({ results: windowShuffle(cachedData, 4).slice(0, parsedLimit) });
       }
       if (process.env.NODE_ENV === "development") {
         console.log(`[Cache Miss] youtube recommendations endpoint: ${id}`);
       }
 
       try {
-        const details = await youtube.getStreamUrl(id);
-        if (details) {
-          const query = `${details.artist} similar songs`;
-          const results = await youtube.search(query, parseInt(limit) * 2);
+        let results = await getYouTubeMusicRelated(id, parsedLimit * 2);
 
+        if (!results || results.length === 0) {
+          const details = await youtube.getStreamUrl(id);
+          if (details) {
+            const query = `${details.artist} similar songs`;
+            results = await youtube.search(query, parsedLimit * 2);
+          }
+        }
+
+        if (results && results.length > 0) {
           const filtered = results.filter(r => !r.externalId?.includes(id));
           const deduplicated = deduplicateSongs(filtered, 90);
+          const diversified = diversifyRecommendations(deduplicated, 2);
 
-          const finalTracks = deduplicated.map(song => {
+          const finalTracks = diversified.map(song => {
             const rawId = song.externalId || song._id || song.id;
             const cleanId = String(rawId).replace(/^(jiosaavn_track_|jiosaavn_album_|jiosaavn_playlist_|jiosaavn_|yt_|youtube_)/, "");
             const redirectUrl = `/api/stream/play/youtube/${cleanId}`;
@@ -519,15 +583,17 @@ export const getRecommendations = async (req, res) => {
             };
           });
 
-          try {
-            // Cache results for 36 hours (129600 seconds)
-            await setCache(cacheKey, finalTracks, 129600);
-          } catch (err) {
-            console.warn(`[Cache Fallback] youtube recommendations: ${id} (Redis write error, failed to write cache)`);
+          if (finalTracks.length > 0) {
+            try {
+              // Cache results for 36 hours (129600 seconds)
+              await setCache(cacheKey, finalTracks, 129600);
+            } catch (err) {
+              console.warn(`[Cache Fallback] youtube recommendations: ${id} (Redis write error, failed to write cache)`);
+            }
           }
 
           return res.json({
-            results: finalTracks.slice(0, parseInt(limit))
+            results: windowShuffle(finalTracks, 4).slice(0, parsedLimit)
           });
         }
       } catch (err) {
@@ -2531,7 +2597,7 @@ async function fetchArtistInfoBackend(primaryArtist, originalName) {
       if (rawId) {
         const details = await jiosaavn.getArtist(rawId);
         if (details) {
-          console.log(`[Artist Backend] Resolved artist name "${primaryArtist}" to JioSaavn ID "${rawId}"`);
+          // console.log(`[Artist Backend] Resolved artist name "${primaryArtist}" to JioSaavn ID "${rawId}"`);
           return {
             name: details.name || saavnArtist.name || primaryArtist,
             imageUrl: details.imageUrl || saavnArtist.imageUrl,

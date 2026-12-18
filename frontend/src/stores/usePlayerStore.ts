@@ -857,12 +857,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
         }
       }
 
-      // ─── Strategy 2: Search-based reco for local/uploaded songs ───
-      if (
-        newSongs.length < 3 &&
-        currentSong &&
-        (!currentSong.source || currentSong.source === "local")
-      ) {
+      // ─── Strategy 2: Search-based reco (if Strategy 1 had < 3 results or song is local) ───
+      if (newSongs.length < 3 && currentSong) {
         try {
           // Build a search query from the current song's artist or title
           const searchQuery =
@@ -924,32 +920,82 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
 
       if (newSongs.length === 0) return;
 
-      // Deduplicate against existing queue
+      const normalizeForDedup = (str?: string) =>
+        (str || "")
+          .toLowerCase()
+          .replace(/\s*\([^)]*\)|\s*\[[^\]]*\]/g, "")
+          .replace(/[^a-z0-9]/g, "");
+
+      const getPrimaryArtist = (artist?: string) =>
+        (artist || "").split(",")[0].trim().toLowerCase();
+
+      // Deduplicate against existing queue (by ID and normalized title+artist)
       const existingIds = new Set<string>();
-      if (state.currentSong) {
-        existingIds.add(state.currentSong._id);
-        if (state.currentSong.externalId) existingIds.add(state.currentSong.externalId);
+      const existingNormKeys = new Set<string>();
+      const trackSeen = (s: Song) => {
+        if (s._id) existingIds.add(s._id);
+        if ((s as any).externalId) existingIds.add((s as any).externalId);
+        const normKey = `${normalizeForDedup(s.title)}_${normalizeForDedup(s.artist)}`;
+        if (normKey !== "_") existingNormKeys.add(normKey);
+      };
+
+      if (state.currentSong) trackSeen(state.currentSong);
+      state.mainQueue.forEach(trackSeen);
+      state.nextUpQueue.forEach(trackSeen);
+      state.laterQueue.forEach(trackSeen);
+
+      const unique: Song[] = [];
+      for (const s of newSongs) {
+        const extId = (s as any).externalId || "";
+        const normKey = `${normalizeForDedup(s.title)}_${normalizeForDedup(s.artist)}`;
+        if (
+          existingIds.has(s._id) ||
+          (extId && existingIds.has(extId)) ||
+          (normKey !== "_" && existingNormKeys.has(normKey))
+        ) {
+          continue;
+        }
+        trackSeen(s);
+        unique.push(s);
       }
-      state.mainQueue.forEach((s) => {
-        existingIds.add(s._id);
-        if ((s as any).externalId) existingIds.add((s as any).externalId);
-      });
-      state.nextUpQueue.forEach((s) => {
-        existingIds.add(s._id);
-        if ((s as any).externalId) existingIds.add((s as any).externalId);
-      });
-      state.laterQueue.forEach((s) => {
-        existingIds.add(s._id);
-        if ((s as any).externalId) existingIds.add((s as any).externalId);
-      });
 
-      const unique = newSongs.filter(
-        (s) => !existingIds.has(s._id) && !existingIds.has((s as any).externalId || "")
-      );
+      if (unique.length === 0) return;
 
-      if (unique.length > 0) {
+      // Rolling artist-diversity check against the last 5 upcoming songs in the queue
+      const upcomingTail = [
+        ...(state.currentSong ? [state.currentSong] : []),
+        ...state.mainQueue.slice(Math.max(0, state.currentIndex + 1)),
+        ...state.nextUpQueue,
+        ...state.laterQueue,
+      ].slice(-5);
+
+      const recentArtists = upcomingTail
+        .map((s) => getPrimaryArtist(s.artist))
+        .filter(Boolean);
+
+      const spaced: Song[] = [];
+      const remaining = [...unique];
+      const targetCount = Math.min(12, unique.length);
+
+      while (spaced.length < targetCount && remaining.length > 0) {
+        const freshIdx = remaining.findIndex((s) => {
+          const a = getPrimaryArtist(s.artist);
+          return !a || !recentArtists.includes(a);
+        });
+        const pickIdx = freshIdx !== -1 ? freshIdx : 0;
+        const [picked] = remaining.splice(pickIdx, 1);
+        spaced.push(picked);
+
+        const pickedArtist = getPrimaryArtist(picked.artist);
+        if (pickedArtist) {
+          recentArtists.push(pickedArtist);
+          if (recentArtists.length > 5) recentArtists.shift();
+        }
+      }
+
+      if (spaced.length > 0) {
         set((st) => ({
-          laterQueue: [...st.laterQueue, ...unique],
+          laterQueue: [...st.laterQueue, ...spaced],
           _lastRefillTime: Date.now(),
         }));
         get()._rebuildDisplay();

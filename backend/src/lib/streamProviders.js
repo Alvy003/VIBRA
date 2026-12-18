@@ -571,6 +571,17 @@ export const jiosaavn = {
         bio: cleanHtml(data.bio?.[0]?.text || data.subtitle || ""),
         topSongs,
         topAlbums,
+        similarArtists: Array.isArray(data.similarArtists)
+          ? data.similarArtists
+              .filter((a) => a && a.id)
+              .map((a) => ({ id: String(a.id), name: cleanHtml(a.name || "") }))
+          : [],
+        featuredPlaylists: [
+          ...(Array.isArray(data.featured_artist_playlist) ? data.featured_artist_playlist : []),
+          ...(Array.isArray(data.dedicated_artist_playlist) ? data.dedicated_artist_playlist : []),
+        ]
+          .filter((p) => p && p.id)
+          .map((p) => ({ id: String(p.id), title: cleanHtml(p.title || "") })),
       };
     } catch (error) {
       console.error("[JioSaavn] getArtist error:", error);
@@ -579,7 +590,7 @@ export const jiosaavn = {
   },
 
   // ──────────────────────────────────────────────
-  // NEW: Get song recommendations (FIXED)
+  // Get song recommendations (WebRadio + Reco blend)
   // ──────────────────────────────────────────────
   getRecommendations: async (songId, limit = 20, languages = "hindi,english") => {
     try {
@@ -588,8 +599,8 @@ export const jiosaavn = {
       langArray.sort();
       const normalizedLanguages = langArray.join(",");
 
-      const cacheKey = `recommendation:v1:jiosaavn:${songId}:${normalizedLanguages}`;
-      const negCacheKey = `recommendation_failure:v1:${songId}`;
+      const cacheKey = `recommendation:v2:jiosaavn:${songId}:${normalizedLanguages}`;
+      const negCacheKey = `recommendation_failure:v2:${songId}`;
 
       // Check main cache
       try {
@@ -622,105 +633,92 @@ export const jiosaavn = {
       }
 
       let songs = [];
-      let method1GenuinelyFailed = false;
-      let method2GenuinelyFailed = false;
+      let recoFailed = false;
+      let radioFailed = false;
 
       if (!isNegCached) {
-        // ─── Method 1: reco.getreco ───
-        try {
-          const recoUrl = `https://www.jiosaavn.com/api.php?__call=reco.getreco&api_version=4&_format=json&_marker=0&ctx=web6dot0&pid=${songId}&language=${languages}`;
-          const recoData = await jiosaavnFetch(recoUrl);
-
-          if (recoData !== null) {
-            if (Array.isArray(recoData)) {
-              songs = recoData.filter((item) => item && item.id);
-            } else if (typeof recoData === "object") {
-              songs = Object.values(recoData).filter(
+        // Run JioSaavn WebRadio and reco.getreco in parallel using ctx=android (which actively returns radio & reco data)
+        const fetchReco = async () => {
+          const extractRecoList = (data) => {
+            if (!data) return [];
+            if (Array.isArray(data)) return data.filter((item) => item && item.id);
+            if (typeof data === "object") {
+              if (Array.isArray(data[songId])) {
+                return data[songId].filter((item) => item && item.id);
+              }
+              const nested = Object.values(data).find((v) => Array.isArray(v));
+              if (Array.isArray(nested)) {
+                return nested.filter((item) => item && item.id);
+              }
+              return Object.values(data).filter(
                 (item) => item && typeof item === "object" && item.id && item.title
               );
             }
+            return [];
+          };
 
-            // RETRY WITHOUT LANGUAGE FILTER if 0 results (crucial for regional songs not in user preferences)
-            if (songs.length === 0 && languages !== "") {
-              const noLangUrl = `https://www.jiosaavn.com/api.php?__call=reco.getreco&api_version=4&_format=json&_marker=0&ctx=web6dot0&pid=${songId}`;
-              const noLangData = await jiosaavnFetch(noLangUrl);
-              if (noLangData !== null) {
-                const results = Array.isArray(noLangData) ? noLangData : Object.values(noLangData);
-                songs = results.filter((item) => item && typeof item === "object" && item.id);
-                if (songs.length > 0) {
-                  console.log(`[JioSaavn] ✅ reco.getreco (No-Lang Retry) returned ${songs.length} songs`);
-                }
-              }
-            }
+          const recoUrl = `https://www.jiosaavn.com/api.php?__call=reco.getreco&api_version=4&_format=json&_marker=0&ctx=android&pid=${songId}&language=${languages}`;
+          let list = extractRecoList(await jiosaavnFetch(recoUrl));
 
-            if (songs.length > 0 && !songs[0].title && songs.length === 1) {
-              songs = [];
-            }
-
-            if (songs.length > 0) {
-              console.log(`[JioSaavn] ✅ reco.getreco returned ${songs.length} songs`);
-            } else {
-              method1GenuinelyFailed = true;
-            }
+          if (list.length === 0 && languages !== "") {
+            const noLangUrl = `https://www.jiosaavn.com/api.php?__call=reco.getreco&api_version=4&_format=json&_marker=0&ctx=android&pid=${songId}`;
+            list = extractRecoList(await jiosaavnFetch(noLangUrl));
           }
-        } catch (err) {
-          console.log("[JioSaavn] reco.getreco failed:", err.message);
-        }
+          if (list.length === 1 && !list[0].title) {
+            list = [];
+          }
+          return list;
+        };
 
-        // ─── Method 2: Station/Radio (if method 1 failed) ───
-        if (songs.length === 0) {
-          try {
-            // Create station from song
-            const createUrl = `https://www.jiosaavn.com/api.php?__call=webradio.createEntityStation&api_version=4&_format=json&_marker=0&ctx=web6dot0&entity_id=[%22${songId}%22]&entity_type=queue`;
-            const stationData = await jiosaavnFetch(createUrl);
+        const fetchRadio = async () => {
+          const encodedEntity = encodeURIComponent(JSON.stringify([String(songId)]));
+          const createUrl = `https://www.jiosaavn.com/api.php?__call=webradio.createEntityStation&api_version=4&_format=json&_marker=0&ctx=android&entity_id=${encodedEntity}&entity_type=queue`;
+          const stationData = await jiosaavnFetch(createUrl);
+          const stationId = stationData?.stationid || stationData?.station_id;
+          if (!stationId) return [];
 
-            if (stationData !== null) {
-              const stationId = stationData?.stationid || stationData?.station_id;
+          const songsUrl = `https://www.jiosaavn.com/api.php?__call=webradio.getSong&api_version=4&_format=json&_marker=0&ctx=android&stationid=${encodeURIComponent(stationId)}&k=${Math.max(limit, 20)}`;
+          const songsData = await jiosaavnFetch(songsUrl);
+          if (!songsData) return [];
 
-              if (stationId) {
-                // Get songs from station
-                const songsUrl = `https://www.jiosaavn.com/api.php?__call=webradio.getSong&api_version=4&_format=json&_marker=0&ctx=web6dot0&stationid=${encodeURIComponent(stationId)}&k=${limit}`;
-                const songsData = await jiosaavnFetch(songsUrl);
+          const rawItems = Array.isArray(songsData) ? songsData : Object.values(songsData);
+          return rawItems
+            .map((item) => (item?.song && typeof item.song === "object" ? item.song : item))
+            .filter((item) => item && typeof item === "object" && item.id && (item.title || item.song));
+        };
 
-                if (songsData !== null) {
-                  if (Array.isArray(songsData)) {
-                    songs = songsData.filter((item) => item && item.id);
-                  } else if (typeof songsData === "object") {
-                    songs = Object.values(songsData).filter(
-                      (item) =>
-                        item && typeof item === "object" && item.id && (item.title || item.song)
-                    );
-                  }
-                  if (songs.length > 0) {
-                    console.log(`[JioSaavn] ✅ Station returned ${songs.length} songs`);
-                  } else {
-                    method2GenuinelyFailed = true;
-                  }
-                }
-              } else {
-                method2GenuinelyFailed = true;
-              }
-            }
-          } catch (err) {
-            console.log("[JioSaavn] Station method failed:", err.message);
+        const [radioRes, recoRes] = await Promise.allSettled([fetchRadio(), fetchReco()]);
+        const radioSongs = radioRes.status === "fulfilled" ? radioRes.value : [];
+        const recoSongs = recoRes.status === "fulfilled" ? recoRes.value : [];
+
+        radioFailed = radioSongs.length === 0;
+        recoFailed = recoSongs.length === 0;
+
+        // Interleave WebRadio (continuous radio feel) + reco.getreco, deduplicating by ID
+        const blended = interleaveArrays([radioSongs, recoSongs]);
+        const seenIds = new Set([String(songId)]);
+        for (const item of blended) {
+          const itemId = String(item.id);
+          if (!seenIds.has(itemId)) {
+            seenIds.add(itemId);
+            songs.push(item);
           }
         }
       }
 
-      // If both genuinely failed, record to negative cache
-      if (!isNegCached && songs.length === 0 && method1GenuinelyFailed && method2GenuinelyFailed) {
+      // If both genuinely failed, record short negative cache (2 hours)
+      if (!isNegCached && songs.length === 0 && recoFailed && radioFailed) {
         try {
-          await setCache(negCacheKey, "true", 2592000); // 30 days TTL
-          console.log(`[Negative Cache Write] Registered failure for track: ${songId}`);
+          await setCache(negCacheKey, "true", 7200);
+          console.log(`[Negative Cache Write] Registered 2h failure for track: ${songId}`);
         } catch (err) {
           console.warn(`[Cache Error] Failed to write negative cache for ${songId}:`, err.message);
         }
       }
 
-      // ─── Method 3: Artist page topSongs fallback ───
+      // ─── Method 3: Cross-artist + featured playlist + topSongs fallback ───
       if (songs.length === 0) {
         try {
-          // First get the song details to know the artist
           const songDetails = await jiosaavn.getSong(songId);
           if (songDetails) {
             let artistId = songDetails.artistId;
@@ -734,23 +732,56 @@ export const jiosaavn = {
             }
 
             if (artistId) {
-              // Reduce from 30 to 5 songs, 0 albums, and skip stream URL resolution inside getArtist
-              const artistPage = await jiosaavn.getArtist(artistId, 5, 0, false);
-              if (artistPage && Array.isArray(artistPage.topSongs) && artistPage.topSongs.length > 0) {
-                // Filter out the current song
-                songs = artistPage.topSongs.filter(
-                  (item) => item && (item.id || item.externalId) && (item.id !== songId && item.externalId !== `jiosaavn_${songId}`)
-                );
-                // Shuffle lightly
-                songs = songs.sort(() => Math.random() - 0.5);
+              const artistPage = await jiosaavn.getArtist(artistId, 15, 0, false);
+              if (artistPage) {
+                const seedArtistSongs = (artistPage.topSongs || [])
+                  .filter((item) => item && (item.id || item.externalId) && item.id !== songId && item.externalId !== `jiosaavn_${songId}`)
+                  .sort(() => Math.random() - 0.5);
+
+                // Fetch up to 2 similar artists' top songs and 1 featured playlist in parallel (lightweight: 1-3 calls max)
+                const extraPools = [];
+                const simArtists = (artistPage.similarArtists || []).slice(0, 2);
+                const featuredPl = (artistPage.featuredPlaylists || [])[0];
+
+                const extraTasks = [
+                  ...simArtists.map((sim) => jiosaavn.getArtist(sim.id, 8, 0, false)),
+                  ...(featuredPl ? [jiosaavn.getPlaylist(featuredPl.id)] : []),
+                ];
+
+                if (extraTasks.length > 0) {
+                  const extraResults = await Promise.allSettled(extraTasks);
+                  for (const res of extraResults) {
+                    if (res.status !== "fulfilled" || !res.value) continue;
+                    const poolSongs = res.value.topSongs || res.value.songs || [];
+                    if (poolSongs.length > 0) {
+                      extraPools.push(poolSongs.sort(() => Math.random() - 0.5));
+                    }
+                  }
+                }
+
+                // Interleave cross-artist/playlist pools with seed artist songs so it's never one-artist-only
+                const poolsToBlend = extraPools.length > 0
+                  ? [...extraPools, seedArtistSongs.slice(0, 6)]
+                  : [seedArtistSongs];
+                const blendedFallback = interleaveArrays(poolsToBlend);
+
+                const seenFallback = new Set([`jiosaavn_${songId}`, String(songId)]);
+                for (const item of blendedFallback) {
+                  const key = String(item.externalId || item.id || "");
+                  if (key && !seenFallback.has(key)) {
+                    seenFallback.add(key);
+                    songs.push(item);
+                  }
+                }
+
                 if (songs.length > 0) {
-                  console.log(`[JioSaavn] ✅ Artist page topSongs fallback returned ${songs.length} songs for artistId ${artistId}`);
+                  console.log(`[JioSaavn] ✅ Cross-artist fallback returned ${songs.length} songs for artistId ${artistId} (${extraPools.length} extra pools)`);
                 }
               }
             }
           }
         } catch (err) {
-          console.log("[JioSaavn] Artist page topSongs fallback failed:", err.message);
+          console.log("[JioSaavn] Cross-artist fallback failed:", err.message);
         }
       }
 

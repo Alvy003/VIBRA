@@ -65,15 +65,37 @@ export const searchYouTubeMusic = async (query, limit = 30) => {
  * @param {number} limit 
  * @returns {Promise<Array>}
  */
-export const getYouTubeMusicRelated = async (videoId, limit = 15) => {
+export const getYouTubeMusicRelated = async (videoId, limit = 20) => {
+  if (!videoId) return [];
   try {
     await ensureInitialized();
-    // ytmusic-api might not have a direct getRelated for discovery mix
-    // but searchSongs is usually enough for the primary pipeline.
-    // If needed, we could use other methods from ytmusic-api if they existed.
-    // For now, let's keep it minimal as searchSongs is the main requirement.
-    return []; 
+    const upNexts = await yt.getUpNexts(videoId);
+    if (!Array.isArray(upNexts) || upNexts.length === 0) {
+      return [];
+    }
+
+    return upNexts
+      .filter((track) => track && track.videoId && track.videoId !== videoId)
+      .slice(0, limit)
+      .map((track) => ({
+        externalId: `yt_${track.videoId}`,
+        source: "youtube",
+        title: track.title || "",
+        artist: Array.isArray(track.artists)
+          ? track.artists.map((a) => a?.name).filter(Boolean).join(", ")
+          : track.artists?.name || "Unknown Artist",
+        artistId: Array.isArray(track.artists)
+          ? track.artists[0]?.artistId || ""
+          : track.artists?.artistId || "",
+        album: "",
+        duration: Number(track.duration) || 0,
+        imageUrl:
+          Array.isArray(track.thumbnails) && track.thumbnails.length > 0
+            ? track.thumbnails[track.thumbnails.length - 1]?.url || null
+            : null,
+      }));
   } catch (error) {
+    console.error("[YTMusic] getUpNexts failed:", error.message);
     return [];
   }
 };

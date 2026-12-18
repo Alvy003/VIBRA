@@ -17,7 +17,7 @@ if (url && token && url !== "placeholder_url" && token !== "placeholder_token") 
       token,
     });
     isConfigured = true;
-    console.log("[Redis] Client initialized successfully.");
+    // console.log("[Redis] Client initialized successfully.");
   } catch (error) {
     console.error("[Redis] Initialization failed:", error.message);
   }
