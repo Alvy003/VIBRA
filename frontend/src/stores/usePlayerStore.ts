@@ -905,19 +905,6 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
         }
       }
 
-      // ─── Strategy 3: Local random songs (final fallback) ───
-      if (newSongs.length < 5) {
-        try {
-          const res = await axiosInstance.get(
-            `/songs/random?limit=${10 - newSongs.length}`
-          );
-          const localSongs: Song[] = res.data || [];
-          newSongs = [...newSongs, ...localSongs];
-        } catch {
-          // Nothing more we can do
-        }
-      }
-
       if (newSongs.length === 0) return;
 
       const normalizeForDedup = (str?: string) =>

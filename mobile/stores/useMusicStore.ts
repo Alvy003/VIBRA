@@ -137,6 +137,11 @@ export const useMusicStore = create<MusicStore>()(
             },
 
             fetchFeaturedSongs: async (forceRefresh = false) => {
+                // Short-circuited: local discovery songs disabled (using JioSaavn)
+                if (true) {
+                    if (get().featuredSongs.length > 0) set({ featuredSongs: [] });
+                    return;
+                }
                 const now = Date.now();
                 const lastFetched = get().featuredSongsFetchedAt || 0;
                 const hasCache = get().featuredSongs.length > 0;
@@ -193,6 +198,11 @@ export const useMusicStore = create<MusicStore>()(
             },
 
             fetchTrendingSongs: async () => {
+                // Short-circuited: local discovery songs disabled (using JioSaavn)
+                if (true) {
+                    if (get().trendingSongs.length > 0) set({ trendingSongs: [] });
+                    return;
+                }
                 if (__DEV__) {
                     console.log("[MusicStore] Fetching trending songs from:", axiosInstance.defaults.baseURL + "/songs/trending");
                 }

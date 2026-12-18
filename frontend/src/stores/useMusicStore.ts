@@ -150,6 +150,11 @@ export const useMusicStore = create<MusicStore>((set, get) => ({
 
   // ===== FEATURED SONGS =====
   fetchFeaturedSongs: async (forceRefresh = false) => {
+    // Short-circuited: local discovery songs disabled (using JioSaavn)
+    if (true) {
+      if (get().featuredSongs.length > 0) set({ featuredSongs: [] });
+      return;
+    }
     const state = get();
     const hasData = state.featuredSongs.length > 0;
     const isFresh = state._isFresh("featuredSongs");
@@ -200,6 +205,11 @@ export const useMusicStore = create<MusicStore>((set, get) => ({
 
   // ===== DAILY MIX =====
   fetchDailyMixSongs: async (forceRefresh = false) => {
+    // Short-circuited: local discovery songs disabled (using JioSaavn)
+    if (true) {
+      if (get().dailyMixSongs.length > 0) set({ dailyMixSongs: [] });
+      return;
+    }
     const state = get();
     const hasData = state.dailyMixSongs.length > 0;
     const isFresh = state._isFresh("dailyMixSongs");
@@ -243,6 +253,11 @@ export const useMusicStore = create<MusicStore>((set, get) => ({
 
   // ===== TRENDING =====
   fetchTrendingSongs: async (forceRefresh = false) => {
+    // Short-circuited: local discovery songs disabled (using JioSaavn)
+    if (true) {
+      if (get().trendingSongs.length > 0) set({ trendingSongs: [] });
+      return;
+    }
     const state = get();
     const hasData = state.trendingSongs.length > 0;
     const isFresh = state._isFresh("trendingSongs");
