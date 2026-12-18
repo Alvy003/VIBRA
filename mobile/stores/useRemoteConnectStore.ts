@@ -53,13 +53,8 @@ interface RemoteConnectState {
   clearUnavailableMessage: () => void;
 }
 
-const DEFAULT_CONNECT_URL = "https://vibra-969f.onrender.com";
-
 export const getEffectiveConnectUrl = (): string => {
-  const raw =
-    process.env.EXPO_PUBLIC_CONNECT_URL ||
-    process.env.EXPO_PUBLIC_API_URL ||
-    DEFAULT_CONNECT_URL;
+  const raw = process.env.EXPO_PUBLIC_API_URL || "";
   return raw.replace(/\/$/, "");
 };
 
