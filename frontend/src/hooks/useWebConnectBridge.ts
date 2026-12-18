@@ -5,7 +5,8 @@ import { usePlayerStore } from "@/stores/usePlayerStore";
 import { setWebConnectSocket, useWebConnectStore } from "@/stores/useWebConnectStore";
 
 const CONNECT_BASE_URL =
-  import.meta.env.MODE === "development" ? "http://localhost:5000" : "/";
+  import.meta.env.VITE_CONNECT_URL ||
+  (import.meta.env.MODE === "development" ? "http://localhost:5000" : "/");
 
 const STALE_COMMAND_MS = 15000;
 const CONFIRM_TIMEOUT_MS = 4000;
