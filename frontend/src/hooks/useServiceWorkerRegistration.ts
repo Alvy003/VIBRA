@@ -4,23 +4,24 @@ export default function useServiceWorkerRegistration() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
 
-    const register = async () => {
+    const cleanupServiceWorkers = async () => {
       try {
-        // service-worker.js must be in public/ so it's served from /
-        const reg = await navigator.serviceWorker.register("/service-worker.js", { scope: "/" });
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map((reg) => reg.unregister()));
 
-        // Optional logs
-        reg.addEventListener("updatefound", () => {
-          const newWorker = reg.installing;
-          newWorker?.addEventListener("statechange", () => {
-            // console.log("SW state:", newWorker.state);
-          });
-        });
-      } catch (err) {
-        console.error("SW registration failed:", err);
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(
+            keys
+              .filter((key) => key.startsWith("vibra-cache-"))
+              .map((key) => caches.delete(key))
+          );
+        }
+      } catch {
+        // ignore cleanup errors
       }
     };
 
-    register();
+    cleanupServiceWorkers();
   }, []);
 }

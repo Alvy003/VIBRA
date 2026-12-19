@@ -147,7 +147,7 @@ export const redirectStream = async (req, res) => {
         // For browser <audio> requests, route through external audio proxy (e.g. Cloudflare Worker)
         // so Referer: https://www.jiosaavn.com/ is injected without using Render bandwidth.
         const audioProxy = (process.env.AUDIO_PROXY_URL || process.env.VITE_AUDIO_PROXY_URL || "").replace(/\/+$/, "");
-        if (audioProxy && req.headers["sec-fetch-dest"] === "audio") {
+        if (audioProxy && (proxy === "cf" || req.headers["sec-fetch-dest"] === "audio")) {
           return res.redirect(`${audioProxy}?url=${encodeURIComponent(song.streamUrl)}`);
         }
 

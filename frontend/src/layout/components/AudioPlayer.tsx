@@ -241,6 +241,9 @@ const AudioPlayer = () => {
       if (cleanId) url = `/api/stream/play/jiosaavn/${cleanId}`;
     }
     if (!url) return null;
+    if (AUDIO_PROXY_URL && url.includes("/api/stream/play/") && !url.includes("proxy=")) {
+      url += url.includes("?") ? "&proxy=cf" : "?proxy=cf";
+    }
     return proxyIfNeeded(url);
   };
 
